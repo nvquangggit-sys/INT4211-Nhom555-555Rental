@@ -1,0 +1,235 @@
+﻿param(
+    [string]$Md   = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BAO_CAO_CHINH.md',
+    [string]$Docx = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BaoCao-INT4211-Nhom555.docx',
+    [string]$Pdf  = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BaoCao-INT4211-Nhom555.pdf',
+    [double]$FontSize  = 13,
+    [double]$TableFont = 11,
+    [double]$TopCm     = 2.5,
+    [double]$BottomCm  = 2.5,
+    [double]$LeftCm    = 3.0,
+    [double]$RightCm   = 2.0,
+    [double]$LineSpacing = 1.5,
+    [int]$TocDepth     = 2
+)
+$ErrorActionPreference = 'Stop'
+$dir    = Split-Path $Docx -Parent
+$pandoc = "$env:LOCALAPPDATA\Pandoc\pandoc.exe"
+$cm     = 28.3464567
+
+foreach ($f in @($Docx, $Pdf)) {
+  if (-not (Test-Path $f)) { continue }
+  $xoa = $false
+  for ($i = 0; $i -lt 15; $i++) {
+    try { Remove-Item $f -Force -ErrorAction Stop; $xoa = $true; break }
+    catch { Start-Sleep -Seconds 2 }
+  }
+  if (-not $xoa) { throw "Khong xoa duoc $f (dang bi khoa)" }
+}
+
+& $pandoc $Md -o $Docx --toc --toc-depth=$TocDepth --resource-path=$dir `
+  --metadata title="BÁO CÁO ĐỒ ÁN CUỐI KỲ" `
+  --metadata subtitle="Hệ thống quản lý nhà trọ – phòng cho thuê 555Rental" `
+  --metadata author="Nhóm 555 – INT4211 – Đề 12" `
+  --metadata date="Tháng 11 năm 2026"
+if ($LASTEXITCODE -ne 0) { throw "pandoc loi" }
+
+$word = New-Object -ComObject Word.Application
+$word.Visible = $false
+$word.DisplayAlerts = 0
+try {
+  $doc = $word.Documents.Open($Docx, $false, $false, $false)
+
+  # ---- Trang A4, le chuan do an: trai 3 - phai 2 - tren/duoi 2,5 cm
+  $ps = $doc.PageSetup
+  $ps.PageWidth = 595.3; $ps.PageHeight = 841.9
+  $ps.TopMargin    = $TopCm * $cm
+  $ps.BottomMargin = $BottomCm * $cm
+  $ps.LeftMargin   = $LeftCm * $cm
+  $ps.RightMargin  = $RightCm * $cm
+
+  # ---- Than bai: Times New Roman 13, gian dong 1,5, can deu hai ben
+  $linePts = $LineSpacing * 12
+  foreach ($ten in @("Normal", "Body Text", "First Paragraph", "Compact", "Block Text")) {
+    try {
+      $s = $doc.Styles.Item($ten)
+      $s.Font.Name = "Times New Roman"
+      $s.Font.Size = $FontSize
+      $s.ParagraphFormat.Alignment = 3
+      $s.ParagraphFormat.SpaceBefore = 0
+      $s.ParagraphFormat.SpaceAfter = 4
+      $s.ParagraphFormat.LineSpacingRule = 5
+      $s.ParagraphFormat.LineSpacing = $linePts
+    } catch { }
+  }
+
+  $h1 = $doc.Styles.Item("Heading 1")
+  $h1.Font.Name = "Times New Roman"; $h1.Font.Size = 16; $h1.Font.Bold = $true
+  $h1.Font.Italic = $false; $h1.Font.Color = 7239183
+  $h1.ParagraphFormat.Alignment = 0
+  $h1.ParagraphFormat.SpaceBefore = 12; $h1.ParagraphFormat.SpaceAfter = 8
+  $h1.ParagraphFormat.LineSpacingRule = 0
+  $h1.ParagraphFormat.KeepWithNext = $true
+
+  $h2 = $doc.Styles.Item("Heading 2")
+  $h2.Font.Name = "Times New Roman"; $h2.Font.Size = 14; $h2.Font.Bold = $true
+  $h2.Font.Italic = $false; $h2.Font.Color = 4869899
+  $h2.ParagraphFormat.Alignment = 0
+  $h2.ParagraphFormat.SpaceBefore = 10; $h2.ParagraphFormat.SpaceAfter = 5
+  $h2.ParagraphFormat.LineSpacingRule = 0
+  $h2.ParagraphFormat.KeepWithNext = $true
+
+  $h3 = $doc.Styles.Item("Heading 3")
+  $h3.Font.Name = "Times New Roman"; $h3.Font.Size = $FontSize; $h3.Font.Bold = $true
+  $h3.Font.Italic = $true; $h3.Font.Color = 0
+  $h3.ParagraphFormat.Alignment = 0
+  $h3.ParagraphFormat.SpaceBefore = 8; $h3.ParagraphFormat.SpaceAfter = 4
+  $h3.ParagraphFormat.LineSpacingRule = 0
+  $h3.ParagraphFormat.KeepWithNext = $true
+
+  foreach ($ten in @("Title", "Subtitle", "Author", "Date", "Table", "TOC 1", "TOC 2")) {
+    try { $doc.Styles.Item($ten).Font.Name = "Times New Roman" } catch { }
+  }
+  try { $doc.Styles.Item("Title").Font.Size = 20; $doc.Styles.Item("Title").Font.Bold = $true } catch { }
+  try { $doc.Styles.Item("Subtitle").Font.Size = 14; $doc.Styles.Item("Subtitle").Font.Italic = $true } catch { }
+  try { $doc.Styles.Item("Author").Font.Size = $FontSize } catch { }
+  try { $doc.Styles.Item("Date").Font.Size = $FontSize } catch { }
+  try { $doc.Styles.Item("Table").Font.Size = $TableFont } catch { }
+  try {
+    $doc.Styles.Item("TOC 1").Font.Size = 12
+    $doc.Styles.Item("TOC 1").ParagraphFormat.LineSpacingRule = 0
+    $doc.Styles.Item("TOC 1").ParagraphFormat.SpaceBefore = 3
+    $doc.Styles.Item("TOC 1").ParagraphFormat.SpaceAfter = 0
+    $doc.Styles.Item("TOC 2").Font.Size = 12
+    $doc.Styles.Item("TOC 2").ParagraphFormat.LineSpacingRule = 0
+    $doc.Styles.Item("TOC 2").ParagraphFormat.SpaceBefore = 0
+    $doc.Styles.Item("TOC 2").ParagraphFormat.SpaceAfter = 0
+  } catch { }
+
+  # ---- Doi tieu de muc luc sang tieng Viet
+  $tocH = @()
+  foreach ($p in $doc.Paragraphs) {
+    if ($p.Style.NameLocal -eq "TOC Heading") { $tocH += $p }
+  }
+  foreach ($p in $tocH) {
+    $p.Range.Text = "MỤC LỤC"
+    $p.Range.Font.Name = "Times New Roman"
+    $p.Range.Font.Size = 16
+    $p.Range.Font.Bold = $true
+    $p.Range.ParagraphFormat.Alignment = 1
+    $p.Range.ParagraphFormat.SpaceAfter = 12
+    $p.Range.ParagraphFormat.LineSpacingRule = 0
+  }
+
+  # ---- Bang: 11 pt, gian dong don, day du vien
+  $textW = $ps.PageWidth - $ps.LeftMargin - $ps.RightMargin
+  foreach ($t in $doc.Tables) {
+    try {
+      $t.Range.Font.Size = $TableFont
+      $t.Range.ParagraphFormat.SpaceBefore = 0
+      $t.Range.ParagraphFormat.SpaceAfter = 0
+      $t.Range.ParagraphFormat.LineSpacingRule = 0
+      $t.TopPadding = 1.5; $t.BottomPadding = 1.5
+      $t.LeftPadding = 3; $t.RightPadding = 3
+      $t.Rows.Item(1).HeadingFormat = $true
+      $t.Range.ParagraphFormat.Alignment = 0
+      $t.Borders.Enable = $true
+      foreach ($idx in @(-1, -2, -3, -4, -5, -6)) {
+        try { $b = $t.Borders.Item($idx); $b.LineStyle = 1; $b.LineWidth = 4 } catch { }
+      }
+      foreach ($idx in @(-7, -8)) { try { $t.Borders.Item($idx).LineStyle = 0 } catch { } }
+      try { $t.Rows.Item(1).Shading.BackgroundPatternColor = 15921906 } catch { }
+
+      # Chia cot theo do dai noi dung de khong bi ngat tu
+      $cols = $t.Columns.Count
+      $score = @(); $need = @()
+      for ($c = 1; $c -le $cols; $c++) {
+        $tong = 0; $dem = 0; $max = 0; $unit = 0
+        foreach ($cell in $t.Columns.Item($c).Cells) {
+          $txt = $cell.Range.Text.Trim()
+          $len = $txt.Length
+          $tong += $len; $dem++
+          if ($len -gt $max) { $max = $len }
+          foreach ($w in ($txt -split '\s+')) { if ($w.Length -gt $unit) { $unit = $w.Length } }
+        }
+        $avg = if ($dem -gt 0) { $tong / $dem } else { 6 }
+        if ($max -gt 45) { $max = 45 }
+        $s = 0.6 * $avg + 0.4 * $max
+        if ($s -lt 6) { $s = 6 }
+        $score += $s
+        $n = $unit * 6.0 + 9
+        if ($n -gt 95) { $n = 95 }
+        if ($n -lt 26) { $n = 26 }
+        $need += $n
+      }
+      $tongScore = ($score | Measure-Object -Sum).Sum
+      if ($tongScore -gt 0) {
+        $rong = @()
+        for ($c = 0; $c -lt $cols; $c++) {
+          $x = $textW * $score[$c] / $tongScore
+          if ($x -lt $need[$c]) { $x = $need[$c] }
+          $rong += $x
+        }
+        $tongRong = ($rong | Measure-Object -Sum).Sum
+        $t.AllowAutoFit = $false
+        $t.PreferredWidthType = 3
+        $t.PreferredWidth = $textW
+        for ($c = 1; $c -le $cols; $c++) {
+          $t.Columns.Item($c).Width = [Math]::Round($rong[$c-1] * $textW / $tongRong, 1)
+        }
+      }
+    } catch { }
+  }
+
+  # ---- Khoi ma: Consolas, can trai, gian dong don
+  try {
+    $sc = $doc.Styles.Item("Source Code")
+    $sc.Font.Name = "Consolas"; $sc.Font.Size = 9.5
+    $sc.ParagraphFormat.Alignment = 0
+    $sc.ParagraphFormat.LineSpacingRule = 0
+    $sc.ParagraphFormat.SpaceBefore = 3
+    $sc.ParagraphFormat.SpaceAfter = 3
+    $sc.ParagraphFormat.LeftIndent = 4
+    $sc.ParagraphFormat.RightIndent = 0
+  } catch { }
+  try {
+    $doc.Styles.Item("Verbatim Char").Font.Name = "Consolas"
+    $doc.Styles.Item("Verbatim Char").Font.Size = 11
+  } catch { }
+
+  # ---- Ngat trang truoc muc luc va tung chuong
+  $so = 0
+  foreach ($p in $doc.Paragraphs) {
+    $sn = $p.Style.NameLocal
+    if ($sn -eq "TOC Heading" -or $sn -eq "Heading 1") { $p.PageBreakBefore = -1; $so++ }
+    elseif ($sn -eq "Source Code") {
+      $p.Range.Font.Name = "Consolas"; $p.Range.Font.Size = 9.5
+    }
+  }
+
+  # ---- Header / footer
+  $sec = $doc.Sections.Item(1)
+  $hf = $sec.Headers.Item(1).Range
+  $hf.Text = "Báo cáo đồ án INT4211 – Nhóm 555 – 555Rental"
+  $hf.ParagraphFormat.Alignment = 1
+  $hf.Font.Name = "Times New Roman"; $hf.Font.Size = 11; $hf.Font.Italic = $true
+  $ft = $sec.Footers.Item(1).Range
+  $ft.Text = "Trang "
+  $ft.Collapse(0)
+  $null = $ft.Fields.Add($ft, 33)
+  $sec.Footers.Item(1).Range.ParagraphFormat.Alignment = 1
+  $sec.Footers.Item(1).Range.Font.Name = "Times New Roman"
+  $sec.Footers.Item(1).Range.Font.Size = 11
+
+  try { $doc.TablesOfContents.Item(1).Update() } catch { try { $doc.Fields.Update() } catch { } }
+
+  $doc.Save()
+  $pages = $doc.ComputeStatistics(2)
+  $words = $doc.ComputeStatistics(0)
+  Write-Host ("Trang: {0} | Tu: {1} | Bang: {2} | Anh: {3} | Ngat trang: {4}" -f $pages, $words, $doc.Tables.Count, $doc.InlineShapes.Count, $so)
+  $doc.ExportAsFixedFormat($Pdf, 17)
+  $doc.Close($false)
+} finally {
+  try { $word.Quit() } catch { }
+  [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
+}
+Get-Item $Docx, $Pdf | Select-Object Name, @{n='KB';e={[int]($_.Length/1KB)}} | Format-Table -AutoSize

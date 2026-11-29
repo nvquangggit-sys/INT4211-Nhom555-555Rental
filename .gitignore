@@ -1,2 +1,6 @@
 .env
 node_modules/
+
+# Khoá ký APK: không đưa lên repo
+admin-android/keystore.properties
+admin-android/keystore/*.jks

@@ -665,9 +665,9 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 
 | Thành viên | Phần việc | Tỷ lệ |
 |---|---|---:|
-| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 9 ca kiểm thử backend + mục 3, 4, 6 báo cáo | 34% |
-| B - Nguyễn Phạm Chí Thành | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 33% |
-| C - Trần Phước Vinh | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 5 (Client) | 33% |
+| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 9 ca kiểm thử backend + mục 3, 4, 6 báo cáo | 35% |
+| B - Trần Phước Vinh | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 32% |
+| C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 5 (Client) | 33% |
 
 ### 8.2. Tiến độ phần A
 

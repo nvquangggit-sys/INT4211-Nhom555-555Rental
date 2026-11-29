@@ -702,3 +702,96 @@ Trả các phòng có điện tiêu thụ **> 150% trung bình 3 tháng trước
 4. **Phân quyền backend**: `QUAN_LY` bị `403` ở `/bieu-gia` (PATCH) và `/bao-cao/doanh-thu`; không chỉ ẩn UI.
 5. **Bảo mật**: mọi truy vấn dùng tham số `$1, $2`; mật khẩu bcrypt; không trả `mat_khau_hash`.
 6. **Ảnh**: production dùng Supabase Storage, local fallback chỉ để phát triển.
+
+---
+
+## 18. Đối chiếu route → file xử lý
+
+Toàn bộ route được khai báo trong 3 router, gắn vào app tại `src/index.js`:
+
+```js
+app.use('/', require('./routes/khach'));    // dòng 49
+app.use('/', require('./routes/chu_tro'));  // dòng 50
+app.use('/auth', require('./routes/auth')); // dòng 51
+```
+
+`khach.js` và `chu_tro.js` cùng mount tại `/`, Express khớp theo **thứ tự khai báo** nên `khach.js` được nạp trước. Vì vậy khi hai file cùng định nghĩa một đường dẫn (ví dụ `GET /phong/:id`), handler trong `khach.js` sẽ thắng.
+
+| Nhóm route | File xử lý | Vai trò được phép | Ghi chú |
+|---|---|---|---|
+| `GET /health`, `GET /` | `src/index.js` | Public | Health check và thông tin phiên bản |
+| `POST /auth/dang-ky`, `POST /auth/dang-nhap`, `GET /auth/toi` | `src/routes/auth.js` | Public / đã đăng nhập | Cấp và kiểm tra JWT |
+| `GET /phong`, `GET /phong/:id` | `src/routes/khach.js` | Public | Tìm phòng, xem chi tiết |
+| `POST /lich-xem-phong`, `GET /lich-xem-phong/cua-toi`, `DELETE /lich-xem-phong/:id` | `src/routes/khach.js` | `NGUOI_THUE` | Đặt / xem / huỷ lịch xem |
+| `GET /hop-dong/cua-toi` | `src/routes/khach.js` | `NGUOI_THUE` | Hợp đồng của chính mình |
+| `GET /hoa-don/cua-toi` | `src/routes/khach.js` | `NGUOI_THUE` | Hóa đơn của chính mình |
+| `GET /thanh-toan/cua-toi`, `POST /thanh-toan` | `src/routes/khach.js` | `NGUOI_THUE` | Gửi xác nhận chuyển khoản kèm biên lai |
+| `POST /bao-su-co`, `GET /bao-su-co/cua-toi` | `src/routes/khach.js` | `NGUOI_THUE` | Báo và theo dõi sự cố |
+| `GET /nhac-han` | `src/routes/khach.js` | `NGUOI_THUE` | Nhắc hạn hóa đơn và hợp đồng |
+| `POST /upload/anh` | `src/routes/khach.js` | Đã đăng nhập | Upload ảnh biên lai / ảnh sự cố |
+| `GET /khu-tro`, `GET /khu-tro/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `POST/PATCH/DELETE /khu-tro` | `src/routes/chu_tro.js` | `CHU_TRO` | Tạo kèm biểu giá trong transaction |
+| `POST/PATCH/DELETE /phong` | `src/routes/chu_tro.js` | `CHU_TRO` | |
+| `GET /hop-dong`, `GET /hop-dong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `POST/PATCH /hop-dong` | `src/routes/chu_tro.js` | `CHU_TRO` | Đổi trạng thái phòng trong transaction |
+| `GET /bieu-gia`, `GET /bieu-gia/:khuTroId` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `PATCH /bieu-gia/:khuTroId` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Quản lý bị `403` |
+| `GET /chi-so-dien-nuoc`, `POST /chi-so-dien-nuoc` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Đầu kỳ lấy từ tháng trước |
+| `GET /hoa-don`, `POST /hoa-don/phat-hanh` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Phát hành hàng loạt theo khu |
+| `GET /hoa-don/:id` | `src/routes/chu_tro.js` | Đã đăng nhập | Người thuê chỉ xem được hóa đơn của mình |
+| `GET /thanh-toan` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `PATCH /thanh-toan/:id/xac-nhan` | `src/routes/chu_tro.js` | `CHU_TRO` | Cộng tiền + đổi trạng thái trong transaction |
+| `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `GET /nguoi-dung` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Không trả `mat_khau_hash` |
+| `GET /bao-su-co`, `PATCH /bao-su-co/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `GET /bao-cao/tong-quan`, `/cong-no`, `/lap-day`, `/tieu-thu-bat-thuong` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `GET /bao-cao/doanh-thu` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Quản lý bị `403` |
+
+Mọi handler đều bọc `asyncHandler`; lỗi được chuẩn hoá về một dạng duy nhất ở `src/utils/loi.js` và middleware `xuLyLoi` (`src/index.js` dòng 95). Phân quyền dùng `xacThuc` + `choPhep(...)` trong `src/middleware/auth.js` và `src/utils/quyen.js`.
+
+---
+
+## 19. Đối chiếu màn hình → endpoint
+
+### 19.1. App Admin (Android – Java + XML)
+
+| # | Màn hình | Lớp giao diện | Endpoint |
+|---|---|---|---|
+| 1 | Đăng nhập | `LoginActivity` / `activity_login.xml` | `POST /auth/dang-nhap` |
+| 2 | Khung chính + drawer | `MainActivity` / `activity_main.xml` | `GET /auth/toi` |
+| 3 | Tổng quan | `TongQuanFragment` / `fragment_tong_quan.xml` | `GET /bao-cao/tong-quan` |
+| 4 | Khu trọ | `KhuTroFragment` / `fragment_khu_tro.xml` | `GET/POST/PATCH/DELETE /khu-tro`, `GET/PATCH /bieu-gia/:khuTroId` |
+| 5 | Phòng | `PhongFragment` / `fragment_phong.xml` | `GET /phong`, `POST/PATCH/DELETE /phong` |
+| 6 | Hợp đồng | `HopDongFragment` / `fragment_hop_dong.xml` | `GET/POST/PATCH /hop-dong` |
+| 7 | Ghi chỉ số | `ChiSoFragment` / `fragment_chi_so.xml` | `GET/POST /chi-so-dien-nuoc` |
+| 8 | Hóa đơn | `HoaDonFragment` / `fragment_hoa_don.xml` | `GET /hoa-don`, `POST /hoa-don/phat-hanh` |
+| 9 | Chi tiết hóa đơn | `HoaDonChiTietActivity` / `activity_hoa_don_chi_tiet.xml` | `GET /hoa-don/:id` |
+| 10 | Thanh toán | `ThanhToanFragment` / `fragment_thanh_toan.xml` | `GET /thanh-toan`, `PATCH /thanh-toan/:id/xac-nhan` |
+| 11 | Sự cố | `SuCoFragment` / `fragment_su_co.xml` | `GET /bao-su-co`, `PATCH /bao-su-co/:id` |
+| 12 | Lịch xem phòng | `LichXemFragment` / `fragment_lich_xem.xml` | `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` |
+| 13 | Báo cáo | `BaoCaoFragment` / `fragment_bao_cao.xml` | `GET /bao-cao/{cong-no,lap-day,doanh-thu,tieu-thu-bat-thuong}` |
+
+### 19.2. App Client (Flutter)
+
+| # | Màn hình | File giao diện | Endpoint |
+|---|---|---|---|
+| 1 | Đăng nhập | `ui/screens/login_screen.dart` | `POST /auth/dang-nhap` |
+| 2 | Đăng ký | `ui/screens/register_screen.dart` | `POST /auth/dang-ky` |
+| 3 | Khung chính (5 tab + drawer) | `ui/screens/home_shell.dart` | `GET /auth/toi` |
+| 4 | Trang chủ | `ui/screens/home_tab.dart` | `GET /nhac-han` |
+| 5 | Tìm phòng | `ui/screens/rooms_tab.dart` | `GET /phong` |
+| 6 | Chi tiết phòng | `ui/screens/room_detail_screen.dart` | `GET /phong/:id` |
+| 7 | Đặt lịch xem phòng | `ui/screens/booking_screen.dart` | `POST /lich-xem-phong` |
+| 8 | Lịch xem của tôi | `ui/screens/my_bookings_screen.dart` | `GET /lich-xem-phong/cua-toi`, `DELETE /lich-xem-phong/:id` |
+| 9 | Hợp đồng thuê | `ui/screens/contracts_screen.dart` | `GET /hop-dong/cua-toi` |
+| 10 | Hóa đơn | `ui/screens/invoices_tab.dart` | `GET /hoa-don/cua-toi` |
+| 11 | Chi tiết hóa đơn | `ui/screens/invoice_detail_screen.dart` | `GET /hoa-don/:id` |
+| 12 | Xác nhận thanh toán | `ui/screens/payment_screen.dart` | `POST /upload/anh`, `POST /thanh-toan` |
+| 13 | Lịch sử thanh toán | `ui/screens/payment_history_screen.dart` | `GET /thanh-toan/cua-toi` |
+| 14 | Sự cố | `ui/screens/incidents_tab.dart` | `GET /bao-su-co/cua-toi` |
+| 15 | Báo sự cố | `ui/screens/incident_create_screen.dart` | `GET /hop-dong/cua-toi`, `POST /upload/anh`, `POST /bao-su-co` |
+| 16 | Nhắc hạn | `ui/screens/reminders_screen.dart` | `GET /nhac-han` |
+| 17 | Tài khoản | `ui/screens/account_tab.dart` | `GET /auth/toi` |
+| 18 | Địa chỉ API | `ui/screens/api_settings_screen.dart` | Không gọi API (lưu `SharedPreferences`) |
+
+Lớp gọi API dùng chung: `admin-android/app/src/main/java/.../ApiService.java` (OkHttp) và `client-flutter/lib/core/api_service.dart` (package `http`). Cả hai đều gắn `Authorization: Bearer <token>` và tự đăng xuất khi gặp `401`.

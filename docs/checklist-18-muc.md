@@ -13,22 +13,22 @@
 
 | # | Hạng mục kiểm tra | Cách kiểm tra | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| 1 | `/health` trả 200 từ máy khác | Mở `https://rental-nhom555-api.onrender.com/health` trên điện thoại/trình duyệt khác | ☐ | A |
+| 1 | `/health` trả 200 từ máy khác | Mở `https://rental-nhom555-api.onrender.com/health` trên điện thoại/trình duyệt khác | ☑ | A – đã kiểm 29/11: `200 {"ok":true,"db":"ok"}` |
 | 2 | Không token → 401 | Postman `GET /hoa-don` không header Authorization | ☑ | Đã kiểm tra: `401 {"loi":"Thiếu token đăng nhập"}` |
 | 3 | Sai vai trò → 403 | Token `quanly` gọi `GET /bao-cao/doanh-thu` | ☑ | Đã kiểm tra: `403` |
-| 4 | Supabase đang Active | Supabase Dashboard → Project status | ☐ | A kiểm tra trước giờ demo |
-| 5 | `schema.sql` + `seed.sql` chạy trên CSDL trống | Tạo project Supabase mới → SQL Editor → chạy lần lượt | ☐ | A |
-| 6 | Dữ liệu mẫu đủ số lượng | Đếm: 3 khu, 60 phòng, 45 hợp đồng, 270 hóa đơn | ☐ | A cung cấp câu `SELECT COUNT(*)` |
+| 4 | Supabase đang Active | Supabase Dashboard → Project status | ☑ | A – project hoạt động, `/health` trả `"db":"ok"` ngày 29/11 |
+| 5 | `schema.sql` + `seed.sql` chạy trên CSDL trống | Tạo project Supabase mới → SQL Editor → chạy lần lượt | ☑ | A – `npm run test:sql` chạy sạch trên PostgreSQL nhúng (PGlite), không dùng extension riêng của Supabase |
+| 6 | Dữ liệu mẫu đủ số lượng | Đếm: 3 khu, 60 phòng, 45 hợp đồng, 270 hóa đơn | ☑ | A – 3 khu / 60 phòng / 45 HĐ / 270 hóa đơn / 315 chỉ số / 234 thanh toán / 47 người dùng (log `test:sql`) |
 | 7 | APK Admin cài máy thật, đăng nhập được | `cd admin-android; .\tools\minh-chung.ps1 -Cai` | ☐ | B – dán ảnh `docs/minh-chung/01-cai-apk.jpg` |
 | 8 | APK Client cài máy thật, đăng nhập được | Theo hướng dẫn của C | ☐ | C |
 | 9 | Thêm ở Admin → hiện ở Client | Tạo phòng/khu mới ở Admin, mở Client tải lại | ☐ | B + C |
 | 10 | Tắt Wi-Fi không văng | Bật chế độ máy bay, mở app, kéo xuống tải lại | ☐ | B – ảnh `13-mat-mang.png` |
 | 11 | Xoay màn hình không mất dữ liệu | Nhập form, xoay ngang/dọc | ☐ | B – ảnh `14-xoay-ngang.png` |
 | 12 | `flutter analyze` sạch | `cd client-flutter && flutter analyze` | ☐ | C |
-| 13 | `.env` không có trong repo (cả lịch sử) | `git log --all --oneline -- .env`; `git grep -i "JWT_SECRET" (git rev-list --all)` | ☐ | A |
+| 13 | `.env` không có trong repo (cả lịch sử) | `git log --all --oneline -- .env`; `git grep -i "JWT_SECRET" (git rev-list --all)` | ☑ | A – `git log --all -- .env` rỗng, không có `JWT_SECRET` trong toàn bộ lịch sử |
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
-| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | B: 18+ commit dưới tên `Vinh`; C: 21+ commit dưới tên `ChiThanh`; kiểm tra lại trước khi nộp |
-| 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☐ | Cả nhóm |
+| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | A – Quang 23, Vinh 23, Thành 26 commit (`git shortlog -sne origin/main`, 29/11) |
+| 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 31 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 18 ca app + 21 test; bản đầy đủ 84 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
 | 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☐ | Cả nhóm – quay phần Client (`client-demo.mp4`) trước, phần Admin (`admin-demo.mp4`) **cuối cùng**, sau khi C xong |
 | 18 | Gọi thử API 3 phút trước giờ demo | Mở `/health` + đăng nhập thử | ☐ | A |
 
