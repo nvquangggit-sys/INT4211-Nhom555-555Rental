@@ -1638,7 +1638,7 @@ flutter test
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit của tài khoản A: **23** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`.
+- Số commit của tài khoản A: **25** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`; hai commit cuối ngày 29/11 chốt quyền lịch xem (chỉ chủ trọ) và rà soát lại toàn bộ báo cáo.
 
 # 12. Phân công và tiến độ (phần Thành viên B và C)
 

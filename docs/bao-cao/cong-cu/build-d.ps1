@@ -223,12 +223,12 @@ try {
       try {
         $sach = $cell.Range.Text.Trim([char]13, [char]7, [char]32)
         $dai = [regex]::Match($sach, '\S{18,}')
-        if ($dai.Success -and $dai.Value -match '[_./@]') {
+        if ($dai.Success -and $dai.Value -match '[_./@-]') {
           $tenCu = $cell.Range.Font.Name
           $coCu = $cell.Range.Font.Size
           $moi = [regex]::Replace($sach, '\S{18,}', {
             param($m)
-            if ($m.Value -match '[_./@]') { return ($m.Value -replace '([_./@])', ('$1' + $zw)) }
+            if ($m.Value -match '[_./@-]') { return ($m.Value -replace '([_./@-])', ('$1' + $zw)) }
             return $m.Value
           })
           $cell.Range.Text = $moi

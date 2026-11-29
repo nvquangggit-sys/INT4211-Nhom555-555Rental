@@ -680,7 +680,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 | 12 | Ghi chỉ số, chặn cuối < đầu, cảnh báo tăng vọt | Điểm nhấn 1 |
 | 13 | Phát hành hóa đơn hàng loạt, xác nhận thanh toán | Điểm nhấn 2 |
 | 14 | Báo cáo, `api.md`, Postman, kiểm thử 88 ca | Tài liệu + kết quả test |
-| 15 | Rà soát, README, checklist bảo vệ | Sẵn sàng nộp |
+| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 31 trang + phụ lục 88 trang | Sẵn sàng nộp |
 
 ### 8.3. Đóng góp GitHub
 
@@ -690,6 +690,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
+- Số commit của A tính đến 29/11/2026: **25** (`Quang` + `nvquangggit-sys`); toàn nhóm **74** commit (A 25 – B 23 – C 26).
 - Chèn ảnh biểu đồ đóng góp tại đây: `[chèn ảnh: GitHub contribution]`.
 
 ---

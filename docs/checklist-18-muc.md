@@ -27,7 +27,7 @@
 | 12 | `flutter analyze` sạch | `cd client-flutter && flutter analyze` | ☐ | C |
 | 13 | `.env` không có trong repo (cả lịch sử) | `git log --all --oneline -- .env`; `git grep -i "JWT_SECRET" (git rev-list --all)` | ☑ | A – `git log --all -- .env` rỗng, không có `JWT_SECRET` trong toàn bộ lịch sử |
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
-| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | A – Quang 23, Vinh 23, Thành 26 commit (`git shortlog -sne origin/main`, 29/11) |
+| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | A – Quang 25, Vinh 23, Thành 26 commit (tổng 74; `git shortlog -sne origin/main`, 29/11) |
 | 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 31 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 18 ca app + 21 test; bản đầy đủ 88 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
 | 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☐ | Cả nhóm – quay phần Client (`client-demo.mp4`) trước, phần Admin (`admin-demo.mp4`) **cuối cùng**, sau khi C xong |
 | 18 | Gọi thử API 3 phút trước giờ demo | Mở `/health` + đăng nhập thử | ☐ | A |

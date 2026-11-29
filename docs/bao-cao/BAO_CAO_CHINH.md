@@ -623,17 +623,17 @@ Ba nhánh tách theo thư mục repo: `backend/` + `database/` (A), `admin-andro
 | 8–9 | Tạo repo, chọn stack, Supabase + Render; `schema.sql`, `seed.sql`, Express, JWT + bcrypt, `/health` | Đọc đề, chốt API contract, dựng khung Gradle; `ApiClient`, `ApiService`, đăng nhập | Đọc đề, chốt JSON response, dựng khung Flutter; `ApiService`, 8 model, đăng nhập / đăng ký |
 | 10–11 | CRUD khu trọ, phòng, hợp đồng, biểu giá, phân quyền; deploy Render, kiểm 401/403 | Khu trọ, phòng, hợp đồng; nối API thật, sửa lỗi `GET /phong` | Tìm phòng, chi tiết phòng, đặt / hủy lịch; hợp đồng, hóa đơn, chi tiết hóa đơn |
 | 12–13 | Ghi chỉ số, chặn cuối < đầu, cảnh báo tăng vọt; phát hành hóa đơn hàng loạt | Ghi chỉ số có prefill, tính tiêu thụ; hóa đơn, lọc nợ > 10 ngày | Xác nhận thanh toán kèm biên lai; sự cố, nhắc hạn, tài khoản |
-| 14–15 | Báo cáo, `api.md`, Postman, 88 ca kiểm thử; rà 18 mục, quay video, Q&A | Sự cố, lịch xem, báo cáo biểu đồ, APK release; rà 18 mục, quay video | `flutter analyze`, 21 test, APK release; rà 18 mục, quay video |
+| 14–15 | Báo cáo, `api.md`, Postman, 88 ca kiểm thử; rà 18 mục, quay video, Q&A; chốt quyền lịch xem (chỉ chủ trọ) và rà soát toàn bộ báo cáo | Sự cố, lịch xem, báo cáo biểu đồ, APK release; rà 18 mục, quay video | `flutter analyze`, 21 test, APK release; rà 18 mục, quay video |
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sne origin/main` ngày 29/11/2026:
+Thống kê bằng `git shortlog -sne origin/main` ngày 29/11/2026 — **74 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang` / `nvquang.ggit@gmail.com` | 23 | `backend/`, `database/`, `docs/` |
-| B – Trần Phước Vinh | `Vinh` / `tranphuocvinh205@gmail.com` | 23 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh` / `nguyenphamchithanh2005@gmail.com` | 26 | `client-flutter/`, `backend/src/routes/khach.js` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 25 | `backend/`, `database/`, `docs/` |
+| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 23 | `admin-android/` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 26 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
