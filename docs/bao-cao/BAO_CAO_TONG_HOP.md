@@ -1,4 +1,4 @@
-# 1. Giới thiệu đề tài
+﻿# 1. Giới thiệu đề tài
 
 > Đồ án cuối kỳ **INT4211 – Lập trình trên các thiết bị di động**, đề 12: **Hệ thống quản lý nhà trọ – phòng cho thuê**.
 > Nhóm 555. Tài liệu này là phần giới thiệu chung; các mục 6 (giao diện Client), 10 (kiểm thử Client) do thành viên **Nguyễn Phạm Chí Thành** thực hiện.
@@ -86,7 +86,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Chọn ảnh | `image_picker` | Chụp/chọn ảnh biên lai và ảnh sự cố |
 | Định dạng | `intl` + `flutter_localizations` | Định dạng tiền VND, ngày `dd/MM/yyyy`, DatePicker/TimePicker tiếng Việt |
 | Kiểm thử | `flutter_test` | 21 test: định dạng, model, widget form |
-| Build | Gradle + Android SDK 36, JDK 17 | APK release ký bằng keystore riêng |
+| Build | Gradle + Android SDK 37, JDK 17 | APK release ký bằng keystore riêng |
 | Backend (dùng chung) | Node.js 20, Express 4, `pg`, `jsonwebtoken`, `bcryptjs`, `multer` | REST API, xác thực, upload ảnh |
 | CSDL | PostgreSQL (Supabase) | 11 bảng, khóa ngoại, ràng buộc |
 
@@ -180,7 +180,7 @@ Ba vấn đề nghiệp vụ cần giải quyết:
 | Tác nhân | Mô tả | Quyền chính |
 |---|---|---|
 | **Chủ trọ** (`CHU_TRO`) | Người sở hữu khu trọ, dùng App Admin | Toàn quyền: khu trọ, phòng, hợp đồng, biểu giá, chỉ số, hóa đơn, thanh toán, sự cố, lịch xem, báo cáo |
-| **Quản lý khu trọ** (`QUAN_LY`) | Nhân viên vận hành được chủ trọ cấp tài khoản | Chỉ ghi chỉ số điện nước và xử lý sự cố; **không** xem doanh thu, **không** sửa biểu giá |
+| **Quản lý khu trọ** (`QUAN_LY`) | Nhân viên vận hành được chủ trọ cấp tài khoản | Ghi chỉ số điện nước, phát hành hóa đơn tháng, xử lý sự cố; **không** xem doanh thu, **không** sửa biểu giá, **không** duyệt lịch xem |
 | **Người thuê** (`NGUOI_THUE`) | Người đang có hợp đồng, dùng App Client | Xem hợp đồng, hóa đơn, lịch sử thanh toán; gửi biên lai; báo sự cố; nhận nhắc hạn |
 | **Khách xem phòng** | Người chưa có hợp đồng, dùng App Client | Tìm phòng trống, xem chi tiết, đặt lịch xem |
 
@@ -190,13 +190,13 @@ Ba vấn đề nghiệp vụ cần giải quyết:
 
 | Mã | Use case | Tác nhân | Màn hình |
 |---|---|---|---|
-| UC01 | Đăng nhập và lưu phiên | Chủ trọ, Quản lý | Đăng nhập |
+| UC01 | Đăng nhập và lưu phiên | Chủ trọ, Quản lý, Người thuê | Đăng nhập |
 | UC02 | Xem tổng quan hệ thống | Chủ trọ | Tổng quan |
 | UC03 | Quản lý khu trọ và biểu giá | Chủ trọ | Khu trọ |
 | UC04 | Quản lý phòng | Chủ trọ | Phòng |
 | UC05 | Quản lý hợp đồng | Chủ trọ | Hợp đồng |
 | UC06 | Ghi chỉ số điện nước | Chủ trọ, Quản lý | Ghi chỉ số |
-| UC07 | Phát hành hóa đơn tháng | Chủ trọ | Hóa đơn |
+| UC07 | Phát hành hóa đơn tháng | Chủ trọ, Quản lý | Hóa đơn |
 | UC08 | Theo dõi hóa đơn, công nợ | Chủ trọ | Hóa đơn, Chi tiết hóa đơn |
 | UC09 | Xác nhận thanh toán | Chủ trọ | Thanh toán |
 | UC10 | Xử lý sự cố | Chủ trọ, Quản lý | Sự cố |
@@ -218,10 +218,10 @@ Ba vấn đề nghiệp vụ cần giải quyết:
 ## 2.5. Sơ đồ use case tổng quát
 
 
-![Sơ đồ use case tổng quát](hinh/so-do-use-case.png){width=50%}
+![Sơ đồ use case tổng quát](hinh/so-do-use-case.png){width=47%}
 
 
-> Ghi chú: `QUAN_LY` không có đường liên kết tới UC02–UC05, UC07–UC09, UC11, UC12. Việc ẩn menu chỉ là lớp giao diện; backend trả `403` nếu gọi trực tiếp các API doanh thu hoặc sửa biểu giá.
+> Ghi chú: `QUAN_LY` không có đường liên kết tới UC02–UC05, UC08, UC09, UC11, UC12. Việc ẩn menu chỉ là lớp giao diện; backend trả `403` nếu gọi trực tiếp API doanh thu, sửa biểu giá hoặc duyệt lịch xem.
 
 ## 2.6. Mô tả chi tiết 6 use case trọng yếu
 
@@ -239,8 +239,8 @@ Ba vấn đề nghiệp vụ cần giải quyết:
 
 | Thành phần | Nội dung |
 |---|---|
-| **Tác nhân** | Chủ trọ |
-| **Tiền điều kiện** | Đã đăng nhập vai trò `CHU_TRO`; khu có biểu giá; tháng có chỉ số của phần lớn phòng |
+| **Tác nhân** | Chủ trọ, Quản lý |
+| **Tiền điều kiện** | Đã đăng nhập vai trò `CHU_TRO` hoặc `QUAN_LY`; khu có biểu giá; tháng có chỉ số của phần lớn phòng |
 | **Luồng chính** | 1. Người dùng chọn khu và tháng.<br>2. Bấm “Phát hành hóa đơn”, app khóa nút để tránh bấm hai lần.<br>3. App gọi `POST /hoa-don/phat-hanh?thang=YYYY-MM&khuTro=ID`.<br>4. Backend mở transaction, lấy biểu giá khu, tính tiền phòng + điện + nước + rác + gửi xe cho từng hợp đồng đang hiệu lực.<br>5. Tạo `hoa_don` và `chi_tiet_hoa_don`; đặt hạn thanh toán.<br>6. Trả về số hóa đơn đã tạo, danh sách bỏ qua, phòng thiếu chỉ số, cảnh báo bất thường.<br>7. App hiển thị kết quả trong dialog. |
 | **Luồng thay thế** | 4a. Phòng đã có hóa đơn tháng đó → bỏ qua, không lỗi.<br>4b. Phòng chưa có chỉ số → không tạo, đưa vào `thieu_chi_so`.<br>4c. Lỗi bất kỳ giữa chừng → `ROLLBACK` toàn bộ, trả `500`. |
 | **Hậu điều kiện** | Hóa đơn và chi tiết được tạo nguyên tử (all-or-nothing); không có hóa đơn rác. |
@@ -289,7 +289,7 @@ Ba vấn đề nghiệp vụ cần giải quyết:
 
 | Nhóm | Yêu cầu | Cách đáp ứng |
 |---|---|---|
-| Hiệu năng | Danh sách 60 phòng tải dưới 3 giây khi backend đã thức | Phân trang mặc định, `limit` hợp lý, RecyclerView tái sử dụng ViewHolder |
+| Hiệu năng | Danh sách 60 phòng tải dưới 3 giây khi backend đã thức | Phân trang, `limit` hợp lý, RecyclerView tái sử dụng ViewHolder |
 | Khả dụng | Render Free ngủ sau 15 phút | Timeout Retrofit 90 giây; thông báo “máy chủ đang khởi động” khi timeout |
 | Bảo mật | Token JWT, không lưu mật khẩu | SharedPreferences chỉ lưu token + hồ sơ; mật khẩu gửi một lần qua HTTPS |
 | Bảo mật | Phân quyền thật ở backend | Middleware `xacThuc` + `choPhep`; app chỉ ẩn menu |
@@ -416,9 +416,6 @@ Các tình huống được cài sẵn để demo:
 - Nhiều hóa đơn quá hạn hơn 10 ngày, có `QUA_HAN`.
 - Hóa đơn tháng gần nhất có đủ `CHUA_THU`, `MOT_PHAN`, `DA_THU`.
 
----
-
-
 # 4. Thiết kế API
 
 ## 4.1. Nguyên tắc
@@ -492,11 +489,11 @@ Ký hiệu quyền: **P** = public, **T** = `NGUOI_THUE`, **Q** = `CHU_TRO` + `Q
 | 35 | POST | `/chi-so-dien-nuoc` | Q | `chu_tro.js` |
 | 36 | GET | `/hoa-don` | Q | `chu_tro.js` |
 | 37 | POST | `/hoa-don/phat-hanh` | Q | `chu_tro.js` |
-| 38 | GET | `/hoa-don/:id` | A | `chu_tro.js` / `khach.js` |
+| 38 | GET | `/hoa-don/:id` | A | `chu_tro.js` |
 | 39 | GET | `/thanh-toan` | Q | `chu_tro.js` |
 | 40 | PATCH | `/thanh-toan/:id/xac-nhan` | C | `chu_tro.js` |
-| 41 | GET | `/lich-xem-phong` | Q | `chu_tro.js` |
-| 42 | PATCH | `/lich-xem-phong/:id` | Q | `chu_tro.js` |
+| 41 | GET | `/lich-xem-phong` | C | `chu_tro.js` |
+| 42 | PATCH | `/lich-xem-phong/:id` | C | `chu_tro.js` |
 | 43 | GET | `/nguoi-dung` | Q | `chu_tro.js` |
 | 44 | GET | `/bao-su-co` | Q | `chu_tro.js` |
 | 45 | PATCH | `/bao-su-co/:id` | Q | `chu_tro.js` |
@@ -523,7 +520,7 @@ Chi tiết body, query, response mẫu và mã lỗi của từng endpoint nằm
 | Xác nhận thanh toán | ✓ | ✗ (403) | ✗ (403) |
 | Xem doanh thu | ✓ | ✗ (403) | ✗ (403) |
 | Xem công nợ / lấp đầy / bất thường | ✓ | ✓ | ✗ (403) |
-| Xác nhận lịch xem | ✓ | ✓ | ✗ (403) |
+| Xác nhận lịch xem | ✓ | ✗ (403) | ✗ (403) |
 | Xử lý sự cố | ✓ | ✓ | ✗ (403) |
 | Gửi thanh toán / báo sự cố | ✗ | ✗ | ✓ |
 
@@ -587,7 +584,8 @@ Authorization: Bearer <token>
   "khu_tro_id": 2,
   "so_hoa_don_da_tao": 15,
   "tong_tien": 61200000,
-  "da_tao": [{ "hoa_don_id": 271, "phong_id": 21, "so_phong": "101", "tong_tien": 4080000 }],
+  "da_tao": [{ "hoa_don_id": 271, "phong_id": 21, "so_phong": "101",
+               "tong_tien": 4080000 }],
   "bo_qua": [{ "phong_id": 22, "so_phong": "102", "ly_do": "Đã có hóa đơn tháng này" }],
   "thieu_chi_so": [{ "phong_id": 23, "so_phong": "103" }],
   "canh_bao_bat_thuong": [{ "phong_id": 24, "so_phong": "104", "tieu_thu_dien": 330 }]
@@ -611,13 +609,10 @@ Authorization: Bearer <token>
 | Client | Tìm phòng | `GET /phong`, `GET /phong/:id` |
 | Client | Đặt lịch | `POST /lich-xem-phong`, `GET/DELETE /lich-xem-phong/cua-toi` |
 | Client | Hợp đồng | `GET /hop-dong/cua-toi` |
-| Client | Hóa đơn | `GET /hoa-don/cua-toi`, `GET /hoa-don/:id` |
+| Client | Hóa đơn | `GET /hoa-don/cua-toi` |
 | Client | Thanh toán | `GET/POST /thanh-toan`, `GET /thanh-toan/cua-toi` |
 | Client | Sự cố | `POST/GET /bao-su-co` |
 | Client | Nhắc hạn | `GET /nhac-han` |
-
----
-
 
 # 5. Thiết kế giao diện App Admin (Android)
 
@@ -1392,9 +1387,6 @@ curl -X POST https://rental-nhom555-api.onrender.com/auth/dang-nhap \
   `201` kèm URL public trên Supabase Storage (bucket `anh`), đã kiểm tra thực tế.
 - Trước khi nộp: chạy checklist mục 14.4 và ghi ảnh chụp `/health` từ máy khác.
 
----
-
-
 # 8. Kiểm thử backend
 
 ## 8.1. Cách chạy
@@ -1412,7 +1404,9 @@ npm test           # test:sql + test:api
 GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main`
 (`.github/workflows/backend-test.yml`). Kết quả lần chạy cuối: **88/88 ca đạt**.
 
-## 8.2. Chín ca kiểm thử backend
+## 8.2. Chín nhóm ca kiểm thử backend
+
+88 ca được gom thành 9 nhóm kịch bản dưới đây; mỗi nhóm chạy nhiều khẳng định (`kiemTra`) trên cùng một luồng nghiệp vụ.
 
 | # | Ca kiểm thử | Dữ liệu vào | Kết quả mong đợi | Kết quả thực tế | Đạt |
 |---|---|---|---|---|---|
@@ -1469,9 +1463,6 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 - `/hop-dong/cua-toi`, `/nhac-han` trả đúng cho người thuê.
 - Chặn chỉ số cuối < đầu `400`; SQL injection ở tìm phòng không ảnh hưởng bảng.
 - Sau khi chạy, số dòng `chi_so_dien_nuoc` vẫn là 315 → không phát sinh ghi rác.
-
----
-
 
 # 9. Kiểm thử App Admin (8 ca)
 
@@ -1622,7 +1613,7 @@ flutter test
 
 | Thành viên | Phần việc | Tỷ lệ |
 |---|---|---:|
-| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 9 ca kiểm thử backend + mục 3, 4, 7 báo cáo | 35% |
+| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 7 báo cáo | 35% |
 | B - Trần Phước Vinh | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 32% |
 | C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 6 (Client) | 33% |
 
@@ -1648,9 +1639,6 @@ flutter test
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
 - Số commit của tài khoản A: **23** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`.
-
----
-
 
 # 12. Phân công và tiến độ (phần Thành viên B và C)
 
@@ -1735,9 +1723,6 @@ flutter test
 - Cài APK release trên máy thật, kiểm tra lại 8 ca → `admin-android\tools\minh-chung.ps1 -Cai`.
 - Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md` → **quay cuối cùng, sau khi C hoàn thiện app Client**, vì có cảnh chuyển sang phần C và cảnh liên thông Admin → Client.
 - Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`.
-
----
-
 
 # 13. Phân công và tiến độ (phần Thành viên C)
 
@@ -1826,9 +1811,6 @@ flutter test
 - Đối chiếu 18 mục tự kiểm: xem `docs/checklist-18-muc.md`.
 - Nhờ chủ trọ xác nhận giao dịch 100.000 đ còn chờ trên hóa đơn id 1 để quay lại cảnh gửi biên lai thành công.
 
----
-
-
 # 14. Tự đánh giá
 
 ## 14.1. Điểm đã làm tốt
@@ -1911,7 +1893,7 @@ flutter test
 
 ## 15.3. Hạn chế
 
-1. **Chưa có ảnh chụp màn hình trong báo cáo**: môi trường làm việc không có emulator; cần chụp trên máy thật trước khi nộp.
+1. **Ảnh minh chứng chụp trên emulator/máy ảo**: báo cáo đã có ảnh giao diện, nhưng nên bổ sung ảnh chụp trên máy thật trước khi nộp.
 2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + Postman.
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.
@@ -1937,9 +1919,6 @@ flutter test
 | Báo cáo và tài liệu | 8.5 | Đủ mục được giao; còn thiếu ảnh chụp thực tế |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 6 câu hỏi và câu trả lời |
 | **Trung bình** | **8.6** | |
-
----
-
 
 # 16. Tự đánh giá (phần Thành viên C)
 
@@ -1976,7 +1955,7 @@ flutter test
 
 ## 16.3. Hạn chế
 
-1. **Chưa có ảnh chụp màn hình trong báo cáo**: cần chụp trên máy thật trước khi nộp.
+1. **Ảnh minh chứng chụp trên emulator/máy ảo**: báo cáo đã có ảnh giao diện, nhưng nên bổ sung ảnh chụp trên máy thật trước khi nộp.
 2. **Chưa có state management chuyên dụng**: dùng `FutureBuilder` + `setState`, phù hợp phạm vi nhưng khó mở rộng nếu thêm chat/thông báo realtime.
 3. **Chưa cache offline**: mất mạng chỉ hiện lỗi và cho thử lại, chưa xem lại dữ liệu cũ.
 4. **Chưa có thông báo đẩy**: nhắc hạn chỉ hiện khi mở app.

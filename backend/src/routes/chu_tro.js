@@ -826,10 +826,9 @@ router.patch('/thanh-toan/:id/xac-nhan', xacThuc, choPhep('CHU_TRO'), asyncHandl
 // ---------------------------------------------------------------------
 // LỊCH XEM PHÒNG (Admin xác nhận / từ chối)
 // ---------------------------------------------------------------------
-router.get('/lich-xem-phong', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
-  const dk = [];
-  const ts = [];
-  if (req.nguoiDung.vaiTro === 'CHU_TRO') { ts.push(req.nguoiDung.id); dk.push(`k.chu_tro_id = $${ts.length}`); }
+router.get('/lich-xem-phong', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
+  const ts = [req.nguoiDung.id];
+  const dk = ['k.chu_tro_id = $1'];
   if (req.query.khuTro) { ts.push(soNguyen(req.query.khuTro, { min: 1, ten: 'Mã khu trọ' })); dk.push(`p.khu_tro_id = $${ts.length}`); }
   if (req.query.trangThai) {
     ts.push(maTrangThai(req.query.trangThai, 'Trạng thái lịch xem', ['CHO_XAC_NHAN', 'DA_XAC_NHAN', 'TU_CHOI']));
@@ -850,7 +849,7 @@ router.get('/lich-xem-phong', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (
   res.json(r.rows);
 }));
 
-router.patch('/lich-xem-phong/:id', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
+router.patch('/lich-xem-phong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
   const id = soNguyen(req.params.id, { min: 1, ten: 'Mã lịch xem' });
   const trangThai = maTrangThai(chon(req.body || {}, 'trang_thai', 'trangThai'),
     'Trạng thái lịch xem', ['DA_XAC_NHAN', 'TU_CHOI']);
@@ -865,7 +864,7 @@ router.patch('/lich-xem-phong/:id', xacThuc, choPhep(...QUAN_LY), asyncHandler(a
   );
   const lich = q.rows[0];
   if (!lich) throw new LoiApi(404, 'Không tìm thấy lịch xem phòng');
-  if (req.nguoiDung.vaiTro === 'CHU_TRO' && lich.chu_tro_id !== req.nguoiDung.id) {
+  if (lich.chu_tro_id !== req.nguoiDung.id) {
     throw new LoiApi(403, 'Bạn không quản lý lịch xem này');
   }
 

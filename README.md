@@ -1,4 +1,4 @@
-# 555Rental - Hệ thống quản lý nhà trọ - phòng cho thuê
+﻿# 555Rental - Hệ thống quản lý nhà trọ - phòng cho thuê
 
 [![Backend tests](https://github.com/nvquangggit-sys/INT4211-Nhom555-555Rental/actions/workflows/backend-test.yml/badge.svg)](https://github.com/nvquangggit-sys/INT4211-Nhom555-555Rental/actions/workflows/backend-test.yml)
 
@@ -33,7 +33,7 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 - **Báo cáo phần App Admin:** [`docs/bao-cao-muc-2-phan-tich-yeu-cau.md`](docs/bao-cao-muc-2-phan-tich-yeu-cau.md), [`docs/bao-cao-muc-5-giao-dien-admin.md`](docs/bao-cao-muc-5-giao-dien-admin.md), [`docs/bao-cao-muc-7-kiem-thu-admin.md`](docs/bao-cao-muc-7-kiem-thu-admin.md)
 - **Báo cáo phần App Client:** [`docs/bao-cao-muc-1-gioi-thieu.md`](docs/bao-cao-muc-1-gioi-thieu.md), [`docs/bao-cao-muc-5-giao-dien-client.md`](docs/bao-cao-muc-5-giao-dien-client.md), [`docs/bao-cao-muc-7-kiem-thu-client.md`](docs/bao-cao-muc-7-kiem-thu-client.md)
 - **Báo cáo tổng hợp (bản nộp chính):** [`docs/bao-cao/BaoCao-INT4211-Nhom555.pdf`](docs/bao-cao/BaoCao-INT4211-Nhom555.pdf) – 31 trang, đủ 9 mục
-- **Phụ lục báo cáo (bản đầy đủ):** [`docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf`](docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf) – 84 trang, 16 mục, giữ toàn bộ chi tiết
+- **Phụ lục báo cáo (bản đầy đủ):** [`docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf`](docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf) – 88 trang, 16 mục, giữ toàn bộ chi tiết
 - **Bảng tự kiểm 18 mục:** [`docs/checklist-18-muc.md`](docs/checklist-18-muc.md)
 
 > Render Free ngủ sau 15 phút không có request. Trước khi demo nên gọi
@@ -286,7 +286,7 @@ Chi tiết keystore, lỗi cài đặt và cách đổi địa chỉ API: [`docs
 
 ### Yêu cầu
 
-- Flutter **3.35+** (máy build 3.47.3) / Dart 3, JDK 17+, Android SDK 36, `minSdk 24`.
+- Flutter **3.35+** (máy build 3.47.3) / Dart 3, JDK 17+, Android SDK 37, `minSdk 24`.
 - Thiết bị Android 7.0+ hoặc emulator; kiểm tra môi trường bằng `flutter doctor -v`.
 
 ### Các bước
@@ -411,7 +411,7 @@ Kết quả lần chạy cuối: **88/88 ca đạt**. Bộ test bao gồm:
 - Token ký thuật toán khác HS256 → 401; chủ trọ không thấy CCCD/SĐT người thuê khu khác.
 - Trường không bắt buộc gửi chuỗi rỗng (`tien_ich`, `anh_url`) lưu `null`, không lỗi 400.
 
-Chi tiết 9 ca kiểm thử backend và kết quả thực tế nằm trong
+Chi tiết 88 ca kiểm thử backend (9 nhóm) và kết quả thực tế nằm trong
 [`docs/BAO_CAO_THANH_VIEN_A.md`](docs/BAO_CAO_THANH_VIEN_A.md).
 GitHub Actions chạy lại `npm test` mỗi lần push vào `main` (workflow
 `.github/workflows/backend-test.yml`).

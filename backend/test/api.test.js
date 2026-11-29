@@ -346,11 +346,14 @@ function kiemTra(ten, dieuKien, chiTiet) {
     r = await goi('POST', '/lich-xem-phong', { token: tenant, body: { phong_id: 17, thoi_gian: '2020-01-01T09:00:00.000Z' } });
     kiemTra('Đặt lịch quá khứ trả 400', r.status === 400, () => JSON.stringify(r.body));
 
-    r = await goi('PATCH', `/lich-xem-phong/${lichId}`, { token: quanLy, body: { trang_thai: 'DA_XAC_NHAN' } });
-    kiemTra('Quản lý xác nhận lịch xem trả 200', r.status === 200 && r.body.trang_thai === 'DA_XAC_NHAN', () => JSON.stringify(r.body));
+    r = await goi('PATCH', `/lich-xem-phong/${lichId}`, { token: admin, body: { trang_thai: 'DA_XAC_NHAN' } });
+    kiemTra('Chủ trọ xác nhận lịch xem trả 200', r.status === 200 && r.body.trang_thai === 'DA_XAC_NHAN', () => JSON.stringify(r.body));
 
-    r = await goi('GET', '/lich-xem-phong?trangThai=CHO_XAC_NHAN', { token: quanLy });
-    kiemTra('Lọc lịch chờ xác nhận trả danh sách', r.status === 200 && Array.isArray(r.body), () => JSON.stringify(r.body && r.body.length));
+    r = await goi('GET', '/lich-xem-phong?trangThai=CHO_XAC_NHAN', { token: admin });
+    const rLichQl = await goi('GET', '/lich-xem-phong', { token: quanLy });
+    kiemTra('Lọc lịch chờ xác nhận trả danh sách; quản lý bị 403',
+      r.status === 200 && Array.isArray(r.body) && rLichQl.status === 403,
+      () => JSON.stringify({ chuTro: r.status, quanLy: rLichQl.status }));
 
     // 13. Hợp đồng / nhắc hạn client
     r = await goi('GET', '/hop-dong/cua-toi', { token: tenant });

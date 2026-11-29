@@ -600,11 +600,11 @@ Query: `hoaDon`, `khuTro`. Giao dịch chờ xác nhận được xếp trước
 
 ## 13. Lịch xem phòng (admin) - `/lich-xem-phong`
 
-### `GET /lich-xem-phong` - `CHU_TRO`, `QUAN_LY`
+### `GET /lich-xem-phong` - `CHU_TRO`
 
 Query: `khuTro`, `trangThai` (`CHO_XAC_NHAN` / `DA_XAC_NHAN` / `TU_CHOI`). `200`.
 
-### `PATCH /lich-xem-phong/:id` - `CHU_TRO`, `QUAN_LY`
+### `PATCH /lich-xem-phong/:id` - `CHU_TRO`
 
 ```json
 { "trang_thai": "DA_XAC_NHAN" }
@@ -741,7 +741,7 @@ app.use('/auth', require('./routes/auth')); // dòng 51
 | `GET /hoa-don/:id` | `src/routes/chu_tro.js` | Đã đăng nhập | Người thuê chỉ xem được hóa đơn của mình |
 | `GET /thanh-toan` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
 | `PATCH /thanh-toan/:id/xac-nhan` | `src/routes/chu_tro.js` | `CHU_TRO` | Cộng tiền + đổi trạng thái trong transaction |
-| `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` | `src/routes/chu_tro.js` | `CHU_TRO` | |
 | `GET /nguoi-dung` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Không trả `mat_khau_hash` |
 | `GET /bao-su-co`, `PATCH /bao-su-co/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
 | `GET /bao-cao/tong-quan`, `/cong-no`, `/lap-day`, `/tieu-thu-bat-thuong` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
@@ -785,7 +785,7 @@ Mọi handler đều bọc `asyncHandler`; lỗi được chuẩn hoá về mộ
 | 8 | Lịch xem của tôi | `ui/screens/my_bookings_screen.dart` | `GET /lich-xem-phong/cua-toi`, `DELETE /lich-xem-phong/:id` |
 | 9 | Hợp đồng thuê | `ui/screens/contracts_screen.dart` | `GET /hop-dong/cua-toi` |
 | 10 | Hóa đơn | `ui/screens/invoices_tab.dart` | `GET /hoa-don/cua-toi` |
-| 11 | Chi tiết hóa đơn | `ui/screens/invoice_detail_screen.dart` | `GET /hoa-don/:id` |
+| 11 | Chi tiết hóa đơn | `ui/screens/invoice_detail_screen.dart` | `GET /hoa-don/cua-toi` |
 | 12 | Xác nhận thanh toán | `ui/screens/payment_screen.dart` | `POST /upload/anh`, `POST /thanh-toan` |
 | 13 | Lịch sử thanh toán | `ui/screens/payment_history_screen.dart` | `GET /thanh-toan/cua-toi` |
 | 14 | Sự cố | `ui/screens/incidents_tab.dart` | `GET /bao-su-co/cua-toi` |

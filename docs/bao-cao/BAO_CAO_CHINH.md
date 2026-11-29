@@ -1,4 +1,4 @@
-# 1. Giới thiệu đề tài
+﻿# 1. Giới thiệu đề tài
 
 > Đồ án cuối kỳ **INT4211 – Lập trình trên các thiết bị di động**, đề 12: **Hệ thống quản lý nhà trọ – phòng cho thuê**. Nhóm 555 gồm ba thành viên; báo cáo trình bày phần phân tích dùng chung và ba nhánh triển khai: backend, App Admin (Android) và App Client (Flutter).
 
@@ -18,16 +18,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Dùng chung một nguồn dữ liệu | REST API Node.js + Express + JWT, deploy Render, CSDL Supabase |
 | Có kiểm thử và minh chứng | 88 ca backend, 18 ca trên app, 21 test Flutter, APK release, video demo |
 
-## 1.3. Tác nhân và quyền hạn
-
-| Tác nhân | Vai trò | Quyền chính |
-|---|---|---|
-| Chủ trọ | `CHU_TRO` | Toàn quyền: khu trọ, phòng, hợp đồng, biểu giá, chỉ số, hóa đơn, xác nhận thanh toán, sự cố, lịch xem, báo cáo |
-| Quản lý khu trọ | `QUAN_LY` | Ghi chỉ số điện nước, xử lý sự cố; không sửa biểu giá, không xem doanh thu |
-| Người thuê | `NGUOI_THUE` | App Client: tìm phòng, đặt lịch, xem hợp đồng/hóa đơn, gửi biên lai, báo sự cố |
-| Khách xem phòng | Khách | Tìm phòng trống, xem chi tiết, đặt lịch xem |
-
-## 1.4. Kiến trúc tổng thể
+## 1.3. Kiến trúc tổng thể
 
 ```text
 +------------------------+      +------------------------+
@@ -54,22 +45,22 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 - **Một backend, hai app**: cùng contract JSON, cùng tài khoản, cùng dữ liệu. Chủ trọ phát hành hóa đơn bên Admin thì vài giây sau người thuê đã thấy trên Client.
 - **Xác thực**: đăng nhập trả JWT hạn 7 ngày; app gắn `Authorization: Bearer <token>` vào mọi request cần đăng nhập và xóa phiên khi gặp `401`. Ảnh biên lai và ảnh sự cố gửi dạng `multipart/form-data`, backend đẩy lên Supabase Storage và lưu URL công khai.
 
-## 1.5. Công nghệ sử dụng
+## 1.4. Công nghệ sử dụng
 
 | Thành phần | Công nghệ / phiên bản | Vai trò |
 |---|---|---|
-| App Admin | Android SDK 36, Java, XML, Material 1.12, Retrofit 2 + Gson, MPAndroidChart | Giao diện quản trị, gọi API, vẽ biểu đồ |
+| App Admin | Android SDK 37, Java, XML, Material 1.12, Retrofit 2 + Gson, MPAndroidChart | Giao diện quản trị, gọi API, vẽ biểu đồ |
 | App Client | Flutter 3.35+ (máy build 3.47.3), Dart 3, `http`, `shared_preferences`, `image_picker`, `intl` | Ứng dụng người thuê, phát hành APK |
 | Backend | Node.js 20, Express 4, `pg`, `jsonwebtoken`, `bcryptjs`, `multer` | REST API, xác thực, upload ảnh |
 | CSDL | PostgreSQL 17 (Supabase, Session pooler) | 11 bảng quan hệ, khóa ngoại, ràng buộc |
 | Triển khai | Render Web Service (Free), Supabase Storage | HTTPS công khai, lưu ảnh |
 | Kiểm thử | PGlite + Express (88 ca), Postman (18 ca), `flutter_test` (21 test), GitHub Actions | Kiểm thử tự động và thủ công |
 
-## 1.6. Chức năng chính của App Client
+## 1.5. Chức năng chính của App Client
 
 App Client cho phép đăng nhập, đăng ký và lưu phiên; tìm phòng trống theo khu vực, khoảng giá, diện tích rồi xem chi tiết phòng, bảng giá điện nước rác gửi xe, tiện ích và liên hệ chủ trọ; đặt hoặc hủy lịch xem phòng (hủy có hộp thoại xác nhận và nút **Hoàn tác**); xem hợp đồng thuê (cảnh báo khi còn **≤ 30 ngày**) và hóa đơn hằng tháng với từng khoản, chỉ số đầu – cuối, sản lượng tiêu thụ, lịch sử thanh toán; gửi xác nhận thanh toán kèm ảnh biên lai (chặn gửi trùng); báo sự cố kèm ảnh và theo dõi tiến trình Đã gửi → Đang xử lý → Hoàn tất; nhận nhắc hạn qua badge trên AppBar; quản lý hồ sơ, đổi địa chỉ API và đăng xuất.
 
-## 1.7. Kết quả đạt được
+## 1.6. Kết quả đạt được
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -106,7 +97,7 @@ Ba vấn đề nghiệp vụ cần giải quyết: **một nguồn dữ liệu d
 | Tác nhân | Mô tả | Quyền chính |
 |---|---|---|
 | **Chủ trọ** (`CHU_TRO`) | Sở hữu khu trọ, dùng App Admin | Toàn quyền nghiệp vụ và báo cáo |
-| **Quản lý** (`QUAN_LY`) | Nhân viên vận hành được cấp tài khoản | Ghi chỉ số, xử lý sự cố; không xem doanh thu, không sửa biểu giá |
+| **Quản lý** (`QUAN_LY`) | Nhân viên vận hành được cấp tài khoản | Ghi chỉ số, phát hành hóa đơn tháng, xử lý sự cố; không xem doanh thu, không sửa biểu giá, không xác nhận thanh toán, không duyệt lịch xem |
 | **Người thuê** (`NGUOI_THUE`) | Đang có hợp đồng, dùng App Client | Xem hợp đồng, hóa đơn, lịch sử thanh toán; gửi biên lai; báo sự cố |
 | **Khách xem phòng** | Chưa có hợp đồng | Tìm phòng trống, xem chi tiết, đặt lịch |
 
@@ -114,13 +105,13 @@ Ba vấn đề nghiệp vụ cần giải quyết: **một nguồn dữ liệu d
 
 | Mã | Use case | Tác nhân | Màn hình |
 |---|---|---|---|
-| UC01 | Đăng nhập và lưu phiên | Chủ trọ, Quản lý | Đăng nhập |
+| UC01 | Đăng nhập và lưu phiên | Chủ trọ, Quản lý, Người thuê | Đăng nhập |
 | UC02 | Xem tổng quan hệ thống | Chủ trọ | Tổng quan |
 | UC03 | Quản lý khu trọ và biểu giá | Chủ trọ | Khu trọ |
 | UC04 | Quản lý phòng | Chủ trọ | Phòng |
 | UC05 | Quản lý hợp đồng | Chủ trọ | Hợp đồng |
 | UC06 | Ghi chỉ số điện nước | Chủ trọ, Quản lý | Ghi chỉ số |
-| UC07 | Phát hành hóa đơn tháng | Chủ trọ | Hóa đơn |
+| UC07 | Phát hành hóa đơn tháng | Chủ trọ, Quản lý | Hóa đơn |
 | UC08 | Theo dõi hóa đơn, công nợ | Chủ trọ | Hóa đơn, Chi tiết hóa đơn |
 | UC09 | Xác nhận thanh toán | Chủ trọ | Thanh toán |
 | UC10 | Xử lý sự cố | Chủ trọ, Quản lý | Sự cố |
@@ -136,11 +127,11 @@ Ba vấn đề nghiệp vụ cần giải quyết: **một nguồn dữ liệu d
 
 ## 2.5. Sơ đồ use case tổng quát
 
-![Sơ đồ use case tổng quát](hinh/so-do-use-case.png){width=50%}
+![Sơ đồ use case tổng quát](hinh/so-do-use-case.png){width=47%}
 
-`QUAN_LY` không có đường liên kết tới UC02–UC05, UC07–UC09, UC11, UC12. Việc ẩn menu chỉ là lớp giao diện; backend vẫn trả `403` nếu gọi trực tiếp API doanh thu hoặc sửa biểu giá.
+`QUAN_LY` không có đường liên kết tới UC02–UC05, UC08, UC09, UC11, UC12. Việc ẩn menu chỉ là lớp giao diện; backend vẫn trả `403` nếu gọi trực tiếp API doanh thu, sửa biểu giá hoặc duyệt lịch xem.
 
-## 2.6. Mô tả chi tiết hai use case trọng yếu
+## 2.6. Mô tả chi tiết sáu use case trọng yếu
 
 | Thành phần | UC06 – Ghi chỉ số điện nước |
 |---|---|
@@ -152,8 +143,8 @@ Ba vấn đề nghiệp vụ cần giải quyết: **một nguồn dữ liệu d
 
 | Thành phần | UC07 – Phát hành hóa đơn tháng cho cả khu |
 |---|---|
-| **Tác nhân** | Chủ trọ |
-| **Tiền điều kiện** | Vai trò `CHU_TRO`; khu có biểu giá; tháng có chỉ số của phần lớn phòng |
+| **Tác nhân** | Chủ trọ, Quản lý |
+| **Tiền điều kiện** | Vai trò `CHU_TRO` hoặc `QUAN_LY`; khu có biểu giá; tháng có chỉ số của phần lớn phòng |
 | **Luồng chính** | 1. Chọn khu và tháng.<br>2. Bấm “Phát hành hóa đơn”, app khóa nút tránh bấm hai lần.<br>3. Gọi `POST /hoa-don/phat-hanh?thang=YYYY-MM&khuTro=ID`.<br>4. Backend mở transaction, lấy biểu giá, tính tiền phòng + điện + nước + rác + gửi xe cho từng hợp đồng hiệu lực.<br>5. Tạo `hoa_don` và `chi_tiet_hoa_don`, đặt hạn thanh toán.<br>6. Trả số hóa đơn đã tạo, danh sách bỏ qua, phòng thiếu chỉ số, cảnh báo bất thường; app hiển thị trong dialog. |
 | **Luồng thay thế** | Phòng đã có hóa đơn → bỏ qua, không lỗi. Phòng chưa có chỉ số → đưa vào `thieu_chi_so`. Lỗi giữa chừng → `ROLLBACK` toàn bộ, trả `500`. |
 | **Hậu điều kiện** | Hóa đơn và chi tiết được tạo nguyên tử (all-or-nothing), không có hóa đơn rác. |
@@ -313,11 +304,11 @@ Ký hiệu quyền: **P** = public, **T** = `NGUOI_THUE`, **Q** = `CHU_TRO` + `Q
 | 35 | POST | `/chi-so-dien-nuoc` | Q | `chu_tro.js` |
 | 36 | GET | `/hoa-don` | Q | `chu_tro.js` |
 | 37 | POST | `/hoa-don/phat-hanh` | Q | `chu_tro.js` |
-| 38 | GET | `/hoa-don/:id` | A | `chu_tro.js` / `khach.js` |
+| 38 | GET | `/hoa-don/:id` | A | `chu_tro.js` |
 | 39 | GET | `/thanh-toan` | Q | `chu_tro.js` |
 | 40 | PATCH | `/thanh-toan/:id/xac-nhan` | C | `chu_tro.js` |
-| 41 | GET | `/lich-xem-phong` | Q | `chu_tro.js` |
-| 42 | PATCH | `/lich-xem-phong/:id` | Q | `chu_tro.js` |
+| 41 | GET | `/lich-xem-phong` | C | `chu_tro.js` |
+| 42 | PATCH | `/lich-xem-phong/:id` | C | `chu_tro.js` |
 | 43 | GET | `/nguoi-dung` | Q | `chu_tro.js` |
 | 44 | GET | `/bao-su-co` | Q | `chu_tro.js` |
 | 45 | PATCH | `/bao-su-co/:id` | Q | `chu_tro.js` |
@@ -337,11 +328,13 @@ Chi tiết body, query, response mẫu và mã lỗi của từng endpoint nằm
 | Tạo, sửa, xóa khu và phòng; tạo, hủy hợp đồng | ✓ | ✗ (403) | ✗ (403) |
 | Xem biểu giá | ✓ | ✓ | ✗ (403) |
 | Sửa biểu giá | ✓ | ✗ (403) | ✗ (403) |
-| Ghi chỉ số, phát hành hóa đơn | ✓ | ✓ | ✗ (403) |
+| Ghi chỉ số điện nước | ✓ | ✓ | ✗ (403) |
+| Phát hành hóa đơn tháng | ✓ | ✓ | ✗ (403) |
 | Xác nhận thanh toán | ✓ | ✗ (403) | ✗ (403) |
 | Xem doanh thu | ✓ | ✗ (403) | ✗ (403) |
 | Xem công nợ, lấp đầy, bất thường | ✓ | ✓ | ✗ (403) |
-| Xác nhận lịch xem, xử lý sự cố | ✓ | ✓ | ✗ (403) |
+| Xác nhận lịch xem | ✓ | ✗ (403) | ✗ (403) |
+| Xử lý sự cố | ✓ | ✓ | ✗ (403) |
 | Gửi thanh toán, báo sự cố | ✗ | ✗ | ✓ |
 
 ## 4.5. Mã trạng thái
@@ -418,7 +411,7 @@ client-flutter/lib/
 └── ui/         theme, widgets/ (anh_mang, trang_thai), screens/ (18 màn hình)
 ```
 
-- **Một cửa vào API**: mọi màn hình gọi `ApiService.instance.get/post/postMultipart/delete`; không nơi nào dùng `http` trực tiếp, nên đổi `baseUrl`, thêm header hay xử lý `401` chỉ ở một chỗ.
+- **Một cửa vào API**: mọi màn hình gọi `ApiService` (các hàm `get`, `post`, `postMultipart`, `delete`); không nơi nào dùng `http` trực tiếp, nên đổi `baseUrl`, thêm header hay xử lý `401` chỉ ở một chỗ.
 - **Model tự đọc JSON**: mỗi model có `tuJson(Map)` chịu được dữ liệu “bẩn” của PostgreSQL (`NUMERIC` trả chuỗi, cột nullable, mảng JSON lồng nhau).
 - **UI tách khỏi dữ liệu**: `Future` tạo trong `initState` hoặc khi bấm Lọc/Tải lại, không tạo trong `build`; các khối `KhungDangTai`, `ManHinhLoi`, `MucRong` dùng chung cho 18 màn hình.
 
@@ -477,7 +470,7 @@ HomeShell
 
 ## 5.9. Ảnh minh chứng giao diện Client
 
-![Trang chủ sau khi đăng nhập](hinh/client-trang-chu.png){width=24%} ![Tìm phòng – 9 phòng trống](hinh/client-tim-phong.png){width=24%} ![Danh sách hóa đơn](hinh/client-hoa-don.png){width=24%}
+![Trang chủ sau khi đăng nhập](hinh/client-trang-chu.png){width=30%} ![Tìm phòng – 9 phòng trống](hinh/client-tim-phong.png){width=30%} ![Danh sách hóa đơn](hinh/client-hoa-don.png){width=30%}
 
 # 6. Triển khai
 
@@ -539,9 +532,11 @@ cd backend && npm install && npm test     # test:sql + test:api
 
 GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main` (`.github/workflows/backend-test.yml`). Kết quả lần chạy cuối: **88/88 ca đạt**.
 
-## 7.2. Chín ca kiểm thử backend
+## 7.2. Chín nhóm ca kiểm thử backend
 
-| # | Ca kiểm thử | Dữ liệu vào | Kết quả mong đợi → thực tế | Đạt |
+88 ca được gom thành 9 nhóm kịch bản dưới đây; mỗi nhóm chạy nhiều khẳng định (`kiemTra`) trên cùng một luồng nghiệp vụ.
+
+| # | Ca kiểm thử | Dữ liệu vào | Mong đợi → thực tế | Đạt |
 |---|---|---|---|---|
 | 1 | Đăng nhập sai mật khẩu, gọi API không token | `chutro@555rental.vn` + `sai_mat_khau`; `GET /auth/toi` không header | `401` cả hai, không lộ email → `{"loi":"Email hoặc mật khẩu không đúng"}`, `{"loi":"Thiếu token đăng nhập"}` | ✅ |
 | 2 | Phân quyền sai vai trò | Token `NGUOI_THUE` gọi `GET /nguoi-dung`; token `QUAN_LY` gọi `PATCH /bieu-gia/1`, `GET /bao-cao/doanh-thu` | `403` cả ba → `{"loi":"Không có quyền thực hiện chức năng này"}` | ✅ |
@@ -562,7 +557,7 @@ GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main` (`
 
 ## 7.4. Tám ca kiểm thử App Admin
 
-| Mã | Chức năng | Dữ liệu vào | Kết quả mong đợi → thực tế | Đạt |
+| Mã | Chức năng | Dữ liệu vào | Mong đợi → thực tế | Đạt |
 |---|---|---|---|---|
 | TC-A01 | Đăng nhập đúng, lưu phiên | `chutro@555rental.vn` / `123456`, mở lại app | Vào Tổng quan, lưu token + `CHU_TRO` → API `200`, `vai_tro = CHU_TRO`, mở lại vào thẳng | ✅ |
 | TC-A02 | Đăng nhập sai mật khẩu | `chutro@555rental.vn` / `sai123` | Ở lại màn đăng nhập, báo “Email hoặc mật khẩu không đúng.” → `401` + đúng thông báo, giữ form | ✅ |
@@ -575,7 +570,7 @@ GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main` (`
 
 ## 7.5. Mười ca kiểm thử App Client
 
-| Mã | Chức năng | Dữ liệu vào | Kết quả mong đợi → thực tế | Đạt |
+| Mã | Chức năng | Dữ liệu vào | Mong đợi → thực tế | Đạt |
 |---|---|---|---|---|
 | TC-C01 | Đăng nhập đúng, lưu phiên | `nguoithue01@555rental.vn` / `123456` | Vào Trang chủ, lưu token + `NGUOI_THUE` → `200`, token 243 ký tự, lưu `shared_preferences` | ✅ |
 | TC-C02 | Đăng nhập sai mật khẩu | `nguoithue01@555rental.vn` / `sai123` | Ở lại màn đăng nhập, không coi là hết phiên → `401`, hiện đúng thông điệp backend | ✅ |
@@ -615,7 +610,7 @@ cd client-flutter && flutter test     # 00:00 +21: All tests passed!
 
 | Thành viên | MSSV | Phần việc chính | Tỷ lệ |
 |---|---|---|---:|
-| A – Nguyễn Việt Quang | 231A290134 | Backend Node.js + PostgreSQL, triển khai Render, 9 ca kiểm thử backend, mục 3–4–6, README | 35% |
+| A – Nguyễn Việt Quang | 231A290134 | Backend Node.js + PostgreSQL, triển khai Render, 88 ca kiểm thử backend (9 nhóm), mục 3–4–6, README | 35% |
 | B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 8 ca kiểm thử, mục 2 và mục 5 (Admin) | 32% |
 | C – Nguyễn Phạm Chí Thành | 231A010308 | App Client Flutter + route `khach.js`, 10 ca + 21 test tự động, mục 1 và mục 5 (Client) | 33% |
 
@@ -654,7 +649,7 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 
 - **Toàn vẹn dữ liệu**: thao tác nhiều bảng nằm trong transaction; `UNIQUE` và `CHECK` chặn dữ liệu sai ở tầng CSDL chứ không chỉ ở giao diện; backend trả một dạng lỗi duy nhất, app hiện đúng thông điệp tiếng Việt kèm nút thử lại.
 - **Kiểm thử tự động**: 88 ca backend chạy trên PostgreSQL nhúng nên không phụ thuộc mạng; 21 test Flutter chạy trong CI.
-- **Hạn chế**: chưa có thanh toán trực tuyến thật và thông báo đẩy; ảnh minh chứng máy thật chưa đầy đủ; chưa phân trang ở danh sách lớn.
+- **Hạn chế**: chưa có thanh toán trực tuyến thật và thông báo đẩy; ảnh minh chứng máy thật chưa đầy đủ; chưa phân trang ở danh sách hóa đơn, hợp đồng (tìm phòng đã có `page`/`limit`).
 
 ## 9.3. Hướng phát triển
 

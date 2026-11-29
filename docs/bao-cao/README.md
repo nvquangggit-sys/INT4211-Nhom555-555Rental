@@ -7,9 +7,9 @@ Thư mục này chứa báo cáo cuối kỳ của nhóm, xuất thành hai bả
 | Tệp | Số trang | Dùng để |
 |---|---:|---|
 | `BaoCao-INT4211-Nhom555.pdf` / `.docx` | 31 | **Bản nộp chính**, đúng quy định 20–35 trang, đủ 9 mục |
-| `PhuLuc-BaoCao-INT4211-Nhom555.pdf` / `.docx` | 84 | Bản đầy đủ 16 mục, giữ toàn bộ chi tiết màn hình, bảng kiểm thử và minh chứng |
+| `PhuLuc-BaoCao-INT4211-Nhom555.pdf` / `.docx` | 88 | Bản đầy đủ 16 mục, giữ toàn bộ chi tiết màn hình, bảng kiểm thử và minh chứng |
 
-Cả hai bản dùng chung một chuẩn trình bày: Times New Roman 13 pt, giãn dòng 1,5, lề trái 3 cm – phải 2 cm – trên/dưới 2,5 cm, bảng 11 pt, khối mã Consolas 9,5 pt canh trái.
+Cả hai bản dùng chung một chuẩn trình bày: Times New Roman 13 pt, giãn dòng 1,5, lề trái 3 cm – phải 2 cm – trên/dưới 2,5 cm, bảng 10 pt, khối mã Consolas 9,5 pt canh trái.
 
 Bản chính lược bớt các mục chi tiết (mô tả từng màn hình, từng nhóm test, nhật ký commit) và tăng mật độ trình bày để nằm trong giới hạn trang; bản phụ lục giữ nguyên nội dung gốc để tra cứu khi bảo vệ.
 
@@ -18,7 +18,7 @@ Bản chính lược bớt các mục chi tiết (mô tả từng màn hình, t�
 ```text
 docs/bao-cao/
 ├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 31 trang
-├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 84 trang
+├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 88 trang
 ├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.600 từ)
 ├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~20.800 từ)
 ├── nguon-8-9-rut-gon.md                   # bản nháp mục 8–9, giữ để tham khảo
@@ -60,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File .\cong-cu\build-d.ps1 `
 
 Hai tệp markdown là **nguồn viết tay**: sửa nội dung trực tiếp trong `BAO_CAO_CHINH.md` hoặc `BAO_CAO_TONG_HOP.md` rồi chạy lại `build-d.ps1`. `build-a.ps1` chỉ chép ảnh, không sinh lại markdown.
 
-`build-d.ps1` nhận các tham số `-Md -Docx -Pdf -FontSize -TableFont -TopCm -BottomCm -LeftCm -RightCm -LineSpacing -TocDepth`; mặc định đã đúng chuẩn ở trên. Script tự: đặt lề và khổ A4, style Times New Roman 13/1,5, tiêu đề 16–14–13 pt, bảng 11 pt có viền và chia cột theo nội dung, khối mã Consolas 9,5 pt canh trái, ngắt trang trước mỗi mục lớn, đổi tiêu đề mục lục thành “MỤC LỤC”, thêm header/footer và xuất PDF.
+`build-d.ps1` nhận các tham số `-Md -Docx -Pdf -FontSize -TableFont -TopCm -BottomCm -LeftCm -RightCm -LineSpacing -TocDepth`; mặc định đã đúng chuẩn ở trên. Script tự: đặt lề và khổ A4, style Times New Roman 13/1,5, tiêu đề 16–14–13 pt, bảng 10 pt có viền và chia cột theo nội dung (giữ bảng ≤ 20 dòng trên một trang, chèn điểm ngắt sau `_` `.` `/` `@` trong ô dài để không bẻ đôi tên tệp), khối mã Consolas 9,5 pt canh trái và không tách khỏi trang, đổi `<br>` trong ô bảng thành ngắt dòng mềm, ngắt trang trước mỗi mục lớn, đổi tiêu đề mục lục thành “MỤC LỤC”, thêm header/footer, cập nhật mục lục và xuất PDF.
 
 Lưu ý khi chạy:
 

@@ -6,7 +6,7 @@
 **Nhóm:** 555  
 **Thành viên A:** Nguyễn Việt Quang - 231A290134  
 **Phạm vi:** mục 3 (Thiết kế CSDL), mục 4 (Thiết kế API), mục 6 (Triển khai),
-mục 7 (9 ca kiểm thử backend), mục 8 (phần việc của A), mục 9 (tự đánh giá).
+mục 7 (88 ca kiểm thử backend, 9 nhóm), mục 8 (phần việc của A), mục 9 (tự đánh giá).
 
 ---
 
@@ -303,11 +303,11 @@ Ký hiệu quyền: **P** = public, **T** = `NGUOI_THUE`, **Q** = `CHU_TRO` + `Q
 | 35 | POST | `/chi-so-dien-nuoc` | Q | `chu_tro.js` |
 | 36 | GET | `/hoa-don` | Q | `chu_tro.js` |
 | 37 | POST | `/hoa-don/phat-hanh` | Q | `chu_tro.js` |
-| 38 | GET | `/hoa-don/:id` | A | `chu_tro.js` / `khach.js` |
+| 38 | GET | `/hoa-don/:id` | A | `chu_tro.js` |
 | 39 | GET | `/thanh-toan` | Q | `chu_tro.js` |
 | 40 | PATCH | `/thanh-toan/:id/xac-nhan` | C | `chu_tro.js` |
-| 41 | GET | `/lich-xem-phong` | Q | `chu_tro.js` |
-| 42 | PATCH | `/lich-xem-phong/:id` | Q | `chu_tro.js` |
+| 41 | GET | `/lich-xem-phong` | C | `chu_tro.js` |
+| 42 | PATCH | `/lich-xem-phong/:id` | C | `chu_tro.js` |
 | 43 | GET | `/nguoi-dung` | Q | `chu_tro.js` |
 | 44 | GET | `/bao-su-co` | Q | `chu_tro.js` |
 | 45 | PATCH | `/bao-su-co/:id` | Q | `chu_tro.js` |
@@ -334,7 +334,7 @@ Chi tiết body, query, response mẫu và mã lỗi của từng endpoint nằm
 | Xác nhận thanh toán | ✓ | ✗ (403) | ✗ (403) |
 | Xem doanh thu | ✓ | ✗ (403) | ✗ (403) |
 | Xem công nợ / lấp đầy / bất thường | ✓ | ✓ | ✗ (403) |
-| Xác nhận lịch xem | ✓ | ✓ | ✗ (403) |
+| Xác nhận lịch xem | ✓ | ✗ (403) | ✗ (403) |
 | Xử lý sự cố | ✓ | ✓ | ✗ (403) |
 | Gửi thanh toán / báo sự cố | ✗ | ✗ | ✓ |
 
@@ -422,7 +422,7 @@ Authorization: Bearer <token>
 | Client | Tìm phòng | `GET /phong`, `GET /phong/:id` |
 | Client | Đặt lịch | `POST /lich-xem-phong`, `GET/DELETE /lich-xem-phong/cua-toi` |
 | Client | Hợp đồng | `GET /hop-dong/cua-toi` |
-| Client | Hóa đơn | `GET /hoa-don/cua-toi`, `GET /hoa-don/:id` |
+| Client | Hóa đơn | `GET /hoa-don/cua-toi` |
 | Client | Thanh toán | `GET/POST /thanh-toan`, `GET /thanh-toan/cua-toi` |
 | Client | Sự cố | `POST/GET /bao-su-co` |
 | Client | Nhắc hạn | `GET /nhac-han` |
@@ -597,7 +597,7 @@ npm test           # test:sql + test:api
 GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main`
 (`.github/workflows/backend-test.yml`). Kết quả lần chạy cuối: **88/88 ca đạt**.
 
-### 7.2. Chín ca kiểm thử backend
+### 7.2. Chín nhóm ca kiểm thử backend
 
 | # | Ca kiểm thử | Dữ liệu vào | Kết quả mong đợi | Kết quả thực tế | Đạt |
 |---|---|---|---|---|---|
@@ -665,7 +665,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 
 | Thành viên | Phần việc | Tỷ lệ |
 |---|---|---:|
-| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 9 ca kiểm thử backend + mục 3, 4, 6 báo cáo | 35% |
+| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 6 báo cáo | 35% |
 | B - Trần Phước Vinh | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 32% |
 | C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 5 (Client) | 33% |
 

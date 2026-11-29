@@ -427,7 +427,7 @@
           "name": "Lịch xem chờ xác nhận",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" }],
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
             "url": {
               "raw": "{{baseUrl}}/lich-xem-phong?trangThai=CHO_XAC_NHAN",
               "host": ["{{baseUrl}}"],
@@ -441,7 +441,7 @@
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" },
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": { "mode": "raw", "raw": "{\n  \"trang_thai\": \"DA_XAC_NHAN\"\n}" },

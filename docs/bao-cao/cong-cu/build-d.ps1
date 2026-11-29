@@ -3,7 +3,7 @@
     [string]$Docx = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BaoCao-INT4211-Nhom555.docx',
     [string]$Pdf  = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BaoCao-INT4211-Nhom555.pdf',
     [double]$FontSize  = 13,
-    [double]$TableFont = 11,
+    [double]$TableFont = 10,
     [double]$TopCm     = 2.5,
     [double]$BottomCm  = 2.5,
     [double]$LeftCm    = 3.0,
@@ -26,18 +26,37 @@ foreach ($f in @($Docx, $Pdf)) {
   if (-not $xoa) { throw "Khong xoa duoc $f (dang bi khoa)" }
 }
 
-& $pandoc $Md -o $Docx --toc --toc-depth=$TocDepth --resource-path=$dir `
-  --metadata title="BÁO CÁO ĐỒ ÁN CUỐI KỲ" `
-  --metadata subtitle="Hệ thống quản lý nhà trọ – phòng cho thuê 555Rental" `
-  --metadata author="Nhóm 555 – INT4211 – Đề 12" `
-  --metadata date="Tháng 11 năm 2026"
-if ($LASTEXITCODE -ne 0) { throw "pandoc loi" }
+# ---- Pandoc bo raw HTML <br> trong o bang, nen doi sang sentinel roi thay bang
+#      ngat dong mem trong Word (^l) de giu xuong dong trong o.
+$mdTam = Join-Path $dir '_build_tmp.md'
+$noiDung = [System.IO.File]::ReadAllText($Md, [System.Text.Encoding]::UTF8)
+$noiDung = [regex]::Replace($noiDung, '<br\s*/?>', '@@BR@@')
+[System.IO.File]::WriteAllText($mdTam, $noiDung, (New-Object System.Text.UTF8Encoding($false)))
+
+try {
+  & $pandoc $mdTam -o $Docx --toc --toc-depth=$TocDepth --resource-path=$dir `
+    --metadata title="BÁO CÁO ĐỒ ÁN CUỐI KỲ" `
+    --metadata subtitle="Hệ thống quản lý nhà trọ – phòng cho thuê 555Rental" `
+    --metadata author="Nhóm 555 – INT4211 – Đề 12" `
+    --metadata date="Tháng 11 năm 2026"
+  if ($LASTEXITCODE -ne 0) { throw "pandoc loi" }
+} finally {
+  Remove-Item $mdTam -Force -ErrorAction SilentlyContinue
+}
 
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
 $word.DisplayAlerts = 0
 try {
   $doc = $word.Documents.Open($Docx, $false, $false, $false)
+
+  # ---- Doi sentinel @@BR@@ thanh ngat dong mem (^l) trong o bang
+  try {
+    $f = $doc.Content.Find
+    $f.ClearFormatting(); $f.Replacement.ClearFormatting()
+    $f.Forward = $true; $f.Wrap = 1; $f.MatchCase = $true; $f.MatchWildcards = $false
+    $null = $f.Execute("@@BR@@", $true, $false, $false, $false, $false, $true, 1, $false, "^l", 2)
+  } catch { Write-Host "Khong thay duoc @@BR@@: $($_.Exception.Message)" }
 
   # ---- Trang A4, le chuan do an: trai 3 - phai 2 - tren/duoi 2,5 cm
   $ps = $doc.PageSetup
@@ -129,7 +148,7 @@ try {
       $t.Range.ParagraphFormat.SpaceAfter = 0
       $t.Range.ParagraphFormat.LineSpacingRule = 0
       $t.TopPadding = 1.5; $t.BottomPadding = 1.5
-      $t.LeftPadding = 3; $t.RightPadding = 3
+      $t.LeftPadding = 2.5; $t.RightPadding = 2.5
       $t.Rows.Item(1).HeadingFormat = $true
       $t.Range.ParagraphFormat.Alignment = 0
       $t.Borders.Enable = $true
@@ -139,9 +158,9 @@ try {
       foreach ($idx in @(-7, -8)) { try { $t.Borders.Item($idx).LineStyle = 0 } catch { } }
       try { $t.Rows.Item(1).Shading.BackgroundPatternColor = 15921906 } catch { }
 
-      # Chia cot theo do dai noi dung de khong bi ngat tu
+      # Chia cot: hard = vua du tu dai nhat (khong ngat tu), soft = thoai mai
       $cols = $t.Columns.Count
-      $score = @(); $need = @()
+      $score = @(); $hard = @(); $soft = @()
       for ($c = 1; $c -le $cols; $c++) {
         $tong = 0; $dem = 0; $max = 0; $unit = 0
         foreach ($cell in $t.Columns.Item($c).Cells) {
@@ -156,25 +175,77 @@ try {
         $s = 0.6 * $avg + 0.4 * $max
         if ($s -lt 6) { $s = 6 }
         $score += $s
-        $n = $unit * 6.0 + 9
-        if ($n -gt 95) { $n = 95 }
-        if ($n -lt 26) { $n = 26 }
-        $need += $n
+        $h = $unit * 5.4 + 8
+        $m12 = $max
+        if ($m12 -gt 12) { $m12 = 12 }
+        $h2 = $m12 * 4.2
+        if ($h2 -gt $h) { $h = $h2 }
+        if ($h -lt 26) { $h = 26 }
+        if ($h -gt 165) { $h = 165 }
+        $m = $max
+        if ($m -gt 34) { $m = 34 }
+        $sf = $m * 3.5
+        if ($sf -lt $h + 16) { $sf = $h + 16 }
+        $hard += $h
+        $soft += $sf
       }
       $tongScore = ($score | Measure-Object -Sum).Sum
-      if ($tongScore -gt 0) {
+      $tongHard = ($hard | Measure-Object -Sum).Sum
+      $tongSoft = ($soft | Measure-Object -Sum).Sum
+      if ($tongScore -gt 0 -and $tongHard -gt 0) {
         $rong = @()
-        for ($c = 0; $c -lt $cols; $c++) {
-          $x = $textW * $score[$c] / $tongScore
-          if ($x -lt $need[$c]) { $x = $need[$c] }
-          $rong += $x
+        if ($tongSoft -le $textW) {
+          $extra = $textW - $tongSoft
+          for ($c = 0; $c -lt $cols; $c++) { $rong += $soft[$c] + $extra * $score[$c] / $tongScore }
+        } elseif ($tongHard -ge $textW) {
+          for ($c = 0; $c -lt $cols; $c++) { $rong += $hard[$c] * $textW / $tongHard }
+        } else {
+          $con = $textW - $tongHard
+          $mem = $tongSoft - $tongHard
+          for ($c = 0; $c -lt $cols; $c++) { $rong += $hard[$c] + $con * ($soft[$c] - $hard[$c]) / $mem }
         }
-        $tongRong = ($rong | Measure-Object -Sum).Sum
         $t.AllowAutoFit = $false
         $t.PreferredWidthType = 3
         $t.PreferredWidth = $textW
         for ($c = 1; $c -le $cols; $c++) {
-          $t.Columns.Item($c).Width = [Math]::Round($rong[$c-1] * $textW / $tongRong, 1)
+          $t.Columns.Item($c).Width = [Math]::Round($rong[$c-1], 1)
+        }
+      }
+      try { $t.Rows.AllowBreakAcrossPages = $false } catch { }
+    } catch { }
+  }
+
+  # ---- O bang chi chua mot ten dai (ten file, endpoint): chen diem ngat sau '_'
+  #      de Word xuong dong tai dau '_' thay vi be doi tu.
+  $zw = [char]0x200B
+  foreach ($tb in $doc.Tables) {
+    foreach ($cell in $tb.Range.Cells) {
+      try {
+        $sach = $cell.Range.Text.Trim([char]13, [char]7, [char]32)
+        $dai = [regex]::Match($sach, '\S{18,}')
+        if ($dai.Success -and $dai.Value -match '[_./@]') {
+          $tenCu = $cell.Range.Font.Name
+          $coCu = $cell.Range.Font.Size
+          $moi = [regex]::Replace($sach, '\S{18,}', {
+            param($m)
+            if ($m.Value -match '[_./@]') { return ($m.Value -replace '([_./@])', ('$1' + $zw)) }
+            return $m.Value
+          })
+          $cell.Range.Text = $moi
+          $cell.Range.Font.Name = $tenCu
+          $cell.Range.Font.Size = $coCu
+        }
+      } catch { }
+    }
+  }
+
+  # ---- Bang ngan (<= 20 dong): giu ca bang tren mot trang
+  foreach ($t in $doc.Tables) {
+    try {
+      $t.Rows.AllowBreakAcrossPages = $false
+      if ($t.Rows.Count -le 20) {
+        for ($r = 1; $r -lt $t.Rows.Count; $r++) {
+          $t.Rows.Item($r).Range.ParagraphFormat.KeepWithNext = $true
         }
       }
     } catch { }
@@ -193,7 +264,7 @@ try {
   } catch { }
   try {
     $doc.Styles.Item("Verbatim Char").Font.Name = "Consolas"
-    $doc.Styles.Item("Verbatim Char").Font.Size = 11
+    $doc.Styles.Item("Verbatim Char").Font.Size = 10
   } catch { }
 
   # ---- Ngat trang truoc muc luc va tung chuong
@@ -203,7 +274,12 @@ try {
     if ($sn -eq "TOC Heading" -or $sn -eq "Heading 1") { $p.PageBreakBefore = -1; $so++ }
     elseif ($sn -eq "Source Code") {
       $p.Range.Font.Name = "Consolas"; $p.Range.Font.Size = 9.5
+      $p.KeepWithNext = $true
+      $p.KeepTogether = $true
     }
+    try {
+      if ($p.Range.InlineShapes.Count -gt 0) { $p.KeepWithNext = $true }
+    } catch { }
   }
 
   # ---- Header / footer
@@ -221,6 +297,22 @@ try {
   $sec.Footers.Item(1).Range.Font.Size = 11
 
   try { $doc.TablesOfContents.Item(1).Update() } catch { try { $doc.Fields.Update() } catch { } }
+
+  # ---- Bo cac doan trong o cuoi van ban (tranh sinh trang trang)
+  $nPara = $doc.Paragraphs.Count
+  while ($nPara -gt 2) {
+    $pCuoi = $doc.Paragraphs.Item($nPara - 1)
+    $chu = ($pCuoi.Range.Text -replace "`r|`a|`f", "").Trim()
+    if ($chu.Length -gt 0) { break }
+    try { $pCuoi.Range.Delete() | Out-Null } catch { break }
+    $nPara--
+  }
+  $pCuoi = $doc.Paragraphs.Item($doc.Paragraphs.Count)
+  if ((($pCuoi.Range.Text -replace "`r|`a|`f", "").Trim()).Length -eq 0) {
+    $pCuoi.Range.Font.Size = 1
+    $pCuoi.SpaceAfter = 0
+    $pCuoi.LineSpacingRule = 0
+  }
 
   $doc.Save()
   $pages = $doc.ComputeStatistics(2)
