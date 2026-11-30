@@ -2,7 +2,7 @@
 
 > Thành viên B: **Trần Phước Vinh – 231A290104**
 > Vai trò: App Admin (Android, Java + XML), nhánh `admin-android/`.
-> Tỷ lệ đóng góp theo bảng phân công nhóm: **32%**.
+> Tỷ lệ đóng góp theo bảng phân công nhóm: **33%**.
 
 ## 8.1. Phạm vi công việc được giao
 

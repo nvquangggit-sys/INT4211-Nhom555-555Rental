@@ -512,8 +512,8 @@ Chi tiết lỗi thường gặp (IPv6, SSL, 502, Render ngủ) xem mục 6 củ
 
 | Thành viên | Phần trăm | Phần phụ trách |
 |---|---|---|
-| Nguyễn Việt Quang | 35% | Backend, CSDL, triển khai |
-| Trần Phước Vinh | 32% | App Admin (Android), báo cáo mục 2, 5, 7, 8, 9 |
+| Nguyễn Việt Quang | 34% | Backend, CSDL, triển khai |
+| Trần Phước Vinh | 33% | App Admin (Android), báo cáo mục 2, 5, 7, 8, 9 |
 | Nguyễn Phạm Chí Thành | 33% | App Client (Flutter), route API phía khách, báo cáo mục 1, 5, 7 phần Client |
 
 ## Giấy phép

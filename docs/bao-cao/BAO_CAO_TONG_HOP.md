@@ -1613,8 +1613,8 @@ flutter test
 
 | Thành viên | Phần việc | Tỷ lệ |
 |---|---|---:|
-| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 7 báo cáo | 35% |
-| B - Trần Phước Vinh | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 32% |
+| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 7 báo cáo | 34% |
+| B - Trần Phước Vinh | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 33% |
 | C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 6 (Client) | 33% |
 
 ## 11.2. Tiến độ phần A
@@ -1644,7 +1644,7 @@ flutter test
 
 > Thành viên B: **Trần Phước Vinh – 231A290104**
 > Vai trò: App Admin (Android, Java + XML), nhánh `admin-android/`.
-> Tỷ lệ đóng góp theo bảng phân công nhóm: **32%**.
+> Tỷ lệ đóng góp theo bảng phân công nhóm: **33%**.
 
 ## 12.1. Phạm vi công việc được giao
 

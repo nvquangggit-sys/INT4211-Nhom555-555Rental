@@ -4,8 +4,8 @@
 
 | Thành viên | MSSV | Phần việc chính | Tỷ lệ |
 |---|---|---|---:|
-| A – Nguyễn Việt Quang | 231A290134 | Backend Node.js + PostgreSQL, triển khai Render, 88 ca kiểm thử backend (9 nhóm), mục 3–4–6, README | 35% |
-| B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 8 ca kiểm thử, mục 2 và mục 5 (Admin) | 32% |
+| A – Nguyễn Việt Quang | 231A290134 | Backend Node.js + PostgreSQL, triển khai Render, 88 ca kiểm thử backend (9 nhóm), mục 3–4–6, README | 34% |
+| B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 8 ca kiểm thử, mục 2 và mục 5 (Admin) | 33% |
 | C – Nguyễn Phạm Chí Thành | 231A010308 | App Client Flutter + route API phía khách `khach.js`, 10 ca + 21 test tự động, mục 1 và mục 5 (Client) | 33% |
 
 Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A), `admin-android/` (B), `client-flutter/` + `backend/src/routes/khach.js` (C). Hợp đồng API được chốt từ tuần 9 nên ba nhánh phát triển song song, chỉ ghép ở bước kiểm thử tích hợp.
