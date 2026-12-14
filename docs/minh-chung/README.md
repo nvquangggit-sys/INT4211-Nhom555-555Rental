@@ -138,6 +138,9 @@ Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-06`
 
 Quay **trước** phần Admin để cảnh chuyển tiếp và cảnh liên thông “Admin thêm → Client thấy” khớp dữ liệu.
 
+> Cập nhật 14/12/2026: phần Admin đã quay xong trước (`admin-demo.mp4`). Video Client do C thực hiện;
+> cảnh liên thông dùng chung dữ liệu phòng `P999` như trong `client-12-lien-thong.png`.
+
 ### 6.3. Cách chụp nhanh bằng ADB
 
 ```powershell
