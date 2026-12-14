@@ -4,9 +4,9 @@
 
 ## Thứ tự thực hiện
 
-1. **Ngay bây giờ (B)** – cài APK lên emulator, chụp ảnh cho mục 7, 10, 11. Không phụ thuộc C.
+1. **Ngay bây giờ (B)** – cài APK lên emulator, chụp ảnh cho mục 7, 10, 11. Không phụ thuộc C. **(đã xong)**
 2. **Chờ C chốt app Client** – chụp cảnh liên thông “Admin thêm → Client thấy” cho mục 9 (đã chụp 13/12/2026).
-3. **Cuối cùng (B + C)** – quay video phần B **sau khi C hoàn thiện**, để câu chuyển sang phần C khớp với bản C demo thật.
+3. **Video phần B (đã xong 14/12/2026)** – `admin-demo.mp4` quay trên emulator, không cần chờ C. Video Client và video tổng 5–8 phút do C/nhóm ghép sau.
 4. **Trước hạn 1 ngày** – chạy `admin-android\tools\minh-chung.ps1 -KiemTra` để chắc đủ ảnh/video, rồi tick lại toàn bộ bảng.
 
 > Video là việc cuối nhưng **không để sát hạn**: nếu C trễ, B vẫn quay phần B trước hạn 1 ngày và chỉ thu lại câu chuyển (“tiếp theo bạn C…”) sau, thay vì mất cả đoạn.
@@ -27,8 +27,8 @@
 | 12 | `flutter analyze` sạch | `cd client-flutter && flutter analyze` | ☑ | C – B chạy lại 13/12/2026: “No issues found! (ran in 8.2s)” |
 | 13 | `.env` không có trong repo (cả lịch sử) | `git log --all --oneline -- .env`; `git grep -i "JWT_SECRET" (git rev-list --all)` | ☑ | A – `git log --all -- .env` rỗng, không có `JWT_SECRET` trong toàn bộ lịch sử |
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
-| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | A – Quang 25, Vinh 23, Thành 26 commit (tổng 74; `git shortlog -sne origin/main`, 29/11) |
-| 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 31 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 18 ca app + 21 test; bản đầy đủ 88 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
+| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne origin/main` | ☑ | B – kiểm 14/12/2026: Quang 27 (25 + 2 alias), Vinh 26 (25 + 1 alias), Thành 26 (24 + 2 alias); tổng 79 commit trên `origin/main`. Các alias trùng email đã gộp khi đếm |
+| 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 31 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test; bản đầy đủ 88 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
 | 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☐ | B đã xong phần Admin: `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, quay trên emulator Pixel 6 – API 35, thuyết minh TTS tiếng Việt. Còn chờ C quay `client-demo.mp4` rồi nhóm ghép video tổng 5–8 phút mới tick |
 | 18 | Gọi thử API 3 phút trước giờ demo | Mở `/health` + đăng nhập thử | ☐ | A |
 
@@ -54,10 +54,10 @@
 - [x] Kiểm tra `400` / `401` / `403` / `404` / `409` bằng `curl` trên API thật (bảng 7.4 trong `docs/bao-cao-muc-7-kiem-thu-client.md`).
 - [x] 18 màn hình, 5 tab `NavigationBar` + `Drawer`, `ListView.builder`, `Future` trong `initState`.
 - [x] Chống gửi trùng: cờ `_dangGui` ở app + `409` “Hóa đơn đang có giao dịch chờ chủ trọ xác nhận” ở backend.
-- [ ] Cài APK Client lên máy thật, đăng nhập `nguoithue01@555rental.vn` / `123456` (mục 8).
-- [ ] Chụp 11 ảnh theo mục 6.1 của `docs/minh-chung/README.md` → `docs/minh-chung/client-*.png`.
-- [ ] Quay video phần Client → `docs/minh-chung/client-demo.mp4` (quay **trước** phần Admin).
-- [ ] Cảnh liên thông “Admin thêm phòng/hóa đơn → Client thấy” (mục 9, phối hợp B).
+- [x] Cài APK Client lên emulator, đăng nhập `nguoithue01@555rental.vn` / `123456` (mục 8 – B kiểm tra giúp trên Pixel 6 – API 35).
+- [x] Chụp 13 ảnh Client (gồm `client-05b-dat-lich.png`, `client-10b-bao-su-co.png`) → `docs/minh-chung/client-*.png`; ảnh hoàn tác `client-06` **chưa có**, ghi rõ trong README.
+- [ ] Quay video phần Client → `docs/minh-chung/client-demo.mp4` (C thực hiện).
+- [x] Cảnh liên thông “Admin thêm phòng → Client thấy” (mục 9, phối hợp B): `15-lien-thong-admin.png` + `client-12-lien-thong.png`.
 
 ## Lệnh kiểm tra nhanh
 

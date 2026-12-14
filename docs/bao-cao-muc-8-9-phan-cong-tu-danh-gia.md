@@ -59,7 +59,7 @@
 
 - Tài khoản Git: `Vinh` – `tranphuocvinh205@gmail.com`.
 - Toàn bộ mã nguồn Admin nằm trong `admin-android/`; lịch sử commit chia theo từng màn hình/nghiệp vụ, không gộp một commit.
-- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15.
+- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 14/12/2026: **26 commit** của tài khoản `Vinh` (25 commit + 1 commit alias `tranphuocvinh205-bit` cùng email).
 - Cách lấy ảnh biểu đồ đóng góp: GitHub → repo → **Insights → Contributors** → chụp biểu đồ; hoặc `git shortlog -sne --all` để đối chiếu số commit.
 
 `[chèn ảnh: biểu đồ đóng góp GitHub của Trần Phước Vinh]`
@@ -108,13 +108,13 @@
 | Không mất dữ liệu khi xoay | Đạt | `configChanges` ở 3 Activity + `onSaveInstanceState` ở login, main, hóa đơn, chỉ số |
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
-| APK release cài được trên máy thật | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
+| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
 | Video demo phần B | Đạt | `docs/minh-chung/admin-demo.mp4` – 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 |
 
 ## 9.2. Điểm làm tốt
 
 1. **Bám sát nghiệp vụ**: app không tự tính tiền, mọi con số lấy từ backend; chặn chỉ số sai và cảnh báo tăng vọt được xử lý ở cả API lẫn giao diện.
-2. **Phân quyền hai lớp**: ẩn menu ở app + chặn thật ở backend; đã kiểm tra `403` bằng Postman.
+2. **Phân quyền hai lớp**: ẩn menu ở app + chặn thật ở backend; đã kiểm tra `403` bằng `curl.exe`/Postman.
 3. **Trải nghiệm lỗi rõ ràng**: 3 trạng thái, thông báo tiếng Việt theo từng mã lỗi, nút Thử lại, không văng khi mất mạng.
 4. **Mã nguồn có cấu trúc**: tách `data`, `ui`, `util`; DTO đặt tên theo đúng `snake_case` của backend nên Gson ánh xạ trực tiếp, ít lỗi.
 5. **Tài liệu đầy đủ**: README, hướng dẫn build APK, kịch bản video, bộ câu hỏi bảo vệ.
@@ -122,7 +122,7 @@
 ## 9.3. Hạn chế
 
 1. **Màn hình trắng khi mở APK (đã khắc phục)**: layout trạng thái đặt nền đè nội dung; đã bỏ nền ở root, thêm nền cho khối tải/lỗi/rỗng và vá edge-to-edge. Ảnh minh chứng chụp trên **emulator Pixel 6 – API 35**, nhóm không có điện thoại thật.
-2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + Postman.
+2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + `curl.exe`/Postman.
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.
 5. **Chưa hỗ trợ đa ngôn ngữ**: toàn bộ chuỗi tiếng Việt, chưa tách hết sang `strings.xml`.

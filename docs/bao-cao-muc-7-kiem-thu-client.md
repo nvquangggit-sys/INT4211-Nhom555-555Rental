@@ -88,11 +88,11 @@ flutter test
 | TC-C02 | Màn đăng nhập có dòng lỗi đỏ “Email hoặc mật khẩu không đúng.” | `client-02-sai-mat-khau.png` |
 | TC-C03 | Form đăng nhập/đăng ký có 2 ô báo đỏ | `client-03-validate.png` |
 | TC-C04 | Danh sách phòng sau lọc Bình Thạnh + màn rỗng khi lọc dưới 3 triệu | `client-04-tim-phong.png` |
-| TC-C05 | Chi tiết phòng 117 + màn đặt lịch có DatePicker/TimePicker | `client-05-chi-tiet-phong.png` |
-| TC-C06 | SnackBar “Đã hủy lịch…” có nút Hoàn tác + danh sách sau khi hoàn tác | `client-06-hoan-tac.png` |
+| TC-C05 | Chi tiết phòng 117 + màn đặt lịch có DatePicker/TimePicker | `client-05-chi-tiet-phong.png`, `client-05b-dat-lich.png` |
+| TC-C06 | SnackBar “Đã hủy lịch…” có nút Hoàn tác + danh sách sau khi hoàn tác | **Chưa có ảnh riêng** (xem video Client) |
 | TC-C07 | Chi tiết hóa đơn (các khoản, chỉ số) + màn thanh toán có ảnh biên lai | `client-07-hoa-don.png`, `client-08-thanh-toan.png` |
 | TC-C08 | Màn hợp đồng (dữ liệu mẫu còn ≤ 30 ngày) có khối cảnh báo cam | `client-09-hop-dong.png` |
-| TC-C09 | Form báo sự cố có ảnh + timeline trạng thái | `client-10-su-co.png` |
+| TC-C09 | Form báo sự cố có ảnh + timeline trạng thái | `client-10-su-co.png`, `client-10b-bao-su-co.png` |
 | TC-C10 | Banner nhắc hạn quá hạn + màn hình lỗi mạng có nút Thử lại | `client-11-mat-mang.png` |
 
 ## 7.6. Ghi chú

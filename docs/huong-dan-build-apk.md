@@ -37,10 +37,10 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 Project đã cấu hình sẵn:
 
-- Keystore: `admin-android/keystore/555rental-release.jks`
+- Keystore: `admin-android/keystore/555rental-release.jks` (file **không commit** – bị `.gitignore`; clone mới cần tạo lại bằng lệnh ở dưới hoặc xin nhóm).
 - Alias: `nhom555`
 - Mật khẩu demo: `555rental`
-- Cấu hình đọc từ `admin-android/keystore.properties`
+- Cấu hình đọc từ `admin-android/keystore.properties` (cũng **không commit**; tạo theo mẫu bên dưới)
 
 ```powershell
 cd admin-android
@@ -69,7 +69,7 @@ keytool -genkeypair -v `
   -keystore admin-android/keystore/555rental-release.jks `
   -alias nhom555 -keyalg RSA -keysize 2048 -validity 10000 `
   -storepass 555rental -keypass 555rental `
-  -dname "CN=Nhom 555, OU=INT4211, O=Hoc vien Cong nghe Buu chinh Vien thong, L=Ha Noi, C=VN"
+  -dname "CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN"
 ```
 
 ## 5. Kiểm tra chữ ký APK
@@ -85,6 +85,8 @@ Kết quả mong đợi có dòng:
 ```
 Signer #1 certificate DN: CN=Nhom 555, OU=INT4211, ...
 ```
+
+Chứng chỉ hiện tại có SHA-256 `C3:D6:B7:63:E1:AD:BC:83:EE:38:90:17:6B:D7:A0:ED:26:B5:4C:7A:ED:18:1B:CC:B2:95:D1:23:A4:E5:02:64`, hiệu lực đến 30/04/2054.
 
 ## 6. Cài lên máy thật
 

@@ -69,7 +69,7 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 - Form validate bằng `setError`, dialog xác nhận trước khi xóa, Snackbar phản hồi.
 - 3 trạng thái: đang tải / thành công (kể cả rỗng) / lỗi mạng có nút Thử lại.
 - Báo cáo có biểu đồ cột doanh thu và biểu đồ tròn tỷ lệ lấp đầy (MPAndroidChart).
-- Không mất dữ liệu khi xoay màn hình: `configChanges` giữ nguyên Activity/form/dialog, kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi; APK release đã ký, sẵn sàng cài trên máy thật (xem `docs/huong-dan-build-apk.md`).
+- Không mất dữ liệu khi xoay màn hình: `configChanges` giữ nguyên Activity/form/dialog, kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi; APK release đã ký, cài được trên thiết bị Android 7.0+ (nhóm kiểm thử trên emulator Pixel 6 – API 35, xem `docs/huong-dan-build-apk.md`).
 
 ### App Client (Flutter)
 
@@ -475,7 +475,7 @@ Chi tiết lỗi thường gặp (IPv6, SSL, 502, Render ngủ) xem mục 6 củ
 | [`docs/bao-cao-muc-2-phan-tich-yeu-cau.md`](docs/bao-cao-muc-2-phan-tich-yeu-cau.md) | Mục 2: bối cảnh, phạm vi, tác nhân, use case |
 | [`docs/bao-cao-muc-5-giao-dien-admin.md`](docs/bao-cao-muc-5-giao-dien-admin.md) | Mục 5: kiến trúc, điều hướng, 12 màn hình Admin |
 | [`docs/bao-cao-muc-5-giao-dien-client.md`](docs/bao-cao-muc-5-giao-dien-client.md) | Mục 5: kiến trúc, điều hướng, 18 màn hình App Client |
-| [`docs/bao-cao-muc-7-kiem-thu-admin.md`](docs/bao-cao-muc-7-kiem-thu-admin.md) | 8 ca kiểm thử App Admin |
+| [`docs/bao-cao-muc-7-kiem-thu-admin.md`](docs/bao-cao-muc-7-kiem-thu-admin.md) | 26 ca kiểm thử App Admin |
 | [`docs/bao-cao-muc-7-kiem-thu-client.md`](docs/bao-cao-muc-7-kiem-thu-client.md) | 10 ca kiểm thử App Client + 21 test tự động + mã lỗi API thật |
 | [`docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`](docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md) | Mục 8–9 phần App Admin (B) và App Client (C) |
 | [`docs/huong-dan-build-apk.md`](docs/huong-dan-build-apk.md) | Build, ký và cài APK Admin |

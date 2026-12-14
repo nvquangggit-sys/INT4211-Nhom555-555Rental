@@ -276,17 +276,22 @@ nội dung đang nhập được giữ nguyên. Bên cạnh đó, các bộ lọ
 | Lịch xem | `GET /lich-xem-phong`, `PATCH /lich-xem-phong/{id}` |
 | Báo cáo | `GET /bao-cao/doanh-thu`, `/cong-no`, `/lap-day`, `/tieu-thu-bat-thuong` |
 
-## 5.10. Chỗ cần chèn hình
+## 5.10. Ảnh minh chứng tương ứng
 
-- `[chèn ảnh: màn hình đăng nhập]`
-- `[chèn ảnh: drawer + tổng quan]`
-- `[chèn ảnh: danh sách khu trọ]`
-- `[chèn ảnh: danh sách phòng với bộ lọc trạng thái]`
-- `[chèn ảnh: form tạo hợp đồng]`
-- `[chèn ảnh: ghi chỉ số + cảnh báo tăng vọt]`
-- `[chèn ảnh: dialog phát hành hóa đơn với kết quả]`
-- `[chèn ảnh: chi tiết hóa đơn + ảnh biên lai]`
-- `[chèn ảnh: xác nhận thanh toán]`
-- `[chèn ảnh: chi tiết sự cố + đổi trạng thái]`
-- `[chèn ảnh: báo cáo có biểu đồ cột và biểu đồ tròn]`
-- `[chèn ảnh: màn hình QUAN_LY bị ẩn menu]`
+Ảnh nằm trong `docs/minh-chung/`, chụp trên **emulator Pixel 6 – Android 15 (API 35)**. Khi gộp PDF, chèn đúng file dưới đây:
+
+| Nội dung | File |
+|---|---|
+| Đăng nhập | `02-dang-nhap.png` (kèm `01-cai-apk.jpg`, `01b-cai-apk-thong-tin.png`) |
+| Drawer + tổng quan | `03-tong-quan.png`; drawer `QUAN_LY` ở `04-drawer-quan-ly.png` |
+| Danh sách phòng + bộ lọc | `15-lien-thong-admin.png` |
+| Ghi chỉ số + cảnh báo tăng vọt | `05-ghi-chi-so.png`, `07-canh-bao-tang-vot.png` |
+| Dialog phát hành hóa đơn | `08-phat-hanh-hoa-don.png` |
+| Chi tiết hóa đơn + biên lai | `09-chi-tiet-hoa-don.png`, `10-thanh-toan-bien-lai.png` |
+| Sự cố + đổi trạng thái | `11-su-co.png` |
+| Báo cáo (cột + tròn + công nợ) | `12-bao-cao.png` |
+| Mất mạng + Thử lại | `13-mat-mang.png` |
+| Xoay ngang dialog | `14-xoay-ngang.png` |
+| Màn `QUAN_LY` bị ẩn menu | `04-drawer-quan-ly.png` |
+
+Chưa có ảnh riêng cho **danh sách khu trọ** và **form tạo hợp đồng** — dùng cảnh 5 và cảnh 12 trong `admin-demo.mp4` khi thuyết trình; không tick khống là đã có ảnh.

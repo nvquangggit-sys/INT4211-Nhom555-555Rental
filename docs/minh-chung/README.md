@@ -1,7 +1,7 @@
 # Minh chứng chạy thật – App Admin và App Client
 
 Thư mục này để chứa **ảnh chụp màn hình** và **video demo** của cả hai app.
-Với App Admin, đây là hai việc còn lại chưa tick trong `docs/checklist-18-muc.md` (mục 7 và 17).
+Với App Admin, ảnh và video đã xong; checklist chỉ còn mục 17 chờ video Client và video tổng 5–8 phút của nhóm.
 Với App Client, ảnh và video là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`.
 
 > Ảnh Admin được chụp trên **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
@@ -29,7 +29,7 @@ Với App Client, ảnh và video là minh chứng cho 10 ca kiểm thử trong 
 | `14-xoay-ngang.png` | Đang mở dialog ghi chỉ số, xoay ngang → nội dung vẫn còn nguyên | TC-A25, checklist mục 11 |
 | `15-lien-thong-admin.png` | Admin vừa thêm phòng `P999` (Bình Thạnh, 25 m², 3.000.000 đ) | Mục 5.4.3, TC-A07 |
 
-Tối thiểu để qua mục 7 và 17: `01`, `03`, `04`, `12`, `14`.
+Tối thiểu để qua mục 7 (ảnh): `01`, `03`, `04`, `12`, `14`; mục 17 cần thêm video `admin-demo.mp4` cùng video Client và video tổng của nhóm.
 
 ## 2. Video
 
@@ -93,10 +93,8 @@ nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hìn
 1. Chèn ảnh vào báo cáo Word/PDF đúng mục 5 tương ứng (bảng trên).
 2. Tick `docs/checklist-18-muc.md` mục 7, 10, 11 (mục 17 chỉ tick khi đã có cả video Client
    và video tổng 5–8 phút của nhóm).
-3. Cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: đổi
-   “Đã ký, chờ ảnh cài máy thật” → “Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`)”.
-4. Nhúng **cả ảnh và video** vào báo cáo PDF: ảnh chèn trực tiếp ở mục 5.4/7; video để kèm
-   file `admin-demo.mp4` và chụp 3–4 khung hình đại diện trong phụ lục..
+3. Đã cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: ghi “Đã cài và chạy trên emulator Pixel 6 – API 35 (ảnh trong `docs/minh-chung/`)”, không nhận là máy thật.
+4. Nhúng **cả ảnh và video** vào báo cáo PDF: ảnh chèn trực tiếp ở mục 5.4/7; video để kèm file `admin-demo.mp4` và chụp 3–4 khung hình đại diện trong phụ lục.
 
 ## 5. Lưu ý khi công khai repo
 
@@ -119,16 +117,16 @@ Thiết bị: Android 7.0+ đã cài `client-flutter/releases/555Rental-Khach-v1
 | `client-02-sai-mat-khau.png` | Màn đăng nhập có dòng đỏ “Email hoặc mật khẩu không đúng.” | TC-C02 |
 | `client-03-validate.png` | Form đăng nhập/đăng ký có 2 ô báo đỏ | TC-C03 |
 | `client-04-tim-phong.png` | Danh sách phòng sau lọc `Bình Thạnh` + màn rỗng khi lọc dưới 3 triệu | TC-C04 |
-| `client-05-chi-tiet-phong.png` | Chi tiết phòng 117 + màn đặt lịch có DatePicker/TimePicker | TC-C05 |
-| `client-06-hoan-tac.png` | SnackBar “Đã hủy lịch…” có nút **Hoàn tác** + danh sách sau khi hoàn tác | TC-C06 |
+| `client-05-chi-tiet-phong.png` | Chi tiết phòng 117; ảnh phụ `client-05b-dat-lich.png` là màn đặt lịch có DatePicker/TimePicker | TC-C05 |
+| `client-05b-dat-lich.png` | Màn đặt lịch đã chọn ngày/giờ; **chưa chụp riêng** SnackBar “Đã hủy lịch…” + Hoàn tác (xem video Client) | TC-C05, TC-C06 |
 | `client-07-hoa-don.png` | Chi tiết hóa đơn tháng 10: 5 khoản + chỉ số điện/nước | TC-C07 |
 | `client-08-thanh-toan.png` | Màn xác nhận thanh toán đã chọn ảnh biên lai (hoặc dialog `409` chống gửi trùng) | TC-C07 |
 | `client-09-hop-dong.png` | Màn hợp đồng có khối cảnh báo cam (dùng hợp đồng mẫu còn ≤ 30 ngày) | TC-C08 |
-| `client-10-su-co.png` | Form báo sự cố có ảnh + timeline trạng thái | TC-C09 |
+| `client-10-su-co.png` | Form báo sự cố + timeline trạng thái; ảnh phụ `client-10b-bao-su-co.png` là màn gửi báo cáo thành công | TC-C09 |
 | `client-11-mat-mang.png` | Banner nhắc hạn quá hạn + màn lỗi mạng có nút **Thử lại** | TC-C10 |
 | `client-12-lien-thong.png` | Sau khi Admin thêm `P999`: tab Tìm phòng của client có “Phòng P999 · Khu trọ 555… – 3.000.000 đ – Còn trống” | Checklist mục 17 (liên thông Admin → Client) |
 
-Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-06`, `client-07`, `client-10`.
+Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-05b`, `client-07`, `client-10`.
 
 ### 6.2. Video
 
@@ -154,5 +152,6 @@ adb exec-out screencap -p > docs\minh-chung\client-04-tim-phong.png
 # hoặc dùng scrcpy nếu đã cài.
 ```
 
-Sau khi có ảnh: chèn vào báo cáo mục 5/7, tick `docs/checklist-18-muc.md` mục 8, 9, 17,
+Sau khi có ảnh: chèn vào báo cáo mục 5/7, tick `docs/checklist-18-muc.md` mục 8, 9
+(mục 17 chỉ tick khi đã có đủ video Client và video tổng 5–8 phút của nhóm),
 và cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md` (mục 8.C.6).
