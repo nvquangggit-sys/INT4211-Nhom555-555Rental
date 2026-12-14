@@ -20,14 +20,14 @@ Với App Client, ảnh và video là minh chứng cho 10 ca kiểm thử trong 
 | `05-ghi-chi-so.png` | Dialog ghi chỉ số đã prefill chỉ số đầu kỳ + dòng “Tiêu thụ dự kiến” | Mục 5.4.6, TC-A11 |
 | `06-loi-400-dien-cuoi.png` | Nhập điện đầu `900`, cuối `100` → ô **Điện cuối** viền đỏ, đúng thông báo backend | TC-A14 |
 | `07-canh-bao-tang-vot.png` | Dialog cảnh báo sau khi lưu chỉ số tăng > 50% (581 kWh, +254,3%) | Mục 5.4.6, TC-A13 |
-| `08-phat-hanh-hoa-don.png` | Dialog kết quả phát hành: đã tạo / bỏ qua / phòng thiếu chỉ số | Mục 5.4.8, TC-A16 |
-| `09-chi-tiet-hoa-don.png` | Chi tiết hóa đơn: các khoản, chỉ số đầu – cuối, lịch sử thanh toán | Mục 5.4.9, TC-A18 |
-| `10-thanh-toan-bien-lai.png` | Màn thanh toán + dialog xem ảnh biên lai | Mục 5.4.10, TC-A19 |
-| `11-su-co.png` | Thẻ sự cố và dialog đổi trạng thái Mới → Đang xử lý | Mục 5.4.11, TC-A21 |
+| `08-phat-hanh-hoa-don.png` | Dialog kết quả phát hành: đã tạo / bỏ qua / phòng thiếu chỉ số | Mục 5.4.7, TC-A16 |
+| `09-chi-tiet-hoa-don.png` | Chi tiết hóa đơn: các khoản, chỉ số đầu – cuối, lịch sử thanh toán | Mục 5.4.8, TC-A18 |
+| `10-thanh-toan-bien-lai.png` | Màn thanh toán + dialog xem ảnh biên lai | Mục 5.4.9, TC-A19 |
+| `11-su-co.png` | Thẻ sự cố và dialog đổi trạng thái Mới → Đang xử lý | Mục 5.4.10, TC-A21 |
 | `12-bao-cao.png` | Báo cáo có **biểu đồ cột** + **biểu đồ tròn** + công nợ | Mục 5.4.12, TC-A22 |
 | `13-mat-mang.png` | Bật chế độ máy bay, kéo xuống tải lại → trạng thái lỗi có nút “Thử lại” | TC-A24, checklist mục 10 |
 | `14-xoay-ngang.png` | Đang mở dialog ghi chỉ số, xoay ngang → nội dung vẫn còn nguyên | TC-A25, checklist mục 11 |
-| `15-lien-thong-admin.png` | Admin vừa thêm phòng `P999` (Bình Thạnh, 25 m², 3.000.000 đ) | Mục 5.4.3, TC-A07 |
+| `15-lien-thong-admin.png` | Admin vừa thêm phòng `P999` (Bình Thạnh, 25 m², 3.000.000 đ) | Mục 5.4.4, TC-A07 |
 
 Tối thiểu để qua mục 7 (ảnh): `01`, `03`, `04`, `12`, `14`; mục 17 cần thêm video `admin-demo.mp4` cùng video Client và video tổng của nhóm.
 
