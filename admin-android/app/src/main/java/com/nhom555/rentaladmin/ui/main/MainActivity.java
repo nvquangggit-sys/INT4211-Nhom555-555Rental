@@ -10,6 +10,8 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
@@ -31,6 +33,7 @@ import com.nhom555.rentaladmin.ui.suco.SuCoFragment;
 import com.nhom555.rentaladmin.ui.thanhtoan.ThanhToanFragment;
 import com.nhom555.rentaladmin.ui.tongquan.TongQuanFragment;
 import com.nhom555.rentaladmin.util.DinhDang;
+import com.nhom555.rentaladmin.util.GiaoDien;
 
 /** Activity chính: thanh điều hướng bên trái + vùng chứa các màn hình chức năng. */
 public class MainActivity extends AppCompatActivity {
@@ -54,6 +57,8 @@ public class MainActivity extends AppCompatActivity {
         drawer = findViewById(R.id.drawer);
         toolbar = findViewById(R.id.toolbar);
         dieuHuong = findViewById(R.id.dieu_huong);
+        GiaoDien.neThanhCongCu(toolbar, findViewById(R.id.khung_noi_dung));
+        neHeaderDrawer();
 
         toolbar.setNavigationOnClickListener(v -> drawer.openDrawer(GravityCompat.START));
         dieuHuong.setNavigationItemSelectedListener(this::chonMuc);
@@ -100,6 +105,21 @@ public class MainActivity extends AppCompatActivity {
     /** QUAN_LY chỉ làm việc với ghi chỉ số và sự cố nên mở thẳng màn hình ghi chỉ số. */
     private int manHinhMacDinh() {
         return TokenStore.laChuTro(this) ? R.id.nav_tong_quan : R.id.nav_chi_so;
+    }
+
+    private void neHeaderDrawer() {
+        View header = dieuHuong.getHeaderView(0);
+        if (header == null) {
+            return;
+        }
+        final int padTopGoc = header.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(header, (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+            v.setPadding(v.getPaddingLeft(), padTopGoc + top,
+                    v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(header);
     }
 
     private void ganThongTinNguoiDung() {

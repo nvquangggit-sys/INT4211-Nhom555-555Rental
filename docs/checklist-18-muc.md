@@ -4,8 +4,8 @@
 
 ## Thứ tự thực hiện
 
-1. **Ngay bây giờ (B)** – cài APK lên máy thật, chụp ảnh cho mục 7, 10, 11. Không phụ thuộc C.
-2. **Chờ C chốt app Client** – chụp cảnh liên thông “Admin thêm → Client thấy” cho mục 9.
+1. **Ngay bây giờ (B)** – cài APK lên emulator, chụp ảnh cho mục 7, 10, 11. Không phụ thuộc C.
+2. **Chờ C chốt app Client** – chụp cảnh liên thông “Admin thêm → Client thấy” cho mục 9 (đã chụp 13/12/2026).
 3. **Cuối cùng (B + C)** – quay video phần B **sau khi C hoàn thiện**, để câu chuyển sang phần C khớp với bản C demo thật.
 4. **Trước hạn 1 ngày** – chạy `admin-android\tools\minh-chung.ps1 -KiemTra` để chắc đủ ảnh/video, rồi tick lại toàn bộ bảng.
 
@@ -19,12 +19,12 @@
 | 4 | Supabase đang Active | Supabase Dashboard → Project status | ☑ | A – project hoạt động, `/health` trả `"db":"ok"` ngày 29/11 |
 | 5 | `schema.sql` + `seed.sql` chạy trên CSDL trống | Tạo project Supabase mới → SQL Editor → chạy lần lượt | ☑ | A – `npm run test:sql` chạy sạch trên PostgreSQL nhúng (PGlite), không dùng extension riêng của Supabase |
 | 6 | Dữ liệu mẫu đủ số lượng | Đếm: 3 khu, 60 phòng, 45 hợp đồng, 270 hóa đơn | ☑ | A – 3 khu / 60 phòng / 45 HĐ / 270 hóa đơn / 315 chỉ số / 234 thanh toán / 47 người dùng (log `test:sql`) |
-| 7 | APK Admin cài máy thật, đăng nhập được | `cd admin-android; .\tools\minh-chung.ps1 -Cai` | ☐ | B – dán ảnh `docs/minh-chung/01-cai-apk.jpg` |
-| 8 | APK Client cài máy thật, đăng nhập được | Theo hướng dẫn của C | ☐ | C |
-| 9 | Thêm ở Admin → hiện ở Client | Tạo phòng/khu mới ở Admin, mở Client tải lại | ☐ | B + C |
-| 10 | Tắt Wi-Fi không văng | Bật chế độ máy bay, mở app, kéo xuống tải lại | ☐ | B – ảnh `13-mat-mang.png` |
-| 11 | Xoay màn hình không mất dữ liệu | Nhập form, xoay ngang/dọc | ☐ | B – ảnh `14-xoay-ngang.png` |
-| 12 | `flutter analyze` sạch | `cd client-flutter && flutter analyze` | ☐ | C |
+| 7 | APK Admin cài máy thật, đăng nhập được | `cd admin-android; .\tools\minh-chung.ps1 -Cai` | ☑ | B – cài và đăng nhập **trên emulator Pixel 6 – API 35** (nhóm không có điện thoại thật, báo cáo ghi đúng thiết bị); ảnh `01-cai-apk.jpg` + `01b-cai-apk-thong-tin.png` (version 1.0.0) |
+| 8 | APK Client cài máy thật, đăng nhập được | Theo hướng dẫn của C | ☑ | C – B kiểm tra giúp trên cùng emulator: `vn.nhom555.rental_client` đăng nhập `nguoithue01@555rental.vn` thành công (ảnh `client-12-lien-thong.png`) |
+| 9 | Thêm ở Admin → hiện ở Client | Tạo phòng/khu mới ở Admin, mở Client tải lại | ☑ | B + C – thêm phòng `P999` ở Admin (ảnh `15-lien-thong-admin.png`), Client tải lại thấy “Phòng P999 … 3.000.000 đ · Còn trống” (ảnh `client-12-lien-thong.png`); đã xóa P999, số phòng vẫn 60 |
+| 10 | Tắt Wi-Fi không văng | Bật chế độ máy bay, mở app, kéo xuống tải lại | ☑ | B – ảnh `13-mat-mang.png`: khối lỗi “Không tìm thấy máy chủ…” + nút THỬ LẠI, bật mạng lại tải được |
+| 11 | Xoay màn hình không mất dữ liệu | Nhập form, xoay ngang/dọc | ☑ | B – ảnh `14-xoay-ngang.png`: dialog Ghi chỉ số giữ nguyên 1919 / 2100 / 180 / 190 khi xoay ngang rồi xoay dọc |
+| 12 | `flutter analyze` sạch | `cd client-flutter && flutter analyze` | ☑ | C – B chạy lại 13/12/2026: “No issues found! (ran in 8.2s)” |
 | 13 | `.env` không có trong repo (cả lịch sử) | `git log --all --oneline -- .env`; `git grep -i "JWT_SECRET" (git rev-list --all)` | ☑ | A – `git log --all -- .env` rỗng, không có `JWT_SECRET` trong toàn bộ lịch sử |
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
 | 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | A – Quang 25, Vinh 23, Thành 26 commit (tổng 74; `git shortlog -sne origin/main`, 29/11) |
@@ -41,9 +41,10 @@
 - [x] `QUAN_LY` không thấy Tổng quan/doanh thu; chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất.
 - [x] Lỗi 400 của ghi chỉ số được ánh xạ `chi_tiet.truong` về đúng ô nhập.
 - [x] Xoay màn hình không tạo lại Activity (`configChanges`), giữ nguyên form/dialog và bộ lọc.
-- [ ] Chụp ảnh màn hình thật cho báo cáo → danh sách tên file và cách chụp: `docs/minh-chung/README.md`.
+- [x] Dialog Ghi chỉ số dùng `layout-land/dialog_chi_so.xml` khi xoay ngang, lưu tạm chỉ số rồi mở lại — ảnh `14-xoay-ngang.png`.
+- [x] Chụp ảnh màn hình thật cho báo cáo → 16 ảnh trong `docs/minh-chung/` (danh sách: `docs/minh-chung/README.md`).
 - [ ] Quay đoạn video phần Admin → `cd admin-android; .\tools\minh-chung.ps1 -Quay`.
-- [ ] Cài APK trên máy thật và tick mục 7, 10, 11 → `.\tools\minh-chung.ps1 -Cai`.
+- [x] Cài APK trên emulator và tick mục 7, 10, 11 → `.\tools\minh-chung.ps1 -Cai`.
 
 ## Ghi chú riêng cho phần App Client
 

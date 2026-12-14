@@ -8,6 +8,9 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -65,5 +68,37 @@ public final class GiaoDien {
         if (imm != null) {
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
+    }
+
+    /**
+     * Android 15+ (targetSdk 35+) vẽ tràn viền, nên thanh công cụ bị chui xuống dưới
+     * thanh trạng thái. Hàm này nới chiều cao thanh công cụ thêm phần status bar và
+     * đẩy nội dung xuống, đồng thời chừa chỗ cho thanh điều hướng ở đáy.
+     * Nền thanh công cụ vẫn phủ kín vùng status bar nên icon trắng vẫn đọc được.
+     */
+    public static void neThanhCongCu(View thanhCongCu, View noiDung) {
+        if (thanhCongCu == null) {
+            return;
+        }
+        final int chieuCaoGoc = thanhCongCu.getLayoutParams().height;
+        ViewCompat.setOnApplyWindowInsetsListener(thanhCongCu, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            android.view.ViewGroup.LayoutParams lp = v.getLayoutParams();
+            if (chieuCaoGoc > 0) {
+                lp.height = chieuCaoGoc + bars.top;
+                v.setLayoutParams(lp);
+            }
+            v.setPadding(v.getPaddingLeft(), bars.top, v.getPaddingRight(), 0);
+            return insets;
+        });
+        if (noiDung != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(noiDung, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(),
+                        v.getPaddingRight(), bars.bottom);
+                return insets;
+            });
+        }
+        ViewCompat.requestApplyInsets(thanhCongCu);
     }
 }

@@ -14,7 +14,7 @@
 | Phân quyền | `CHU_TRO` toàn quyền; `QUAN_LY` chỉ ghi chỉ số + sự cố | `MainActivity`, kiểm tra ở backend |
 | Màn hình | ≥ 6 màn: đăng nhập, khu trọ, phòng, hợp đồng, chỉ số, hóa đơn, thanh toán, sự cố, báo cáo | 12 màn + 6 layout dialog dùng lại |
 | Chất lượng | Form validate, dialog xác nhận xóa, 3 trạng thái, xoay màn hình, APK release | Toàn bộ app |
-| Báo cáo | Mục 2, mục 5, 8 ca kiểm thử, mục 8–9, README, kịch bản video, Q&A, hướng dẫn build APK | `docs/` |
+| Báo cáo | Mục 2, mục 5, 26 ca kiểm thử, mục 8–9, README, kịch bản video, Q&A, hướng dẫn build APK | `docs/` |
 
 ## 8.2. Tiến độ theo tuần
 
@@ -49,10 +49,10 @@
 | 14 | Lịch xem | Xác nhận / từ chối | ✅ |
 | 15 | Báo cáo | Biểu đồ cột doanh thu + biểu đồ tròn lấp đầy + công nợ + bất thường | ✅ |
 | 16 | 3 trạng thái + rỗng + thử lại | `TrangThaiManHinh` dùng cho mọi màn danh sách | ✅ |
-| 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu | ✅ |
-| 18 | APK release | Ký keystore, `app-release.apk` 6.1 MB | ✅ |
-| 19 | Tài liệu báo cáo | Mục 2, 5, 7, 8, 9 + README + Q&A | ✅ |
-| 20 | Ảnh chụp màn hình minh chứng | Cần chụp trên máy thật khi nộp | ⏳ |
+| 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu; dialog Ghi chỉ số có `layout-land` riêng và khôi phục chỉ số sau khi xoay | ✅ |
+| 18 | APK release | Ký keystore riêng (alias `nhom555`), `app-release.apk` 6.1 MB, `apksigner verify` v2 đạt | ✅ |
+| 19 | Tài liệu báo cáo | Mục 2, 5, 7 (26 ca), 8, 9 + README + Q&A | ✅ |
+| 20 | Ảnh chụp màn hình minh chứng | 16 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35) | ✅ |
 
 ## 8.4. Commit cá nhân
 
@@ -73,16 +73,18 @@
 | `GET /phong` chỉ trả phòng trống | Backend mặc định `trangThai=TRONG` | App luôn gửi `trangThai=ALL` khi chọn “Tất cả” |
 | `GET /hoa-don/{id}` trả `chi_so: null` | Lỗi join của backend | App hiển thị “Chưa có chỉ số của tháng này”, không văng |
 | Ảnh biên lai có URL tương đối | Môi trường local không có `PUBLIC_BASE_URL` | `Anh.duongDan()` ghép `BASE_URL` nếu URL bắt đầu bằng `/` |
-| Xoay màn hình mất bộ lọc | Activity/Fragment bị tạo lại | `android:configChanges` để không tạo lại Activity; kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi |
+| APK cài xong mở ra trắng màn hình | Layout gốc `trang_thai.xml` đặt nền đè lên nội dung; thanh công cụ vẽ sau `setContentView` | Bỏ `android:background` ở root, cho khối tải/lỗi/rỗng `wrap_content` + căn giữa; vá edge-to-edge bằng `Insets` (`GiaoDien.neThanhCongCu`) |
+| Xoay ngang, dialog Ghi chỉ số bị cắt cụt | Activity không tạo lại (`configChanges`) nên cửa sổ giữ kích thước dọc; bàn phím ảo làm cửa sổ đo lại | Lưu tạm phòng/tháng/4 chỉ số → đóng hộp thoại → mở lại theo hướng mới, dùng `layout-land/dialog_chi_so.xml` dồn 4 ô vào một hàng |
 | Token hết hạn giữa chừng | JWT 7 ngày | `ApiCallback` bắt `401` → xóa phiên → về Login |
-| Không có emulator | Máy không đủ tài nguyên | Build release + cài máy thật; kiểm thử API bằng Postman |
+| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi** để cài APK và chụp ảnh; báo cáo ghi rõ là emulator, không nhận là máy thật |
 
 ## 8.6. Việc còn lại trước khi nộp
 
-- Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7 → `docs/minh-chung/` (làm ngay, không cần chờ C).
-- Cài APK release trên máy thật, kiểm tra lại 8 ca → `admin-android\tools\minh-chung.ps1 -Cai`.
+- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026**: 16 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35).
+- ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
 - Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md` → **quay cuối cùng, sau khi C hoàn thiện app Client**, vì có cảnh chuyển sang phần C và cảnh liên thông Admin → Client.
-- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`.
+- Nhúng 16 ảnh trên vào báo cáo PDF (mục 5.4 và mục 7) trước khi A gộp bản cuối.
+- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md` (còn mục 17 – video).
 
 ---
 
@@ -103,7 +105,7 @@
 | Không mất dữ liệu khi xoay | Đạt | `configChanges` ở 3 Activity + `onSaveInstanceState` ở login, main, hóa đơn, chỉ số |
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
-| APK release cài được trên máy thật | Đã ký, chờ ảnh cài máy thật | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
+| APK release cài được trên máy thật | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
 
 ## 9.2. Điểm làm tốt
 
@@ -115,7 +117,7 @@
 
 ## 9.3. Hạn chế
 
-1. **Chưa có ảnh chụp màn hình trong báo cáo**: môi trường làm việc không có emulator; cần chụp trên máy thật trước khi nộp.
+1. **Màn hình trắng khi mở APK (đã khắc phục)**: layout trạng thái đặt nền đè nội dung; đã bỏ nền ở root, thêm nền cho khối tải/lỗi/rỗng và vá edge-to-edge. Ảnh minh chứng chụp trên **emulator Pixel 6 – API 35**, nhóm không có điện thoại thật.
 2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + Postman.
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.
@@ -138,9 +140,9 @@
 |---|---|---|
 | Hoàn thành chức năng App Admin | 9.0 | Đủ 12 màn, đúng nghiệp vụ, có phân quyền và báo cáo |
 | Chất lượng mã nguồn | 8.5 | Cấu trúc rõ, xử lý lỗi tốt; chưa có test tự động |
-| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; còn thiếu ảnh chụp thực tế |
+| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 16 ảnh minh chứng trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 6 câu hỏi và câu trả lời |
-| **Trung bình** | **8.6** | |
+| **Trung bình** | **8.8** | |
 
 ---
 

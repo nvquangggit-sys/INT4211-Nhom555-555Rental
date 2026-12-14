@@ -46,6 +46,7 @@ public class HoaDonChiTietActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        GiaoDien.neThanhCongCu(toolbar, findViewById(R.id.khung_noi_dung));
 
         id = getIntent().getIntExtra(EXTRA_ID, 0);
         if (id <= 0) {

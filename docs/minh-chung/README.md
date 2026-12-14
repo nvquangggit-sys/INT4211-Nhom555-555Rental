@@ -1,9 +1,10 @@
 # Minh chứng chạy thật – App Admin và App Client
 
-Thư mục này để chứa **ảnh chụp màn hình máy thật** và **video demo** của cả hai app.
+Thư mục này để chứa **ảnh chụp màn hình** và **video demo** của cả hai app.
 Với App Admin, đây là hai việc còn lại chưa tick trong `docs/checklist-18-muc.md` (mục 7 và 17).
 Với App Client, ảnh và video là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`.
 
+> Ảnh Admin được chụp trên **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
 > Chỉ cần copy file vào đúng tên dưới đây, không phải sửa code. Ảnh chụp từ điện thoại
 > hay bằng `adb` đều được; ưu tiên ảnh không có thanh thông báo và không lộ thông tin cá nhân.
 
@@ -11,20 +12,22 @@ Với App Client, ảnh và video là minh chứng cho 10 ca kiểm thử trong 
 
 | Tên file | Chụp gì | Dùng cho |
 |---|---|---|
-| `01-cai-apk.jpg` | Ảnh chụp điện thoại đang mở app, thấy rõ tên **555Rental Admin**; thêm 1 ảnh phụ màn `Cài đặt → Ứng dụng` hiện `com.nhom555.rentaladmin`, phiên bản `1.0.0` | Checklist mục 7 |
+| `01-cai-apk.jpg` | Màn đăng nhập của app, thấy rõ tên **555Rental Admin** | Checklist mục 7 |
+| `01b-cai-apk-thong-tin.png` | Màn `Cài đặt → Ứng dụng → 555Rental Admin`, cuối trang hiện `version 1.0.0` | Checklist mục 7 |
 | `02-dang-nhap.png` | Màn đăng nhập, đã nhập `chutro@555rental.vn` | Mục 5.4.1 |
-| `03-tong-quan.png` | Tổng quan có 60 phòng / 45 đã thuê / 9 trống / 6 đang sửa | Mục 5.4.2, TC-A01 |
-| `04-drawer-quan-ly.png` | Drawer của `quanly@555rental.vn`: chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất | TC-A03 |
-| `05-ghi-chi-so.png` | Dialog ghi chỉ số đã prefill chỉ số đầu kỳ + dòng “Tiêu thụ dự kiến” | Mục 5.4.6, TC-A04 |
-| `06-loi-400-dien-cuoi.png` | Nhập điện đầu `900`, cuối `100` → ô **Điện cuối** viền đỏ, đúng thông báo backend | TC-A05 |
-| `07-canh-bao-tang-vot.png` | Dialog cảnh báo sau khi lưu chỉ số tăng > 50% | Mục 5.4.6, TC-A06 |
-| `08-phat-hanh-hoa-don.png` | Dialog kết quả phát hành: đã tạo / bỏ qua / phòng thiếu chỉ số | Mục 5.4.8 |
-| `09-chi-tiet-hoa-don.png` | Chi tiết hóa đơn: các khoản, chỉ số đầu – cuối, lịch sử thanh toán | Mục 5.4.9 |
-| `10-thanh-toan-bien-lai.png` | Màn thanh toán + dialog xem ảnh biên lai | Mục 5.4.10 |
-| `11-su-co.png` | Thẻ sự cố và dialog đổi trạng thái Mới → Đang xử lý | Mục 5.4.11 |
-| `12-bao-cao.png` | Báo cáo có **biểu đồ cột** + **biểu đồ tròn** + công nợ | Mục 5.4.12, TC-A07 |
-| `13-mat-mang.png` | Bật chế độ máy bay, kéo xuống tải lại → trạng thái lỗi có nút “Thử lại” | TC-A02, checklist mục 10 |
-| `14-xoay-ngang.png` | Đang mở dialog ghi chỉ số, xoay ngang → nội dung vẫn còn nguyên | TC-A08, checklist mục 11 |
+| `03-tong-quan.png` | Tổng quan có 60 phòng / 45 đã thuê / 9 trống / 6 đang sửa | Mục 5.4.2, TC-A05 |
+| `04-drawer-quan-ly.png` | Drawer của `quanly@555rental.vn`: chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất | TC-A04 |
+| `05-ghi-chi-so.png` | Dialog ghi chỉ số đã prefill chỉ số đầu kỳ + dòng “Tiêu thụ dự kiến” | Mục 5.4.6, TC-A11 |
+| `06-loi-400-dien-cuoi.png` | Nhập điện đầu `900`, cuối `100` → ô **Điện cuối** viền đỏ, đúng thông báo backend | TC-A14 |
+| `07-canh-bao-tang-vot.png` | Dialog cảnh báo sau khi lưu chỉ số tăng > 50% (581 kWh, +254,3%) | Mục 5.4.6, TC-A13 |
+| `08-phat-hanh-hoa-don.png` | Dialog kết quả phát hành: đã tạo / bỏ qua / phòng thiếu chỉ số | Mục 5.4.8, TC-A16 |
+| `09-chi-tiet-hoa-don.png` | Chi tiết hóa đơn: các khoản, chỉ số đầu – cuối, lịch sử thanh toán | Mục 5.4.9, TC-A18 |
+| `10-thanh-toan-bien-lai.png` | Màn thanh toán + dialog xem ảnh biên lai | Mục 5.4.10, TC-A19 |
+| `11-su-co.png` | Thẻ sự cố và dialog đổi trạng thái Mới → Đang xử lý | Mục 5.4.11, TC-A21 |
+| `12-bao-cao.png` | Báo cáo có **biểu đồ cột** + **biểu đồ tròn** + công nợ | Mục 5.4.12, TC-A22 |
+| `13-mat-mang.png` | Bật chế độ máy bay, kéo xuống tải lại → trạng thái lỗi có nút “Thử lại” | TC-A24, checklist mục 10 |
+| `14-xoay-ngang.png` | Đang mở dialog ghi chỉ số, xoay ngang → nội dung vẫn còn nguyên | TC-A25, checklist mục 11 |
+| `15-lien-thong-admin.png` | Admin vừa thêm phòng `P999` (Bình Thạnh, 25 m², 3.000.000 đ) | Mục 5.4.3, TC-A07 |
 
 Tối thiểu để qua mục 7 và 17: `01`, `03`, `04`, `12`, `14`.
 
@@ -99,6 +102,7 @@ Thiết bị: Android 7.0+ đã cài `client-flutter/releases/555Rental-Khach-v1
 | `client-09-hop-dong.png` | Màn hợp đồng có khối cảnh báo cam (dùng hợp đồng mẫu còn ≤ 30 ngày) | TC-C08 |
 | `client-10-su-co.png` | Form báo sự cố có ảnh + timeline trạng thái | TC-C09 |
 | `client-11-mat-mang.png` | Banner nhắc hạn quá hạn + màn lỗi mạng có nút **Thử lại** | TC-C10 |
+| `client-12-lien-thong.png` | Sau khi Admin thêm `P999`: tab Tìm phòng của client có “Phòng P999 · Khu trọ 555… – 3.000.000 đ – Còn trống” | Checklist mục 17 (liên thông Admin → Client) |
 
 Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-06`, `client-07`, `client-10`.
 

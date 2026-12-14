@@ -16,6 +16,7 @@
         app:title="Chi tiết hóa đơn" />
 
     <FrameLayout
+        android:id="@+id/khung_noi_dung"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

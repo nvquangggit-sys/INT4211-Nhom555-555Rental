@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Không đặt background ở root: root phủ match_parent và được include SAU nội dung,
+    nếu có nền đục thì khi cả 3 khối đều gone nó sẽ che trắng cả màn hình.
+    Mỗi khối tự có nền riêng nên chỉ che khi thực sự hiện.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:id="@+id/khoi_tai"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/bg"
         android:gravity="center"
         android:orientation="vertical"
         android:visibility="gone">
@@ -29,6 +34,7 @@
         android:id="@+id/khoi_loi"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/bg"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
@@ -64,7 +70,9 @@
     <LinearLayout
         android:id="@+id/khoi_rong"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@color/bg"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"

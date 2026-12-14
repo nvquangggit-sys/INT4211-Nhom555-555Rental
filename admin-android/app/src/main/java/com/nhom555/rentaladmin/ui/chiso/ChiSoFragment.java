@@ -54,6 +54,15 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
     private int phienChiSoDau;
     private int khuLuu = -1;
     private String thangLuu;
+    /** Hộp thoại ghi chỉ số đang mở, giữ lại để chỉnh kích thước khi xoay màn hình. */
+    private androidx.appcompat.app.AlertDialog hopThoaiChiSo;
+    /** Giá trị đang nhập được giữ lại khi xoay màn hình rồi mở lại hộp thoại. */
+    private int khoiPhucPhongId = -1;
+    private String khoiPhucThang = "";
+    private String khoiPhucDienDau = "";
+    private String khoiPhucDienCuoi = "";
+    private String khoiPhucNuocDau = "";
+    private String khoiPhucNuocCuoi = "";
 
     @Nullable
     @Override
@@ -238,6 +247,7 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
         }
         spPhong.setAdapter(mau(ten));
         edThangDialog.setText(edThang.getText() == null ? DinhDang.thangNay() : edThang.getText().toString());
+        final boolean khoiPhuc = khoiPhucPhongId > 0;
 
         TextWatcher tinhLai = new TextWatcher() {
             @Override
@@ -266,6 +276,9 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
                 if (position < 0 || position >= dsPhong.size()) {
                     return;
                 }
+                if (khoiPhuc) {
+                    return; // đang khôi phục giá trị sau khi xoay màn hình, không tải lại chỉ số đầu
+                }
                 String thang = chuoi(edThangDialog);
                 if (position == phongDaTai[0] && thang.equals(thangDaTai[0])) {
                     return;
@@ -292,6 +305,9 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
 
             @Override
             public void afterTextChanged(Editable s) {
+                if (khoiPhuc) {
+                    return;
+                }
                 String thang = s.toString().trim();
                 int position = spPhong.getSelectedItemPosition();
                 if (!thang.matches("\\d{4}-(0[1-9]|1[0-2])")
@@ -304,10 +320,29 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
                 taiChiSoDau(dsPhong.get(position).id, thang, edDienDau, edNuocDau, txtGoiY);
             }
         });
-        if (!dsPhong.isEmpty() && phongDaTai[0] < 0) {
+        if (!khoiPhuc && !dsPhong.isEmpty() && phongDaTai[0] < 0) {
             phongDaTai[0] = 0;
             thangDaTai[0] = chuoi(edThangDialog);
             taiChiSoDau(dsPhong.get(0).id, thangDaTai[0], edDienDau, edNuocDau, txtGoiY);
+        }
+        if (khoiPhuc) {
+            // Mở lại hộp thoại sau khi xoay màn hình: chọn đúng phòng/tháng và trả lại các
+            // chỉ số người dùng đã nhập để không phải gõ lại.
+            for (int i = 0; i < dsPhong.size(); i++) {
+                if (dsPhong.get(i).id == khoiPhucPhongId) {
+                    spPhong.setSelection(i);
+                    break;
+                }
+            }
+            edThangDialog.setText(khoiPhucThang);
+            edDienDau.setText(khoiPhucDienDau);
+            edDienCuoi.setText(khoiPhucDienCuoi);
+            edNuocDau.setText(khoiPhucNuocDau);
+            edNuocCuoi.setText(khoiPhucNuocCuoi);
+            txtGoiY.setText("Giữ nguyên chỉ số vừa nhập sau khi xoay màn hình.");
+            phongDaTai[0] = spPhong.getSelectedItemPosition();
+            thangDaTai[0] = khoiPhucThang;
+            khoiPhucPhongId = -1;
         }
         capNhatTieuThu(txtTieuThu, edDienDau, edDienCuoi, edNuocDau, edNuocCuoi);
 
@@ -317,7 +352,17 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Lưu", null)
                 .create();
-        dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+        // Màn hình ngang chỉ cao khoảng 400dp nên hộp thoại bị cắt cụt mất các ô điện/nước.
+        // Đo nội dung rồi giới hạn chiều cao cửa sổ để phần thân luôn cuộn được.
+        hopThoaiChiSo = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (hopThoaiChiSo == d) {
+                hopThoaiChiSo = null;
+            }
+        });
+        dialog.setOnShowListener(d -> {
+            datKichThuocHopThoai(dialog, v);
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(x -> {
                     oThang.setError(null);
                     oDienDau.setError(null);
@@ -406,8 +451,85 @@ public class ChiSoFragment extends Fragment implements ChiSoAdapter.ThaoTac {
                                     }
                                 }
                             });
-                }));
+                });
+        });
         dialog.show();
+    }
+
+    /**
+     * Giới hạn kích thước hộp thoại theo hướng màn hình hiện tại. Activity giữ nguyên khi
+     * xoay (android:configChanges) nên cửa sổ hộp thoại tạo lúc dọc sẽ cao hơn màn hình
+     * ngang -> phải đặt lại kích thước mỗi lần xoay, nếu không các ô nhập bị đẩy ra ngoài.
+     */
+    private void datKichThuocHopThoai(androidx.appcompat.app.AlertDialog dialog, View noiDung) {
+        if (dialog == null || dialog.getWindow() == null) {
+            return;
+        }
+        android.util.DisplayMetrics soDo = getResources().getDisplayMetrics();
+        int xoay = requireActivity().getWindowManager().getDefaultDisplay().getRotation();
+        boolean ngang = xoay == android.view.Surface.ROTATION_90
+                || xoay == android.view.Surface.ROTATION_270
+                || getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        int rongManHinh = ngang ? Math.max(soDo.widthPixels, soDo.heightPixels) : soDo.widthPixels;
+        int caoManHinh = ngang ? Math.min(soDo.widthPixels, soDo.heightPixels) : soDo.heightPixels;
+        int rongHopThoai = (int) (rongManHinh * 0.92f);
+        int caoToiDa = (int) (caoManHinh * 0.92f);
+        if (ngang) {
+            // Màn hình ngang rất thấp: cho hộp thoại rộng hết màn hình, cao theo nội dung
+            // (layout-land đã dồn các ô nhập thành 2 hàng nên vừa một màn hình).
+            dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            return;
+        }
+        noiDung.measure(android.view.View.MeasureSpec.makeMeasureSpec(rongHopThoai,
+                        android.view.View.MeasureSpec.AT_MOST),
+                android.view.View.MeasureSpec.makeMeasureSpec(caoToiDa,
+                        android.view.View.MeasureSpec.AT_MOST));
+        int caoCuaSo = Math.min(noiDung.getMeasuredHeight() + (int) (240 * soDo.density), caoToiDa);
+        dialog.getWindow().setLayout(rongHopThoai, caoCuaSo);
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration cauHinh) {
+        super.onConfigurationChanged(cauHinh);
+        final androidx.appcompat.app.AlertDialog dialog = hopThoaiChiSo;
+        if (dialog == null || !dialog.isShowing()) {
+            return;
+        }
+        Spinner spPhong = dialog.findViewById(R.id.sp_phong);
+        EditText edThangDialog = dialog.findViewById(R.id.ed_thang);
+        int viTri = spPhong == null ? -1 : spPhong.getSelectedItemPosition();
+        if (viTri < 0 || viTri >= dsPhong.size()) {
+            return;
+        }
+        // Activity không bị tạo lại khi xoay (android:configChanges) nên cửa sổ hộp thoại giữ
+        // nguyên kích thước cũ và bị cắt cụt. Lưu lại các giá trị đang nhập, đóng hộp thoại
+        // rồi mở lại theo hướng mới với đúng dữ liệu đó (xem moHopThoai()).
+        khoiPhucPhongId = dsPhong.get(viTri).id;
+        khoiPhucThang = chuoi(edThangDialog);
+        khoiPhucDienDau = chuoi(dialog.findViewById(R.id.ed_dien_dau));
+        khoiPhucDienCuoi = chuoi(dialog.findViewById(R.id.ed_dien_cuoi));
+        khoiPhucNuocDau = chuoi(dialog.findViewById(R.id.ed_nuoc_dau));
+        khoiPhucNuocCuoi = chuoi(dialog.findViewById(R.id.ed_nuoc_cuoi));
+        if (edThangDialog != null) {
+            android.view.inputmethod.InputMethodManager banPhim =
+                    (android.view.inputmethod.InputMethodManager)
+                            requireContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+            if (banPhim != null && edThangDialog.getWindowToken() != null) {
+                banPhim.hideSoftInputFromWindow(edThangDialog.getWindowToken(), 0);
+            }
+        }
+        hopThoaiChiSo = null;
+        dialog.dismiss();
+        View goc = getView();
+        if (goc != null) {
+            goc.postDelayed(() -> {
+                if (isAdded()) {
+                    moHopThoai();
+                }
+            }, 250);
+        }
     }
 
     /**
