@@ -29,7 +29,7 @@
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
 | 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne --all` | ☑ | A – Quang 25, Vinh 23, Thành 26 commit (tổng 74; `git shortlog -sne origin/main`, 29/11) |
 | 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 31 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 18 ca app + 21 test; bản đầy đủ 88 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
-| 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☐ | Cả nhóm – quay phần Client (`client-demo.mp4`) trước, phần Admin (`admin-demo.mp4`) **cuối cùng**, sau khi C xong |
+| 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☐ | B đã xong phần Admin: `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, quay trên emulator Pixel 6 – API 35, thuyết minh TTS tiếng Việt. Còn chờ C quay `client-demo.mp4` rồi nhóm ghép video tổng 5–8 phút mới tick |
 | 18 | Gọi thử API 3 phút trước giờ demo | Mở `/health` + đăng nhập thử | ☐ | A |
 
 ## Ghi chú riêng cho phần App Admin
@@ -43,7 +43,7 @@
 - [x] Xoay màn hình không tạo lại Activity (`configChanges`), giữ nguyên form/dialog và bộ lọc.
 - [x] Dialog Ghi chỉ số dùng `layout-land/dialog_chi_so.xml` khi xoay ngang, lưu tạm chỉ số rồi mở lại — ảnh `14-xoay-ngang.png`.
 - [x] Chụp ảnh màn hình thật cho báo cáo → 16 ảnh trong `docs/minh-chung/` (danh sách: `docs/minh-chung/README.md`).
-- [ ] Quay đoạn video phần Admin → `cd admin-android; .\tools\minh-chung.ps1 -Quay`.
+- [x] Quay đoạn video phần Admin → `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, TTS tiếng Việt, emulator Pixel 6 – API 35).
 - [x] Cài APK trên emulator và tick mục 7, 10, 11 → `.\tools\minh-chung.ps1 -Cai`.
 
 ## Ghi chú riêng cho phần App Client

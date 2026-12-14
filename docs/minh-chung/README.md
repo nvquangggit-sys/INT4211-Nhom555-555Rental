@@ -35,16 +35,37 @@ Tối thiểu để qua mục 7 và 17: `01`, `03`, `04`, `12`, `14`.
 
 | Tên file | Nội dung | Thời lượng |
 |---|---|---|
-| `admin-demo.mp4` | Toàn bộ phần B theo `docs/kich-ban-video-admin.md`, có tiếng thuyết minh | 2:30 – 3:00 |
+| `admin-demo.mp4` | Toàn bộ phần B theo `docs/kich-ban-video-admin.md`, có tiếng thuyết minh | **2:25** (145 giây) |
 
-**Thời điểm:** quay **cuối cùng, sau khi thành viên C hoàn thiện app Client** – vì cảnh cuối là
-câu chuyển sang phần C và cần cảnh liên thông “Admin thêm → Client thấy”. Điều kiện và dữ liệu
-cần nhờ C chuẩn bị: xem `docs/kich-ban-video-admin.md` mục 0.1.
+Video đã quay và ghép xong ngày **14/12/2026**, đặt tại `docs/minh-chung/admin-demo.mp4`
+(720×1600, H.264 + AAC, 10,2 MB). Gồm 14 cảnh, đúng thứ tự kịch bản:
 
-Ảnh chụp màn hình thì **chụp ngay được**, không cần chờ C.
+| Cảnh | Nội dung | Mốc |
+|---|---|---|
+| 1–2 | Đăng nhập `chutro` → Tổng quan | 0:00 – 0:24 |
+| 3–4 | Ghi chỉ số: lỗi 400 đúng ô → dialog cảnh báo tăng vọt | 0:24 – 0:50 |
+| 5 | Phát hành hóa đơn tháng 10 (đã tạo 0, bỏ qua 15 phòng) | 0:50 – 1:00 |
+| 6–7 | Chi tiết hóa đơn → Thanh toán → xem biên lai | 1:00 – 1:19 |
+| 8–9 | Sự cố → Báo cáo (biểu đồ cột + tròn + công nợ) | 1:19 – 1:35 |
+| 10 | Mất mạng: khối lỗi “Không tìm thấy máy chủ” → bật mạng → THỬ LẠI | 1:35 – 1:45 |
+| 11 | Xoay ngang dialog Ghi chỉ số (4 ô một hàng) → xoay dọc → HỦY | 1:45 – 1:56 |
+| 12 | Đăng nhập `quanly` → drawer chỉ còn 2 mục nghiệp vụ | 1:56 – 2:04 |
+| 13 | Thêm phòng `P999` (Bình Thạnh, 25 m², 3.000.000 đ) | 2:04 – 2:16 |
+| 14 | Client `nguoithue01` tải lại thấy `P999` | 2:16 – 2:25 |
 
-Nếu video nhóm ghép chung: đặt tên `admin-demo-phan-b.mp4` và ghi rõ mốc thời gian
-`1:30 – 4:20` trong video tổng.
+Ghi chú trung thực khi báo cáo:
+
+- Hình quay bằng `adb shell screenrecord` trên **emulator Pixel 6 – Android 15 (API 35)**;
+  không dùng điện thoại thật.
+- Tiếng thuyết minh là **giọng đọc TTS tiếng Việt** (Microsoft An – vi-VN) ghép với hình,
+  không phải giọng người thật.
+- Cảnh xoay ngang quay ở độ phân giải ngang 2400×1080 rồi thu nhỏ vào khung dọc (viền đen
+  trên/dưới) để thấy đúng `layout-land`, không bóp méo hình.
+- Dữ liệu trong video là dữ liệu thật của backend Render tại thời điểm quay; phòng `P999`
+  được xóa ngay sau khi quay nên CSDL vẫn đủ 60 phòng.
+
+Trước khi quay đã đánh thức Render và đăng nhập sẵn; nếu video nhóm ghép chung thì đặt tên
+`admin-demo-phan-b.mp4` và ghi mốc `1:30 – 4:20` trong video tổng.
 
 ## 3. Cách chụp nhanh bằng cáp USB
 
@@ -70,9 +91,12 @@ nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hìn
 ## 4. Sau khi có ảnh
 
 1. Chèn ảnh vào báo cáo Word/PDF đúng mục 5 tương ứng (bảng trên).
-2. Tick `docs/checklist-18-muc.md` mục 7, 10, 11, 17.
+2. Tick `docs/checklist-18-muc.md` mục 7, 10, 11 (mục 17 chỉ tick khi đã có cả video Client
+   và video tổng 5–8 phút của nhóm).
 3. Cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: đổi
    “Đã ký, chờ ảnh cài máy thật” → “Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`)”.
+4. Nhúng **cả ảnh và video** vào báo cáo PDF: ảnh chèn trực tiếp ở mục 5.4/7; video để kèm
+   file `admin-demo.mp4` và chụp 3–4 khung hình đại diện trong phụ lục..
 
 ## 5. Lưu ý khi công khai repo
 

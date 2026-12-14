@@ -53,6 +53,7 @@
 | 18 | APK release | Ký keystore riêng (alias `nhom555`), `app-release.apk` 6.1 MB, `apksigner verify` v2 đạt | ✅ |
 | 19 | Tài liệu báo cáo | Mục 2, 5, 7 (26 ca), 8, 9 + README + Q&A | ✅ |
 | 20 | Ảnh chụp màn hình minh chứng | 16 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35) | ✅ |
+| 21 | Video demo phần B | `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 | ✅ |
 
 ## 8.4. Commit cá nhân
 
@@ -77,14 +78,16 @@
 | Xoay ngang, dialog Ghi chỉ số bị cắt cụt | Activity không tạo lại (`configChanges`) nên cửa sổ giữ kích thước dọc; bàn phím ảo làm cửa sổ đo lại | Lưu tạm phòng/tháng/4 chỉ số → đóng hộp thoại → mở lại theo hướng mới, dùng `layout-land/dialog_chi_so.xml` dồn 4 ô vào một hàng |
 | Token hết hạn giữa chừng | JWT 7 ngày | `ApiCallback` bắt `401` → xóa phiên → về Login |
 | Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi** để cài APK và chụp ảnh; báo cáo ghi rõ là emulator, không nhận là máy thật |
+| Quay video xoay ngang bị méo/sai chiều | `screenrecord --size 1600×720` xoay khung hình sai khi emulator đổi hướng | Quay cảnh ngang ở độ phân giải gốc 2400×1080 rồi thu nhỏ vào khung dọc (viền đen trên/dưới), phần dọc quay riêng rồi ghép |
+| Không có micro thu lời thoại | Chỉ quay màn hình bằng `adb` | Thu lời thoại bằng **TTS tiếng Việt (Microsoft An – vi-VN)**, ghép với hình bằng ffmpeg; ghi chú rõ trong báo cáo |
 
 ## 8.6. Việc còn lại trước khi nộp
 
 - ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026**: 16 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
-- Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md` → **quay cuối cùng, sau khi C hoàn thiện app Client**, vì có cảnh chuyển sang phần C và cảnh liên thông Admin → Client.
-- Nhúng 16 ảnh trên vào báo cáo PDF (mục 5.4 và mục 7) trước khi A gộp bản cuối.
-- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md` (còn mục 17 – video).
+- ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
+- Nhúng 16 ảnh trên + 3–4 khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục) trước khi A gộp bản cuối.
+- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; còn mục 17 chờ C quay `client-demo.mp4` và nhóm ghép video tổng 5–8 phút.
 
 ---
 
@@ -106,6 +109,7 @@
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
 | APK release cài được trên máy thật | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
+| Video demo phần B | Đạt | `docs/minh-chung/admin-demo.mp4` – 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 |
 
 ## 9.2. Điểm làm tốt
 
@@ -140,7 +144,7 @@
 |---|---|---|
 | Hoàn thành chức năng App Admin | 9.0 | Đủ 12 màn, đúng nghiệp vụ, có phân quyền và báo cáo |
 | Chất lượng mã nguồn | 8.5 | Cấu trúc rõ, xử lý lỗi tốt; chưa có test tự động |
-| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 16 ảnh minh chứng trong `docs/minh-chung/` |
+| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 16 ảnh + video 2:25 trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 6 câu hỏi và câu trả lời |
 | **Trung bình** | **8.8** | |
 
