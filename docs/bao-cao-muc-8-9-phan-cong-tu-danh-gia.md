@@ -181,7 +181,7 @@
 | 14 | C4 – sự cố, nhắc hạn | Báo sự cố kèm ảnh, timeline 3 bước, banner nhắc hạn + badge AppBar | `incidents_tab.dart`, `reminders_screen.dart` |
 | 15 | Chất lượng & phát hành | `flutter analyze` sạch, 21 test, build + ký APK release, kiểm thử API thật bằng `curl` | `releases/555Rental-Khach-v1.0.0.apk` |
 | 15 | Báo cáo & bảo vệ | Mục 1, 5, 7 (Client), mục 8–9, kịch bản video, Q&A, hướng dẫn build | `docs/*client*` |
-| 16 | Dự phòng | Chụp ảnh màn hình thật, quay video, rà 18 mục | ⏳ |
+| 16 | Dự phòng | Đã có 11 ảnh + video demo trong `docs/minh-chung/`, rà 18 mục | ✅ |
 
 ## 8.C.3. Bảng công việc chi tiết
 
@@ -207,7 +207,7 @@
 | 18 | Kiểm thử | 21 test (định dạng, model, widget form) + 10 ca thủ công trên API thật | ✅ |
 | 19 | APK release | Ký keystore riêng, `apksigner verify` đạt, 55.3 MB | ✅ |
 | 20 | Tài liệu | Mục 1, 5, 7 (Client), mục 8–9, video, Q&A, build APK, README | ✅ |
-| 21 | Ảnh chụp màn hình thật | Cần chụp trên máy thật khi nộp | ⏳ |
+| 21 | Ảnh chụp màn hình thật | Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`) | ✅ |
 
 ## 8.C.4. Commit cá nhân
 
@@ -230,14 +230,15 @@
 | Gradle lỗi `Could not close incremental caches` | Windows/antivirus khóa cache Kotlin | `kotlin.incremental=false` + `flutter clean` trước khi build release |
 | Ảnh Supabase không hiện | URL chết hoặc mất mạng | `errorBuilder` ở mọi `Image.network`, không để app văng |
 | Dữ liệu seed không có hợp đồng ≤ 30 ngày | Ngày seed tính theo `CURRENT_DATE` | Unit test `HopDong` với `so_ngay_con_lai=20`; ghi chú trong mục 7 |
-| Không có emulator | Máy không đủ tài nguyên | Build APK release, cài máy thật; kiểm thử API bằng `curl` |
+| Emulator Android thỉnh thoảng khởi động lại khi quay lâu | Máy yếu, chạy emulator + quay màn hình | Dùng `-gpu swiftshader_indirect`, quay cửa sổ emulator bằng gdigrab, ghép thuyết minh TTS bằng ffmpeg |
 
 ## 8.C.6. Việc còn lại trước khi nộp
 
-- Chụp ảnh 10 ca theo bảng 7.5 → `docs/minh-chung/client-*.png` (danh sách chi tiết ở mục 6 của `docs/minh-chung/README.md`).
-- Quay video Client theo `docs/kich-ban-video-client.md` → `docs/minh-chung/client-demo.mp4` (quay **trước** phần Admin để B quay cảnh liên thông Admin → Client).
-- Đối chiếu 18 mục tự kiểm: xem `docs/checklist-18-muc.md`.
-- Nhờ chủ trọ xác nhận giao dịch 100.000 đ còn chờ trên hóa đơn id 1 để quay lại cảnh gửi biên lai thành công.
+- **Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`)**: đủ 11 ảnh `docs/minh-chung/client-01..11-*.png` (bổ sung `client-06-hoan-tac.png`).
+- Đã quay video Client theo `docs/kich-ban-video-client.md` → `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, có thuyết minh tiếng Việt).
+- Đối chiếu 18 mục tự kiểm: xem `docs/checklist-18-muc.md` (đã tick mục 8, 12, 17 của phần Client).
+- Phần B đã xong: `admin-demo.mp4` (2:25), cảnh liên thông `15-lien-thong-admin.png` + `client-12-lien-thong.png`; nhóm ghép video tổng 5–8 phút nếu cần.
+- Nhờ chủ trọ xác nhận giao dịch 100.000 đ còn chờ trên hóa đơn id 1 nếu muốn quay lại cảnh gửi biên lai thành công.
 
 ---
 
@@ -276,7 +277,7 @@
 
 ## 9.C.3. Hạn chế
 
-1. **Chưa có ảnh chụp màn hình trong báo cáo**: cần chụp trên máy thật trước khi nộp.
+1. **Ảnh minh chứng cần chèn vào bản báo cáo PDF**: 11 ảnh và video demo đã có trong `docs/minh-chung/`.
 2. **Chưa có state management chuyên dụng**: dùng `FutureBuilder` + `setState`, phù hợp phạm vi nhưng khó mở rộng nếu thêm chat/thông báo realtime.
 3. **Chưa cache offline**: mất mạng chỉ hiện lỗi và cho thử lại, chưa xem lại dữ liệu cũ.
 4. **Chưa có thông báo đẩy**: nhắc hạn chỉ hiện khi mở app.
@@ -301,6 +302,6 @@
 |---|---|---|
 | Hoàn thành chức năng App Client (C1–C4) | 9.0 | Đủ 18 màn, đúng luồng nghiệp vụ, đủ mã lỗi |
 | Chất lượng mã nguồn | 8.5 | Tách lớp rõ, `analyze` sạch, có 21 test; chưa tách repository |
-| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; còn thiếu ảnh chụp thực tế |
+| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; đã có 11 ảnh và video demo trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 10 câu hỏi và câu trả lời |
 | **Trung bình** | **8.6** | |

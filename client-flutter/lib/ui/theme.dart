@@ -172,7 +172,11 @@ ThemeData taoTheme() {
       selectedColor: AppColors.brandNhat,
       side: const BorderSide(color: AppColors.vien),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      labelStyle: const TextStyle(fontSize: 13),
+      labelStyle: const TextStyle(fontSize: 13, color: AppColors.chu),
+      secondaryLabelStyle: const TextStyle(
+        fontSize: 13,
+        color: AppColors.brandDam,
+      ),
     ),
     textTheme: base.textTheme.apply(
       bodyColor: AppColors.chu,

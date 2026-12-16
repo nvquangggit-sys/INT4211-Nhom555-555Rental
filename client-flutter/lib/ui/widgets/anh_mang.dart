@@ -30,7 +30,7 @@ class AnhMang extends StatelessWidget {
       child: Container(
         height: chieuCao,
         width: chieuRong,
-        color: const Color(0xFFE9EEEE),
+        color: AppColors.nen,
         child: diaChi.isEmpty
             ? _khungLoi('Chưa có ảnh')
             : Image.network(

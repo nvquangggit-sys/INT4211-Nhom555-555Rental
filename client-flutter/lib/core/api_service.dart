@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_exception.dart';
@@ -227,13 +228,34 @@ class ApiService {
         ..fields.addAll(fields);
       if (anh != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(tenTruongAnh, anh.path),
+          await http.MultipartFile.fromPath(
+            tenTruongAnh,
+            anh.path,
+            contentType: _kieuAnh(anh.path),
+          ),
         );
       }
       final streamed = await request.send().timeout(thoiGianCho);
       final res = await http.Response.fromStream(streamed);
       return _xuLy(res);
     });
+  }
+
+  /// Đoán MIME của ảnh theo phần mở rộng để backend (multer) chấp nhận.
+  /// Ảnh do image_picker/Photo Picker trả về có thể không có phần mở rộng,
+  /// khi đó mặc định là JPEG.
+  MediaType _kieuAnh(String duongDan) {
+    final duoi = duongDan.toLowerCase().split('.').last;
+    switch (duoi) {
+      case 'png':
+        return MediaType('image', 'png');
+      case 'webp':
+        return MediaType('image', 'webp');
+      case 'gif':
+        return MediaType('image', 'gif');
+      default:
+        return MediaType('image', 'jpeg');
+    }
   }
 
   Future<dynamic> _goi(Future<dynamic> Function() ham) async {

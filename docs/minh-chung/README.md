@@ -109,6 +109,13 @@ này trước khi commit, hoặc thêm `docs/minh-chung/*.jpg`, `*.png`, `*.mp4`
 Thiết bị: Android 7.0+ đã cài `client-flutter/releases/555Rental-Khach-v1.0.0.apk`.
 Đăng nhập `nguoithue01@555rental.vn` / `123456`. Gọi `/health` trước khi quay để đánh thức Render.
 
+> **Trạng thái:** đã có 14 ảnh `client-*.png` (đủ 11 ảnh bắt buộc `client-01..11-*.png`,
+> gồm cả `client-06-hoan-tac.png`, cùng các ảnh phụ `05b`, `10b`, `12`) và video
+> `client-demo.mp4` (5:41, 1080×1920, 30 fps, có thuyết minh tiếng Việt).
+>
+> **Nền tảng:** Client chỉ build Android (không có thư mục `web/`, `windows/`) vì
+> `http.MultipartFile.fromPath` không chạy trên web.
+
 ### 6.1. Ảnh cần chụp (theo bảng 7.5)
 
 | Tên file | Chụp gì | Dùng cho |
@@ -118,7 +125,8 @@ Thiết bị: Android 7.0+ đã cài `client-flutter/releases/555Rental-Khach-v1
 | `client-03-validate.png` | Form đăng nhập/đăng ký có 2 ô báo đỏ | TC-C03 |
 | `client-04-tim-phong.png` | Danh sách phòng sau lọc `Bình Thạnh` + màn rỗng khi lọc dưới 3 triệu | TC-C04 |
 | `client-05-chi-tiet-phong.png` | Chi tiết phòng 117; ảnh phụ `client-05b-dat-lich.png` là màn đặt lịch có DatePicker/TimePicker | TC-C05 |
-| `client-05b-dat-lich.png` | Màn đặt lịch đã chọn ngày/giờ; **chưa chụp riêng** SnackBar “Đã hủy lịch…” + Hoàn tác (xem video Client) | TC-C05, TC-C06 |
+| `client-05b-dat-lich.png` | Màn đặt lịch đã chọn ngày/giờ | TC-C05 |
+| `client-06-hoan-tac.png` | SnackBar “Đã hủy lịch…” có nút **Hoàn tác** + danh sách sau khi hoàn tác | TC-C06 |
 | `client-07-hoa-don.png` | Chi tiết hóa đơn tháng 10: 5 khoản + chỉ số điện/nước | TC-C07 |
 | `client-08-thanh-toan.png` | Màn xác nhận thanh toán đã chọn ảnh biên lai (hoặc dialog `409` chống gửi trùng) | TC-C07 |
 | `client-09-hop-dong.png` | Màn hợp đồng có khối cảnh báo cam (dùng hợp đồng mẫu còn ≤ 30 ngày) | TC-C08 |
@@ -126,7 +134,7 @@ Thiết bị: Android 7.0+ đã cài `client-flutter/releases/555Rental-Khach-v1
 | `client-11-mat-mang.png` | Banner nhắc hạn quá hạn + màn lỗi mạng có nút **Thử lại** | TC-C10 |
 | `client-12-lien-thong.png` | Sau khi Admin thêm `P999`: tab Tìm phòng của client có “Phòng P999 · Khu trọ 555… – 3.000.000 đ – Còn trống” | Checklist mục 17 (liên thông Admin → Client) |
 
-Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-05b`, `client-07`, `client-10`.
+Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-06`, `client-07`, `client-10`.
 
 ### 6.2. Video
 
@@ -136,8 +144,9 @@ Tối thiểu để chứng minh phần C: `client-01`, `client-04`, `client-05b
 
 Quay **trước** phần Admin để cảnh chuyển tiếp và cảnh liên thông “Admin thêm → Client thấy” khớp dữ liệu.
 
-> Cập nhật 14/12/2026: phần Admin đã quay xong trước (`admin-demo.mp4`). Video Client do C thực hiện;
-> cảnh liên thông dùng chung dữ liệu phòng `P999` như trong `client-12-lien-thong.png`.
+> Cập nhật 14/12/2026: phần Admin đã quay xong trước (`admin-demo.mp4`, 2:25). Video Client đã hoàn thành:
+> `client-demo.mp4` dài 5:41, 1080×1920, 30 fps, có thuyết minh tiếng Việt; cảnh liên thông dùng chung dữ liệu
+> phòng `P999` như trong `client-12-lien-thong.png`.
 
 ### 6.3. Cách chụp nhanh bằng ADB
 
@@ -152,6 +161,6 @@ adb exec-out screencap -p > docs\minh-chung\client-04-tim-phong.png
 # hoặc dùng scrcpy nếu đã cài.
 ```
 
-Sau khi có ảnh: chèn vào báo cáo mục 5/7, tick `docs/checklist-18-muc.md` mục 8, 9
-(mục 17 chỉ tick khi đã có đủ video Client và video tổng 5–8 phút của nhóm),
+Sau khi có ảnh: chèn vào báo cáo mục 5/7, tick `docs/checklist-18-muc.md` mục 8, 12, 17
+(video Client đã có `client-demo.mp4`; phần Admin đã có `admin-demo.mp4`),
 và cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md` (mục 8.C.6).

@@ -29,7 +29,7 @@
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
 | 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne origin/main` | ☑ | B – kiểm 14/12/2026: Quang 27 (25 + 2 alias), Vinh 26 (25 + 1 alias), Thành 26 (24 + 2 alias); tổng 79 commit trên `origin/main`. Các alias trùng email đã gộp khi đếm |
 | 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 31 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test; bản đầy đủ 88 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
-| 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☐ | B đã xong phần Admin: `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, quay trên emulator Pixel 6 – API 35, thuyết minh TTS tiếng Việt. Còn chờ C quay `client-demo.mp4` rồi nhóm ghép video tổng 5–8 phút mới tick |
+| 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☑ | C – đã có `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuyết minh TTS tiếng Việt); B – đã có `admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt) |
 | 18 | Gọi thử API 3 phút trước giờ demo | Mở `/health` + đăng nhập thử | ☐ | A |
 
 ## Ghi chú riêng cho phần App Admin
@@ -55,8 +55,8 @@
 - [x] 18 màn hình, 5 tab `NavigationBar` + `Drawer`, `ListView.builder`, `Future` trong `initState`.
 - [x] Chống gửi trùng: cờ `_dangGui` ở app + `409` “Hóa đơn đang có giao dịch chờ chủ trọ xác nhận” ở backend.
 - [x] Cài APK Client lên emulator, đăng nhập `nguoithue01@555rental.vn` / `123456` (mục 8 – B kiểm tra giúp trên Pixel 6 – API 35).
-- [x] Chụp 13 ảnh Client (gồm `client-05b-dat-lich.png`, `client-10b-bao-su-co.png`) → `docs/minh-chung/client-*.png`; ảnh hoàn tác `client-06` **chưa có**, ghi rõ trong README.
-- [ ] Quay video phần Client → `docs/minh-chung/client-demo.mp4` (C thực hiện).
+- [x] Chụp đủ 14 ảnh Client (gồm `client-06-hoan-tac.png`, `client-05b-dat-lich.png`, `client-10b-bao-su-co.png`) → `docs/minh-chung/client-*.png`.
+- [x] Quay video phần Client → `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuyết minh TTS tiếng Việt).
 - [x] Cảnh liên thông “Admin thêm phòng → Client thấy” (mục 9, phối hợp B): `15-lien-thong-admin.png` + `client-12-lien-thong.png`.
 
 ## Lệnh kiểm tra nhanh
