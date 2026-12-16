@@ -22,7 +22,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Chủ trọ/quản lý thao tác trên điện thoại | App **555Rental Admin** (Android, Java + XML + Retrofit) |
 | Người thuê tự tra cứu, thanh toán, báo sự cố | App **555Rental Khách** (Flutter) – phần của thành viên C |
 | Dùng chung một nguồn dữ liệu | Backend REST API Node.js + Express + JWT, deploy Render, CSDL Supabase |
-| Có kiểm thử và minh chứng | 10 ca kiểm thử Client + 21 test tự động + 26 ca Admin, APK release đã ký, video demo Admin 2:25 |
+| Có kiểm thử và minh chứng | 10 ca kiểm thử Client + 21 test tự động + 26 ca Admin, hai APK release đã ký, ảnh trong `docs/minh-chung/`, video demo Client 5:41 và Admin 2:25 |
 
 ## 1.3. Phạm vi
 
@@ -110,7 +110,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Mã nguồn Client | `client-flutter/` – 18 màn hình, 8 model dữ liệu, tầng API dùng chung |
 | Chất lượng mã | `flutter analyze` → **No issues found!** |
 | Kiểm thử tự động | `flutter test` → **21 test pass** |
-| APK release | [`client-flutter/releases/555Rental-Khach-v1.0.0.apk`](../client-flutter/releases/555Rental-Khach-v1.0.0.apk) – đã ký, sẵn sàng cài trên máy thật |
+| APK release | [`client-flutter/releases/555Rental-Khach-v1.0.0.apk`](../client-flutter/releases/555Rental-Khach-v1.0.0.apk) – đã ký, cài và chạy được trên emulator Android (nhóm không có điện thoại thật) |
 | Route API khách | `backend/src/routes/khach.js` – 13 endpoint (gồm upload ảnh), đủ mã lỗi 400/401/403/404/409 |
 | API chạy thật | <https://rental-nhom555-api.onrender.com> (health check `{"ok":true,"db":"ok"}`) |
 | Tài khoản demo | `nguoithue01@555rental.vn` / `123456` |

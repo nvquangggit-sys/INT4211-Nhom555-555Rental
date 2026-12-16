@@ -25,22 +25,22 @@ Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A),
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sne origin/main` ngày 29/11/2026 — **74 commit**:
+Thống kê bằng `git shortlog -sn origin/main` ngày 16/12/2026 — **83 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 25 | `backend/`, `database/`, `docs/` |
-| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 23 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 26 | `client-flutter/`, `khach.js` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 27 | `backend/`, `database/`, `docs/` |
+| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 27 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
 ## 8.4. Việc còn lại trước khi nộp
 
-- Chụp ảnh minh chứng trên máy thật cho hai bộ 18 ca kiểm thử, đặt trong `docs/minh-chung/`.
-- Quay 2 video 5–8 phút theo `docs/kich-ban-video-admin.md` và `docs/kich-ban-video-client.md`.
+- Đã chụp ảnh minh chứng trên emulator cho hai bộ ca kiểm thử: 16 ảnh Admin + 14 ảnh Client trong `docs/minh-chung/`.
+- Đã quay 2 video demo: `admin-demo.mp4` (2:25) và `client-demo.mp4` (5:41), đều có thuyết minh tiếng Việt.
 - Thay APK Admin bằng bản đã vá lỗi trắng màn hình (`trang_thai.xml`).
-- Rà lại bảng tự kiểm 18 mục và bảng phân công trước khi nộp.
+- Rà lại bảng tự kiểm 18 mục và bảng phân công trước khi nộp (chỉ còn mục 18 – gọi thử API ngay trước giờ demo).
 
 # 9. Tự đánh giá
 
@@ -63,7 +63,7 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 
 - Chưa có thanh toán trực tuyến thật; xác nhận chuyển khoản vẫn do chủ trọ duyệt tay.
 - Chưa có thông báo đẩy (push notification); nhắc hạn chỉ hiển thị khi mở app.
-- Ảnh minh chứng mới chụp trên emulator, chưa đủ bộ ảnh máy thật.
+- Ảnh và video minh chứng quay trên emulator (nhóm không có điện thoại thật), chưa thử trên nhiều dòng máy và phiên bản Android khác nhau.
 - Báo cáo gộp của nhóm dài hơn quy định nên phải tách thành bản chính và phụ lục.
 - Chưa có phân trang ở các danh sách lớn; dữ liệu mẫu 60 phòng vẫn tải một lần.
 
@@ -80,4 +80,4 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 |---|---:|---|
 | A – Nguyễn Việt Quang | 9,0 | Backend, CSDL, triển khai và kiểm thử hoàn chỉnh; tài liệu API đầy đủ |
 | B – Trần Phước Vinh | 8,5 | Đủ 12 màn hình và 8 ca kiểm thử; còn phụ thuộc bản vá APK cuối |
-| C – Nguyễn Phạm Chí Thành | 8,5 | Đủ 18 màn hình, 21 test và route khách; còn ảnh minh chứng máy thật |
+| C – Nguyễn Phạm Chí Thành | 8,5 | Đủ 18 màn hình, 21 test, route khách, 14 ảnh và video 5:41 (chụp trên emulator) |

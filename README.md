@@ -76,9 +76,11 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 - Đăng nhập / đăng ký người thuê, lưu JWT vào `shared_preferences`, tự đưa về đăng nhập khi `401` (chỉ khi đang có token).
 - 18 màn hình: Đăng nhập, Đăng ký, Khung chính 5 tab + Drawer, Trang chủ, Tìm phòng, Chi tiết phòng, Đặt lịch, Lịch xem của tôi, Hợp đồng, Hóa đơn, Chi tiết hóa đơn, Thanh toán, Lịch sử thanh toán, Sự cố, Báo sự cố, Nhắc hạn, Tài khoản, Địa chỉ API.
 - Tìm phòng: lọc khu vực / khoảng giá / diện tích, `ListView.builder`, đủ 3 trạng thái đang tải – lỗi – rỗng.
-- Ảnh mạng có `loadingBuilder` + `errorBuilder`; `Future` tạo trong `initState`, không tạo trong `build`.
+- Ảnh mạng đi qua `AnhMang` (`loadingBuilder` + `errorBuilder` + fallback icon/nền `AppColors.nen`); `Future` tạo trong `initState`, không tạo trong `build`.
 - Gửi biên lai và ảnh sự cố dạng `multipart/form-data`; chống gửi trùng 2 lớp (cờ `_dangGui` + backend trả `409`).
 - `flutter analyze` sạch, 21 test tự động, APK release đã ký (xem `docs/huong-dan-build-apk-client.md`).
+- Chỉ build Android (không có `web/`, `windows/`) vì `MultipartFile.fromPath` không chạy trên web.
+- Minh chứng: 14 ảnh `docs/minh-chung/client-*.png` và video `client-demo.mp4` (5:41) quay trên emulator Android 17 (API 37) – nhóm không có điện thoại thật.
 
 ### Phân quyền
 

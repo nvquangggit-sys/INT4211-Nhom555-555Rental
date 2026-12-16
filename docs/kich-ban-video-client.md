@@ -147,8 +147,8 @@
 
 ## Checklist sau khi quay
 
-- [ ] Video có hình màn hình điện thoại rõ nét, không lộ thông tin cá nhân khác.
-- [ ] Có tiếng nói, không quá ồn; hoặc chèn phụ đề theo lời thoại.
-- [ ] Mỗi cảnh có thao tác thật, không cắt ghép quá nhiều.
-- [ ] Có ít nhất một cảnh chứng minh **lỗi** (sai mật khẩu, mất mạng, 409) và cách app xử lý.
-- [ ] Xuất file `docs/minh-chung/client-demo.mp4` (hoặc link Drive) và ghi vào README.
+- [x] Video có hình màn hình điện thoại rõ nét, không lộ thông tin cá nhân khác — quay trên emulator Android 17 (API 37), 1080×1920.
+- [x] Có tiếng nói, không quá ồn; hoặc chèn phụ đề theo lời thoại — thuyết minh TTS tiếng Việt, không có tạp âm.
+- [x] Mỗi cảnh có thao tác thật, không cắt ghép quá nhiều — 10 cảnh, chỉ nối giữa các cảnh theo kịch bản.
+- [x] Có ít nhất một cảnh chứng minh **lỗi** (sai mật khẩu, mất mạng, 409) và cách app xử lý — có cả sai mật khẩu (cảnh 2), `409` chống gửi trùng (cảnh 8) và mất mạng có nút “Thử lại” (cảnh 10).
+- [x] Xuất file `docs/minh-chung/client-demo.mp4` (hoặc link Drive) và ghi vào README — đã có file 5:41, 1080×1920, 30 fps, 22 MB; ghi trong `docs/minh-chung/README.md` mục 6.

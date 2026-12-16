@@ -266,14 +266,14 @@ Kỹ thuật điều hướng:
 
 | Thành phần | Tệp | Mô tả |
 |---|---|---|
-| `AnhMang` | `ui/widgets/anh_mang.dart` | `Image.network` có `loadingBuilder` (khung xám + vòng xoay) và `errorBuilder` (icon + “Không tải được ảnh”); hỗ trợ bo góc, kích thước |
+| `AnhMang` | `ui/widgets/anh_mang.dart` | Bọc duy nhất `Image.network` của app: `loadingBuilder` (vòng xoay màu thương hiệu), `errorBuilder` và trường hợp URL rỗng đều trả khung nền `AppColors.nen` + icon xám `Icons.image_not_supported_outlined` kèm dòng “Không tải được ảnh”/“Chưa có ảnh”; hỗ trợ bo góc, kích thước |
 | `NhanTrangThai` | `ui/widgets/trang_thai.dart` | Map mã trạng thái → màu + nhãn tiếng Việt: `TRONG`, `DA_THUE`, `HIEU_LUC`, `CHO_XAC_NHAN`, `DA_XAC_NHAN`, `MOI`, `DANG_XU_LY`, `DA_XU_LY`, `MOT_PHAN`, `DA_THU`, `QUA_HAN`… |
 | `KhungDangTai` | `ui/theme.dart` | Trạng thái đang tải thống nhất |
 | `ManHinhLoi` | `ui/theme.dart` | Icon wifi-off, thông điệp, nút “Thử lại” |
 | `MucRong` | `ui/theme.dart` | Trạng thái rỗng có icon, tiêu đề, mô tả, nút hành động tùy chọn |
 | `DongThongTin` | `ui/theme.dart` | Dòng nhãn – giá trị kèm icon |
 | `TheSoLieu` | `ui/theme.dart` | Thẻ lối tắt màu |
-| Theme | `ui/theme.dart` | Material 3, màu thương hiệu `#1565C0`, nền `#F5F7FB`, bo góc 16, input dày 48 |
+| Theme | `ui/theme.dart` | Material 3, màu thương hiệu `#0F766E` (`AppColors.brand`), nền `#F5F7F7` (`AppColors.nen`), chữ `#1F2A2A`, bo góc 16, input dày 48 |
 
 ## 5.6. Xử lý lỗi và trải nghiệm người dùng
 

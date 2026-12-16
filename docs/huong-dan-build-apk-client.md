@@ -114,7 +114,9 @@ Signer #1 certificate DN: CN=Nguyen Pham Chi Thanh, OU=INT4211 Nhom 555,
                           O=555Rental, L=TP.HCM, C=VN
 ```
 
-## 6. Cài lên máy thật
+## 6. Cài lên máy Android
+
+> Nhóm không có điện thoại thật: toàn bộ ảnh/video minh chứng được chụp trên **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi** bằng `adb install -r` (lệnh dưới đây dùng được cho cả emulator và máy thật).
 
 ### Cách 1: ADB
 

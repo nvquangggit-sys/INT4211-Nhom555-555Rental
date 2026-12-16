@@ -239,7 +239,7 @@ class _TheHopDong extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
-                        '${DinhDang.nhacHan(_soNgay)} (còn ${_soNgay < 0 ? 0 : _soNgay} ngày)',
+                        DinhDang.nhacHan(_soNgay),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

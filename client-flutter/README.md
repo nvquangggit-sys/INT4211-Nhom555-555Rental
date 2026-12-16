@@ -7,6 +7,7 @@ App dành cho **người thuê** trong hệ thống quản lý nhà trọ – đ
 - Báo cáo giao diện: [`../docs/bao-cao-muc-5-giao-dien-client.md`](../docs/bao-cao-muc-5-giao-dien-client.md)
 - Hướng dẫn build: [`../docs/huong-dan-build-apk-client.md`](../docs/huong-dan-build-apk-client.md)
 - Danh sách ảnh/video minh chứng: [`../docs/minh-chung/README.md`](../docs/minh-chung/README.md) (mục 6)
+- Nền tảng: **chỉ Android**. Không có thư mục `web/`, `windows/` vì `http.MultipartFile.fromPath` (gửi ảnh biên lai/sự cố) không chạy trên web; bản build duy nhất là APK.
 
 ## Tính năng
 
@@ -99,6 +100,8 @@ flutter test
 
 Chi tiết 10 ca kiểm thử chức năng: [`../docs/bao-cao-muc-7-kiem-thu-client.md`](../docs/bao-cao-muc-7-kiem-thu-client.md).
 
+Toàn bộ ảnh/video minh chứng được chụp trên **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi**; nhóm không có điện thoại thật nên báo cáo ghi đúng thiết bị này.
+
 ## Build APK release
 
 ```powershell
@@ -122,4 +125,4 @@ Copy-Item build\app\outputs\flutter-apk\app-release.apk `
 - Mọi `setState`/`Navigator` sau `await` đều kiểm tra `mounted`.
 - Cờ `_dangGui` chống bấm gửi hai lần; server cũng chặn giao dịch chờ trùng (`409`).
 - `IndexedStack` giữ trạng thái 5 tab; `ListView.builder` cho danh sách dài.
-- Ảnh dùng `Image.network` có `loadingBuilder` + `errorBuilder`.
+- Ảnh mạng đi qua widget `AnhMang` (bọc duy nhất `Image.network`): `loadingBuilder` hiện vòng xoay, `errorBuilder`/URL rỗng hiện khung nền `AppColors.nen` + icon `Icons.image_not_supported_outlined`, không làm văng app.

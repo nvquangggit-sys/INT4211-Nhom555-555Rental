@@ -87,7 +87,7 @@
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
 - ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
 - Nhúng 16 ảnh trên + 3–4 khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục) trước khi A gộp bản cuối.
-- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; còn mục 17 chờ C quay `client-demo.mp4` và nhóm ghép video tổng 5–8 phút.
+- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; mục 17 đã tick vì C đã quay `client-demo.mp4` (5:41). Video tổng 5–8 phút của nhóm chỉ ghép thêm nếu cần.
 
 ---
 
@@ -181,7 +181,7 @@
 | 14 | C4 – sự cố, nhắc hạn | Báo sự cố kèm ảnh, timeline 3 bước, banner nhắc hạn + badge AppBar | `incidents_tab.dart`, `reminders_screen.dart` |
 | 15 | Chất lượng & phát hành | `flutter analyze` sạch, 21 test, build + ký APK release, kiểm thử API thật bằng `curl` | `releases/555Rental-Khach-v1.0.0.apk` |
 | 15 | Báo cáo & bảo vệ | Mục 1, 5, 7 (Client), mục 8–9, kịch bản video, Q&A, hướng dẫn build | `docs/*client*` |
-| 16 | Dự phòng | Đã có 11 ảnh + video demo trong `docs/minh-chung/`, rà 18 mục | ✅ |
+| 16 | Dự phòng | Đã có 14 ảnh Client (11 ảnh bắt buộc + 3 ảnh phụ) và video demo trong `docs/minh-chung/`, rà 18 mục | ✅ |
 
 ## 8.C.3. Bảng công việc chi tiết
 
@@ -234,7 +234,7 @@
 
 ## 8.C.6. Việc còn lại trước khi nộp
 
-- **Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`)**: đủ 11 ảnh `docs/minh-chung/client-01..11-*.png` (bổ sung `client-06-hoan-tac.png`).
+- **Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`)** — minh chứng cài APK và đăng nhập; ghi chú trung thực: nhóm không có điện thoại thật nên chạy trên **emulator Small Phone – Android 17 (API 37), 720×1280**. Đủ 14 ảnh `docs/minh-chung/client-*.png` (11 ảnh bắt buộc `client-01..11`, gồm `client-06-hoan-tac.png`, cùng 3 ảnh phụ `05b`, `10b`, `12`).
 - Đã quay video Client theo `docs/kich-ban-video-client.md` → `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, có thuyết minh tiếng Việt).
 - Đối chiếu 18 mục tự kiểm: xem `docs/checklist-18-muc.md` (đã tick mục 8, 12, 17 của phần Client).
 - Phần B đã xong: `admin-demo.mp4` (2:25), cảnh liên thông `15-lien-thong-admin.png` + `client-12-lien-thong.png`; nhóm ghép video tổng 5–8 phút nếu cần.
@@ -277,7 +277,7 @@
 
 ## 9.C.3. Hạn chế
 
-1. **Ảnh minh chứng cần chèn vào bản báo cáo PDF**: 11 ảnh và video demo đã có trong `docs/minh-chung/`.
+1. **Ảnh minh chứng cần chèn vào bản báo cáo PDF**: 14 ảnh (11 bắt buộc + 3 phụ) và video demo đã có trong `docs/minh-chung/`, chụp trên emulator vì nhóm không có điện thoại thật.
 2. **Chưa có state management chuyên dụng**: dùng `FutureBuilder` + `setState`, phù hợp phạm vi nhưng khó mở rộng nếu thêm chat/thông báo realtime.
 3. **Chưa cache offline**: mất mạng chỉ hiện lỗi và cho thử lại, chưa xem lại dữ liệu cũ.
 4. **Chưa có thông báo đẩy**: nhắc hạn chỉ hiện khi mở app.
@@ -302,6 +302,6 @@
 |---|---|---|
 | Hoàn thành chức năng App Client (C1–C4) | 9.0 | Đủ 18 màn, đúng luồng nghiệp vụ, đủ mã lỗi |
 | Chất lượng mã nguồn | 8.5 | Tách lớp rõ, `analyze` sạch, có 21 test; chưa tách repository |
-| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; đã có 11 ảnh và video demo trong `docs/minh-chung/` |
+| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; đã có 14 ảnh (11 bắt buộc + 3 phụ) và video 5:41 trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 10 câu hỏi và câu trả lời |
 | **Trung bình** | **8.6** | |
