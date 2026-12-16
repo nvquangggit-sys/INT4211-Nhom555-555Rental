@@ -25,13 +25,13 @@ Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A),
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sn origin/main` ngày 16/12/2026 — **83 commit**:
+Thống kê bằng `git shortlog -sn origin/main` ngày 16/12/2026 — **84 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
 | A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 27 | `backend/`, `database/`, `docs/` |
 | B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 27 | `client-flutter/`, `khach.js` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 28 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
