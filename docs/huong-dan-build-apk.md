@@ -39,8 +39,8 @@ Project đã cấu hình sẵn:
 
 - Keystore: `admin-android/keystore/555rental-release.jks` (file **không commit** – bị `.gitignore`; clone mới cần tạo lại bằng lệnh ở dưới hoặc xin nhóm).
 - Alias: `nhom555`
-- Mật khẩu demo: `555rental`
-- Cấu hình đọc từ `admin-android/keystore.properties` (cũng **không commit**; tạo theo mẫu bên dưới)
+- Mật khẩu: **không lưu trong repo** – đặt trong `admin-android/keystore.properties` (cũng **không commit**; tạo theo mẫu bên dưới). Khóa cũ từng lộ đã bị thu hồi và thay bằng khóa mới.
+- Cấu hình đọc từ `admin-android/keystore.properties`; nếu thiếu file này, Gradle báo lỗi `storePassword`/`keyPassword` chứ không dùng mật khẩu mặc định.
 
 ```powershell
 cd admin-android
@@ -49,7 +49,13 @@ cd admin-android
 
 APK: `app/build/outputs/apk/release/app-release.apk`.
 
-> Khóa và mật khẩu trong repo chỉ dùng cho đồ án. Khi triển khai thật, tạo keystore riêng, không commit mật khẩu, dùng biến môi trường hoặc `~/.gradle/gradle.properties`.
+> Khóa ký và mật khẩu **không nằm trong repo**. Mỗi người tự tạo khóa và điền mật khẩu riêng vào `keystore.properties` (đã gitignore); khi triển khai thật, dùng biến môi trường hoặc `~/.gradle/gradle.properties`.
+>
+> **Lưu ý khi cài đè:** APK trong `releases/` đã được ký lại bằng khóa mới (khác khóa cũ). Máy đã cài bản cũ phải gỡ trước rồi cài lại:
+> ```powershell
+> adb uninstall com.nhom555.rentaladmin
+> adb install -r admin-android\releases\555Rental-Admin-v1.0.0.apk
+> ```
 
 ### Nếu muốn dùng keystore khác
 
@@ -65,12 +71,25 @@ keyPassword=...
 Hoặc tạo keystore mới:
 
 ```powershell
+$pw = Read-Host "Nhập mật khẩu keystore mới" -AsSecureString
+$pwPlain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw))
 keytool -genkeypair -v `
   -keystore admin-android/keystore/555rental-release.jks `
   -alias nhom555 -keyalg RSA -keysize 2048 -validity 10000 `
-  -storepass 555rental -keypass 555rental `
+  -storepass $pwPlain -keypass $pwPlain `
   -dname "CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN"
 ```
+
+Sau đó ghi `admin-android/keystore.properties` (không commit):
+
+```properties
+storeFile=keystore/555rental-release.jks
+storePassword=<mật khẩu vừa nhập>
+keyAlias=nhom555
+keyPassword=<mật khẩu vừa nhập>
+```
+
+> Không dùng lại mật khẩu cũ; khóa/mật khẩu cũ đã bị thu hồi và xóa khỏi lịch sử Git, không còn giá trị sử dụng.
 
 ## 5. Kiểm tra chữ ký APK
 
@@ -86,7 +105,7 @@ Kết quả mong đợi có dòng:
 Signer #1 certificate DN: CN=Nhom 555, OU=INT4211, ...
 ```
 
-Chứng chỉ hiện tại có SHA-256 `C3:D6:B7:63:E1:AD:BC:83:EE:38:90:17:6B:D7:A0:ED:26:B5:4C:7A:ED:18:1B:CC:B2:95:D1:23:A4:E5:02:64`, hiệu lực đến 30/04/2054.
+Chứng chỉ hiện tại (khóa mới sau khi thay khóa) có SHA-256 `50:A8:F1:2D:D7:2F:1D:3F:11:1B:B4:74:9F:78:AD:89:10:9F:8B:3B:FE:D1:E3:FB:8A:25:70:68:C4:A9:8F:3C`, hiệu lực đến 04/05/2054. APK trong `releases/` có SHA-256 `C495F0AA37DD1CCAE5B47041EF45D83DC19A2E6629BC25273459A2EAD3119A00`.
 
 ## 6. Cài lên máy thật
 

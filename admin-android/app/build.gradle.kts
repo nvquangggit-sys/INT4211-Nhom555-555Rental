@@ -4,9 +4,8 @@ plugins {
     id("com.android.application")
 }
 
-// Thông tin ký APK release. Với đồ án, khóa demo được đặt sẵn trong repo
-// để giảng viên có thể build lại; khi triển khai thật hãy đổi khóa và
-// chuyển mật khẩu sang biến môi trường.
+// Thông tin ký APK release. Keystore và keystore.properties KHÔNG commit;
+// khi clone mới hãy tạo khóa riêng (xem docs/huong-dan-build-apk.md).
 val khoaProps = Properties().apply {
     val tep = rootProject.file("keystore.properties")
     if (tep.exists()) {
@@ -31,9 +30,9 @@ android {
         create("release") {
             storeFile = rootProject.file(
                 khoaProps.getProperty("storeFile") ?: "keystore/555rental-release.jks")
-            storePassword = khoaProps.getProperty("storePassword") ?: "555rental"
+            storePassword = khoaProps.getProperty("storePassword")
             keyAlias = khoaProps.getProperty("keyAlias") ?: "nhom555"
-            keyPassword = khoaProps.getProperty("keyPassword") ?: "555rental"
+            keyPassword = khoaProps.getProperty("keyPassword")
         }
     }
 

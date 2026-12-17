@@ -151,7 +151,7 @@ INT4211-Nhom555-555Rental/
 ├── admin-android/                  # App Admin (Java + XML)
 │   ├── app/src/main/java/com/nhom555/rentaladmin/
 │   ├── app/src/main/res/           # layout, drawable, values, menu
-│   ├── keystore/                   # khóa ký demo
+│   ├── keystore/                   # khóa ký (không commit, tự tạo theo hướng dẫn)
 │   ├── releases/                   # APK release đã ký
 │   └── gradlew.bat
 ├── client-flutter/                 # App Client (Flutter)
@@ -282,7 +282,7 @@ curl http://localhost:3000/health
 
 Chi tiết keystore, lỗi cài đặt và cách đổi địa chỉ API: [`docs/huong-dan-build-apk.md`](docs/huong-dan-build-apk.md).
 
-> Khóa ký trong `admin-android/keystore/` và `keystore.properties` chỉ dùng cho đồ án. Khi triển khai thật, tạo khóa riêng và không commit mật khẩu.
+> Khóa ký (`admin-android/keystore/*.jks`) và `keystore.properties` **không nằm trong repo** (đã gitignore). Mỗi người tự tạo khóa riêng theo `docs/huong-dan-build-apk.md`; APK trong `releases/` đã ký bằng khóa mới nên máy đã cài bản cũ cần gỡ trước khi cài lại.
 
 ## Chạy App Client (Flutter)
 

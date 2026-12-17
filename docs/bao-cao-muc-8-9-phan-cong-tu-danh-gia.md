@@ -59,7 +59,7 @@
 
 - Tài khoản Git: `Vinh` – `tranphuocvinh205@gmail.com`.
 - Toàn bộ mã nguồn Admin nằm trong `admin-android/`; lịch sử commit chia theo từng màn hình/nghiệp vụ, không gộp một commit.
-- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 17/12/2026: **29 commit** của tài khoản `Vinh` (28 commit + 1 commit alias `tranphuocvinh205-bit` cùng email).
+- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 17/12/2026: **30 commit** của tài khoản `Vinh` (29 commit + 1 commit alias `tranphuocvinh205-bit` cùng email; tính cả commit thay khóa ký Admin và ký lại APK).
 - Cách lấy ảnh biểu đồ đóng góp: GitHub → repo → **Insights → Contributors** → chụp biểu đồ; hoặc `git shortlog -sne --all` để đối chiếu số commit.
 
 > Đối chiếu: `git shortlog -sne origin/main` (dòng `Vinh` + `tranphuocvinh205-bit`) hoặc GitHub → repo → **Insights → Contributors** (biểu đồ đóng góp của Trần Phước Vinh).
