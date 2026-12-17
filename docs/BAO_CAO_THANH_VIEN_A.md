@@ -667,7 +667,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 |---|---|---:|
 | A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 6 báo cáo | 34% |
 | B - Trần Phước Vinh | App Admin Android + 26 ca kiểm thử + mục 2, 5 (Admin) | 33% |
-| C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 5 (Client) | 33% |
+| C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 10 ca kiểm thử + 21 test tự động + mục 1, 5 (Client) | 33% |
 
 ### 8.2. Tiến độ phần A
 
@@ -680,7 +680,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 | 12 | Ghi chỉ số, chặn cuối < đầu, cảnh báo tăng vọt | Điểm nhấn 1 |
 | 13 | Phát hành hóa đơn hàng loạt, xác nhận thanh toán | Điểm nhấn 2 |
 | 14 | Báo cáo, `api.md`, Postman, kiểm thử 88 ca | Tài liệu + kết quả test |
-| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 31 trang + phụ lục 88 trang | Sẵn sàng nộp |
+| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 32 trang + phụ lục 92 trang | Sẵn sàng nộp |
 
 ### 8.3. Đóng góp GitHub
 
@@ -690,7 +690,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit của A tính đến 29/11/2026: **25** (`Quang` + `nvquangggit-sys`); toàn nhóm **74** commit (A 25 – B 23 – C 26).
+- Số commit tính đến 17/12/2026: **86** — A 28 (`Quang` + `nvquangggit-sys`), B 29 (`Vinh` + `tranphuocvinh205-bit`), C 29 (`ChiThanh` + `nguyenphamchithanh2005-pixel`); tính cả commit cập nhật báo cáo này.
 - Chèn ảnh biểu đồ đóng góp tại đây: `[chèn ảnh: GitHub contribution]`.
 
 ---
@@ -744,6 +744,6 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 - [ ] `QUAN_LY` không xem được doanh thu, không sửa được biểu giá.
 - [ ] `.env` không có trong repo và lịch sử commit.
 - [ ] README có link API, tài khoản thử, hướng dẫn chạy.
-- [ ] Báo cáo đủ 9 mục, có 25 ca kiểm thử và ảnh minh chứng.
-- [ ] Video demo 5-8 phút, quay màn hình thật.
+- [ ] Báo cáo đủ 9 mục, có 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test tự động và ảnh minh chứng.
+- [ ] Video demo 5–8 phút (Client 5:41 + Admin 2:25), quay trên emulator.
 - [ ] Gọi `/health` trước buổi bảo vệ 3 phút.

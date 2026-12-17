@@ -22,7 +22,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Chủ trọ/quản lý thao tác trên điện thoại | App **555Rental Admin** (Android, Java + XML + Retrofit) |
 | Người thuê tự tra cứu, thanh toán, báo sự cố | App **555Rental Khách** (Flutter) – phần của thành viên C |
 | Dùng chung một nguồn dữ liệu | Backend REST API Node.js + Express + JWT, deploy Render, CSDL Supabase |
-| Có kiểm thử và minh chứng | 10 ca kiểm thử Client + 21 test tự động + 8 ca Admin, APK release đã ký, kịch bản video demo |
+| Có kiểm thử và minh chứng | 36 ca kiểm thử app (26 Admin + 10 Client) + 21 test tự động, APK release đã ký, ảnh và video minh chứng quay trên emulator |
 
 ## 1.3. Phạm vi
 
@@ -110,7 +110,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Mã nguồn Client | `client-flutter/` – 18 màn hình, 8 model dữ liệu, tầng API dùng chung |
 | Chất lượng mã | `flutter analyze` → **No issues found!** |
 | Kiểm thử tự động | `flutter test` → **21 test pass** |
-| APK release | [`client-flutter/releases/555Rental-Khach-v1.0.0.apk`](../client-flutter/releases/555Rental-Khach-v1.0.0.apk) – đã ký, sẵn sàng cài trên máy thật |
+| APK release | [`client-flutter/releases/555Rental-Khach-v1.0.0.apk`](../client-flutter/releases/555Rental-Khach-v1.0.0.apk) – đã ký, cài và chạy trên emulator Android 17 (API 37) |
 | Route API khách | `backend/src/routes/khach.js` – 13 endpoint (gồm upload ảnh), đủ mã lỗi 400/401/403/404/409 |
 | API chạy thật | <https://rental-nhom555-api.onrender.com> (health check `{"ok":true,"db":"ok"}`) |
 | Tài khoản demo | `nguoithue01@555rental.vn` / `123456` |
@@ -1187,7 +1187,7 @@ Kỹ thuật điều hướng:
 | `MucRong` | `ui/theme.dart` | Trạng thái rỗng có icon, tiêu đề, mô tả, nút hành động tùy chọn |
 | `DongThongTin` | `ui/theme.dart` | Dòng nhãn – giá trị kèm icon |
 | `TheSoLieu` | `ui/theme.dart` | Thẻ lối tắt màu |
-| Theme | `ui/theme.dart` | Material 3, màu thương hiệu `#1565C0`, nền `#F5F7FB`, bo góc 16, input dày 48 |
+| Theme | `ui/theme.dart` | Material 3, màu thương hiệu `#0F766E`, nền `#F5F7F7`, chữ `#1F2A2A`, bo góc 16, input dày 48 |
 
 ## 6.6. Xử lý lỗi và trải nghiệm người dùng
 
@@ -1223,20 +1223,16 @@ Kỹ thuật điều hướng:
 | **C4** Báo sự cố + theo dõi trạng thái | `incident_create_screen.dart`, `incidents_tab.dart` |
 | **C4** Banner nhắc hạn từ `/nhac-han` | `home_tab.dart`, `reminders_screen.dart`, `home_shell.dart` |
 | **C4** ≥ 6 màn hình, `flutter analyze` sạch, APK release | 18 màn hình; log analyze; `releases/555Rental-Khach-v1.0.0.apk` |
-| **C4** ≥ 8 ca kiểm thử | `test/` (21 test) + `docs/bao-cao-muc-7-kiem-thu-client.md` |
+| **C4** 10 ca kiểm thử + 21 test tự động | `test/` (21 test) + `docs/bao-cao-muc-7-kiem-thu-client.md` |
 
 
 ## 6.8. Ảnh minh chứng giao diện Client
 
-![Trang chủ sau khi đăng nhập](hinh/client-trang-chu.png){width=26%}
+![Đặt lịch xem phòng](../minh-chung/client-05b-dat-lich.png){width=28%} ![Tìm phòng sau khi Admin thêm phòng P999](../minh-chung/client-12-lien-thong.png){width=28%}
 
-![Tìm phòng – 9 phòng trống](hinh/client-tim-phong.png){width=26%}
+![Hợp đồng thuê – cảnh báo còn 15 ngày](../minh-chung/client-09-hop-dong.png){width=28%} ![Báo sự cố kèm ảnh](../minh-chung/client-10b-bao-su-co.png){width=28%}
 
-![Danh sách hóa đơn](hinh/client-hoa-don.png){width=26%}
-
-![Theo dõi sự cố](hinh/client-su-co.png){width=26%}
-
-![Tài khoản người thuê](hinh/client-tai-khoan.png){width=26%}
+![Đăng nhập sai mật khẩu](../minh-chung/client-02-sai-mat-khau.png){width=28%}
 
 # 7. Triển khai
 
@@ -1464,64 +1460,95 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 - Chặn chỉ số cuối < đầu `400`; SQL injection ở tìm phòng không ảnh hưởng bảng.
 - Sau khi chạy, số dòng `chi_so_dien_nuoc` vẫn là 315 → không phát sinh ghi rác.
 
-# 9. Kiểm thử App Admin (8 ca)
+# 9. Kiểm thử App Admin (26 ca)
 
-> Thời điểm kiểm thử: **13/11/2026**.
+> Thời điểm kiểm thử: **13–14/12/2026** (26 ca chạy ngày 13/12; ngày 14/12 quay video và kiểm lại API).
 > Môi trường: API Render `https://rental-nhom555-api.onrender.com/`, APK release `555Rental-Admin-v1.0.0.apk`, `minSdk 24`.
-> Cột “Kết quả thực tế” ghi nhận từ lần chạy thật trên API và bản build. Các ca chỉ kiểm tra được trên thiết bị được ghi rõ **[cần ảnh máy thật]** – khi nộp báo cáo thay bằng ảnh chụp màn hình tương ứng.
+> Thiết bị kiểm thử: **emulator Pixel 6 – Android 15 (API 35), 1080×2400, 420 dpi** (không phải điện thoại thật). Ảnh minh chứng nằm trong `docs/minh-chung/`.
+> Các mã `400/401/403/404/409` được gọi thật bằng `curl.exe` trên API Render; các ca giao diện được thao tác trực tiếp trên app và chụp màn hình.
 
-## 9.1. Bảng 8 ca kiểm thử
+## 9.1. Bảng 26 ca kiểm thử
 
 | Mã | Chức năng | Các bước thực hiện | Dữ liệu vào | Kết quả mong đợi | Kết quả thực tế | Đạt |
 |---|---|---|---|---|---|---|
-| **TC-A01** | Đăng nhập đúng, lưu phiên | 1. Mở app<br>2. Nhập email/mật khẩu chủ trọ<br>3. Bấm Đăng nhập<br>4. Thoát app rồi mở lại | `chutro@555rental.vn` / `123456` | Vào Tổng quan; token + vai trò `CHU_TRO` được lưu; mở lại app không phải đăng nhập | API trả `200`, `vai_tro = CHU_TRO`, có `token`; app chuyển sang `MainActivity`, mở lại vào thẳng Tổng quan | ✅ |
-| **TC-A02** | Đăng nhập sai mật khẩu | 1. Nhập đúng email<br>2. Nhập sai mật khẩu<br>3. Bấm Đăng nhập | `chutro@555rental.vn` / `sai123` | Không vào được app; hiện “Email hoặc mật khẩu không đúng.”; nút bấm lại được | API trả `401` `{"loi":"Email hoặc mật khẩu không đúng"}`; app hiện đúng thông báo, giữ nguyên form | ✅ |
-| **TC-A03** | Phân quyền `QUAN_LY` | 1. Đăng nhập `quanly@555rental.vn`<br>2. Quan sát drawer<br>3. Dùng Postman gọi báo cáo doanh thu và sửa biểu giá bằng token này | `quanly@555rental.vn` / `123456` | Drawer chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất; API doanh thu và biểu giá trả `403` | Drawer ẩn 8 mục (Tổng quan + 7 mục chủ trọ); `GET /bao-cao/doanh-thu` → `403`; `PATCH /bieu-gia/1` → `403` với thông báo “Không có quyền thực hiện chức năng này” | ✅ |
-| **TC-A04** | Validate form tạo khu trọ / phòng | 1. Mở Khu trọ → Thêm<br>2. Bỏ trống tên, nhập giá điện âm<br>3. Bấm Lưu<br>4. Làm tương tự form Phòng với diện tích 0 | Tên rỗng, giá điện `-1`, diện tích `0` | Không gọi API; `setError` đúng ô “Nhập tên khu trọ”, “Giá điện không hợp lệ”, “Diện tích phải lớn hơn 0” | Mã nguồn chặn trước khi gọi API và `setError` đúng `TextInputLayout`; build release không lỗi **[cần ảnh máy thật]** | ✅ |
-| **TC-A05** | Ghi chỉ số cuối nhỏ hơn đầu | 1. Mở Ghi chỉ số<br>2. Chọn một phòng, tháng mới<br>3. Nhập điện đầu `900`, điện cuối `100`<br>4. Lưu | `thang=2099-01`, `dien_dau=900`, `dien_cuoi=100` | Backend trả `400`; app báo lỗi đúng ô, không ghi dữ liệu | API trả `400` `{"loi":"Chỉ số điện cuối (100) không được nhỏ hơn chỉ số đầu (900)","chi_tiet":{"truong":"dien_cuoi","dien_dau":900,"dien_cuoi":100}}`; app dùng `chi_tiet.truong` để `setError` ô điện | ✅ |
-| **TC-A06** | Phát hành hóa đơn tháng | 1. Mở Hóa đơn<br>2. Chọn khu 1, tháng `2026-10`<br>3. Bấm Phát hành<br>4. Thử lại lần 2 cùng tháng<br>5. Thử tháng `2026-13` | `thang=2026-10&khuTro=1`; sau đó `thang=2026-13` | Lần 1 tạo hóa đơn cho phòng đủ chỉ số, bỏ qua phòng đã có; lần 2 không tạo trùng; tháng sai định dạng bị chặn | Lần 1 (dữ liệu đã có hóa đơn): `201`, `so_hoa_don_da_tao=0`, `bo_qua` liệt kê từng phòng “Đã có hóa đơn tháng này”; tháng `2026-13` → `400` “Thiếu hoặc sai tham số thang (YYYY-MM)”; nút bị khóa khi đang gọi | ✅ |
-| **TC-A07** | Xác nhận thanh toán + xem biên lai | 1. Mở Thanh toán<br>2. Chọn giao dịch chờ<br>3. Bấm Xem biên lai<br>4. Bấm Xác nhận đã thu → Đồng ý<br>5. Thử xác nhận giao dịch không tồn tại | Giao dịch chờ có `anh_bien_lai`; id `999999` | Ảnh biên lai mở được; sau xác nhận badge đổi “Đã xác nhận”, số đã thu tăng; id sai trả `404` | API `PATCH /thanh-toan/999999/xac-nhan` → `404` “Không tìm thấy giao dịch thanh toán”; ảnh được tải bằng Glide, bấm mở dialog lớn; nút xác nhận chỉ hiện với `CHU_TRO` **[cần ảnh máy thật cho luồng thành công]** | ✅ |
-| **TC-A08** | Mất mạng + xoay màn hình | 1. Vào Hóa đơn, chọn khu/tháng<br>2. Xoay ngang rồi xoay dọc<br>3. Tắt Wi-Fi, kéo xuống tải lại<br>4. Bật Wi-Fi, bấm Thử lại | Khu 1, tháng `2026-10`; không có mạng | Bộ lọc giữ nguyên sau xoay; mất mạng hiện trạng thái lỗi + nút Thử lại, app không văng; có mạng tải lại bình thường | Bộ lọc giữ nguyên nhờ `configChanges` (Activity không bị tạo lại khi xoay) và `onSaveInstanceState` dự phòng; `ApiCallback` bắt `UnknownHostException`/`SocketTimeoutException` và hiện thông báo thân thiện; trạng thái lỗi có nút Thử lại **[cần ảnh máy thật: màn hình máy bay + xoay ngang]** | ✅ |
+| **TC-A01** | Đăng nhập đúng, lưu phiên | 1. Mở app<br>2. Nhập email/mật khẩu chủ trọ<br>3. Bấm Đăng nhập<br>4. Thoát app rồi mở lại | `chutro@555rental.vn` / `123456` | Vào Tổng quan; token + vai trò `CHU_TRO` được lưu; mở lại app không phải đăng nhập | `POST /auth/dang-nhap` → `200`, `vai_tro = CHU_TRO`, token 243 ký tự; app chuyển sang `MainActivity`. Sau `am force-stop` rồi mở lại vẫn vào thẳng Tổng quan. Ảnh `02-dang-nhap.png` | ✅ |
+| **TC-A02** | Đăng nhập sai mật khẩu | 1. Nhập đúng email<br>2. Nhập sai mật khẩu<br>3. Bấm Đăng nhập | `chutro@555rental.vn` / `sai123` | Không vào được app; hiện “Email hoặc mật khẩu không đúng.”; form giữ nguyên | API → `401` `{"loi":"Email hoặc mật khẩu không đúng"}`; app hiện dòng đỏ `txt_loi` đúng câu trên, ở lại màn đăng nhập | ✅ |
+| **TC-A03** | Drawer của chủ trọ | 1. Đăng nhập `chutro`<br>2. Mở drawer<br>3. Đếm các mục | Tài khoản `CHU_TRO` | Drawer có 10 mục: Tổng quan, Khu trọ, Phòng, Hợp đồng, Ghi chỉ số, Hóa đơn, Thanh toán, Sự cố, Lịch xem, Báo cáo + nhóm Tài khoản | Drawer hiện đủ 10 mục nghiệp vụ, kèm Địa chỉ API và Đăng xuất; header ghi “Chủ trọ · toàn quyền”, email `chutro@555rental.vn` | ✅ |
+| **TC-A04** | Phân quyền `QUAN_LY` | 1. Đăng xuất<br>2. Đăng nhập `quanly@555rental.vn`<br>3. Quan sát drawer<br>4. Gọi báo cáo doanh thu bằng token này | `quanly@555rental.vn` / `123456` | Drawer chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất; API doanh thu trả `403` | Drawer đúng 4 mục, header ghi “Quản lý khu trọ” (ảnh `04-drawer-quan-ly.png`); `GET /bao-cao/doanh-thu` → `403` “Không có quyền thực hiện chức năng này” | ✅ |
+| **TC-A05** | Tổng quan số liệu | 1. Đăng nhập `chutro`<br>2. Quan sát 6 thẻ số liệu | Dữ liệu thật 13/12/2026 | Tổng phòng 60, đã thuê 45, trống 9, đang sửa 6; sự cố mới 5, đang xử lý 4 | Hiện đúng 60 / 45 / 9 / 6 và 5 / 4; “Hóa đơn tháng này” = 0 đ vì tháng 12/2026 chưa phát hành. Ảnh `03-tong-quan.png` | ✅ |
+| **TC-A06** | Danh sách khu trọ + biểu giá | 1. Mở Khu trọ<br>2. Quan sát 3 thẻ khu | Dữ liệu thật | 3 khu × 20 phòng; mỗi khu hiện địa chỉ, tiện ích, tình trạng “Trống 3 · Đã thuê 15”, biểu giá riêng | Đúng 3 khu: Bình Thạnh (3.800đ/kWh – 18.000đ/m³), Thủ Đức (3.500 – 16.000), Gò Vấp (4.000 – 20.000); tổng 60 phòng, 45 đã thuê | ✅ |
+| **TC-A07** | Thêm phòng mới | 1. Mở Phòng → nút **+**<br>2. Chọn khu Bình Thạnh, nhập số phòng `P999`, diện tích `25`, sức chứa `2`, giá `3000000`<br>3. Bấm Lưu | `so_phong=P999`, `dien_tich=25`, `suc_chua=2`, `gia_thue=3000000`, trạng thái Trống | Tạo thành công, thẻ P999 xuất hiện đầu danh sách với trạng thái “Trống” | `POST /phong` → `201`; danh sách hiện “Phòng P999 · Khu trọ 555 Bình Thạnh · 25 m² · 2 người · 3.000.000 đ/tháng · Trống”. Ảnh `15-lien-thong-admin.png` | ✅ |
+| **TC-A08** | Validate form thêm phòng | 1. Mở Phòng → **+**<br>2. Bỏ trống số phòng, diện tích, sức chứa, giá thuê<br>3. Bấm Lưu | Chuỗi rỗng ở cả 4 ô | Không gọi API; báo đỏ đúng 4 ô | App `setError` 4 ô: “Nhập số phòng”, “Diện tích phải lớn hơn 0”, “Sức chứa tối thiểu 1 người”, “Giá thuê phải lớn hơn 0”; dialog giữ nguyên | ✅ |
+| **TC-A09** | Xóa phòng | 1. Bấm XÓA trên thẻ P999<br>2. Đọc hộp thoại<br>3. Bấm XÓA xác nhận | Phòng P999 (chưa có hợp đồng/chỉ số) | Hỏi xác nhận, nêu điều kiện chỉ xóa phòng chưa có hợp đồng và chỉ số; xóa xong thẻ biến mất | Hộp thoại: “Xóa phòng P999? Chỉ xóa được phòng chưa có hợp đồng và chỉ số.”; xác nhận → `DELETE /phong/{id}` `200`, danh sách còn 60 phòng | ✅ |
+| **TC-A10** | Trạng thái rỗng của Ghi chỉ số | 1. Mở Ghi chỉ số<br>2. Nhập tháng `2026-12`<br>3. Bấm tìm | `thang=2026-12` (chưa có chỉ số) | Hiện khối rỗng có icon và câu “Chưa ghi chỉ số cho tháng này.”, không lỗi trắng màn hình | Tại thời điểm kiểm thử, `GET /chi-so-dien-nuoc?thang=2026-12` → `[]`; app hiện `khoi_rong` + `txt_rong` đúng câu trên, nền và nút “GHI CHỈ SỐ” vẫn hiển thị (sau đó TC-A12 và lúc quay video đã ghi thêm chỉ số nên gọi lại hiện tại sẽ thấy 3 bản ghi – xem Ghi chú kiểm thử) | ✅ |
+| **TC-A11** | Prefill chỉ số đầu kỳ | 1. Mở hộp thoại Ghi chỉ số<br>2. Chọn phòng 101 · Bình Thạnh<br>3. Quan sát ô đầu kỳ và dòng gợi ý | Phòng 101, tháng `2026-12` | Điện đầu = 1919, nước đầu = 180 (lấy từ chỉ số cuối tháng 10); có dòng “Tiêu thụ dự kiến” | API `GET /chi-so-dien-nuoc?phong=1` trả bản ghi gần nhất 2026-10 (1919/180); app điền sẵn 1919 và 180, gợi ý “Chỉ số đầu lấy từ Tháng 10/2026…”. Ảnh `05-ghi-chi-so.png` | ✅ |
+| **TC-A12** | Ghi chỉ số thành công | 1. Nhập điện cuối `2500`, nước cuối `190`<br>2. Bấm Lưu | `phong=101`, `thang=2026-12`, `dien_cuoi=2500`, `nuoc_cuoi=190` | Lưu thành công, danh sách tháng 12 có bản ghi, tiêu thụ 581 kWh – 10 m³ | `POST /chi-so-dien-nuoc` → `201`; thẻ hiện “Điện: 1919 → 2500, Nước: 180 → 190, Tiêu thụ 581 kWh · 10 m³, Ghi bởi Nguyễn Văn Chủ”; dòng “Tiêu thụ dự kiến” trước khi lưu cũng hiện **581 kWh – 10 m³** (ảnh `07-canh-bao-tang-vot.png`). Con số **181 kWh** chỉ xuất hiện ở TC-A25 khi nhập `2100` | ✅ |
+| **TC-A13** | Cảnh báo tiêu thụ bất thường | 1. Lưu chỉ số điện tăng mạnh (581 kWh so với trung bình 164)<br>2. Quan sát hộp thoại | `phong=101`, `thang=2026-12`, `dien_cuoi=2500` | Sau khi lưu hiện hộp thoại “Cảnh báo tiêu thụ bất thường” kèm số liệu | Hộp thoại hiện “Điện tháng 2026-12 tăng 254% so với trung bình 3 tháng trước; Tiêu thụ tháng này: 581 kWh; Trung bình 3 tháng: 164 kWh; Tăng: 254,3%”. Ảnh `07-canh-bao-tang-vot.png` | ✅ |
+| **TC-A14** | Chặn điện cuối nhỏ hơn đầu | 1. Mở Ghi chỉ số<br>2. Chọn phòng, tháng `2026-11`<br>3. Nhập điện đầu `900`, cuối `100`<br>4. Bấm Lưu | `dien_dau=900`, `dien_cuoi=100` | Backend trả `400`; ô Điện cuối viền đỏ, đúng thông báo, không ghi dữ liệu | API → `400` `{"loi":"Chỉ số cuối phải ≥ chỉ số đầu","chi_tiet":{"truong":"dien_cuoi",...}}`; app `setError` đúng ô “Chỉ số cuối phải ≥ chỉ số đầu”, dialog không đóng. Ảnh `06-loi-400-dien-cuoi.png` | ✅ |
+| **TC-A15** | Danh sách hóa đơn + lọc | 1. Mở Hóa đơn<br>2. Chọn khu Bình Thạnh, tháng `2026-10`<br>3. Bấm xem | `khuTro=1`, `thang=2026-10` | Danh sách 15 hóa đơn của khu, có trạng thái và số còn nợ | `GET /hoa-don?khuTro=1&thang=2026-10` trả 15 hóa đơn; app hiện đúng danh sách, mỗi thẻ có badge trạng thái (Quá hạn / Chưa thu / Một phần) | ✅ |
+| **TC-A16** | Phát hành hóa đơn hàng loạt | 1. Mở Hóa đơn<br>2. Chọn khu Bình Thạnh, tháng `2026-10`<br>3. Bấm PHÁT HÀNH → xác nhận | `thang=2026-10`, `khuTro=1` | Tạo cho phòng đủ điều kiện, bỏ qua phòng đã có hóa đơn hoặc thiếu chỉ số; hiện hộp thoại kết quả | Hộp thoại “Kết quả phát hành Tháng 10/2026: Đã tạo 0 hóa đơn – Tổng tiền 0 đ – Bỏ qua 15 phòng”. Ảnh `08-phat-hanh-hoa-don.png` | ✅ |
+| **TC-A17** | Chặn tháng sai định dạng | 1. Gọi phát hành với `thang=2026-13` (curl) | `thang=2026-13` | Bị chặn `400`, không tạo hóa đơn | `POST /hoa-don/phat-hanh` → `400` “Thiếu hoặc sai tham số thang (YYYY-MM)”; app cũng kiểm tra `\d{4}-(0[1-9]\|1[0-2])` trước khi gọi | ✅ |
+| **TC-A18** | Chi tiết hóa đơn | 1. Chạm một hóa đơn trong danh sách<br>2. Quan sát các khoản và chỉ số | Hóa đơn phòng 101 tháng 10/2026 | Hiện tiền phòng, điện, nước, rác, gửi xe; chỉ số đầu–cuối; lịch sử thanh toán | Màn chi tiết hiện 5 khoản (2.500.000 + 1.071.600 + 108.000 + 30.000 + 100.000), chỉ số điện 1637→1919, nước 174→180 và lịch sử thanh toán. Ảnh `09-chi-tiet-hoa-don.png` | ✅ |
+| **TC-A19** | Thanh toán + xem biên lai | 1. Mở Thanh toán<br>2. Chọn giao dịch chờ<br>3. Bấm XEM BIÊN LAI | Giao dịch id 236 (hóa đơn 91, 1.658.500 đ, có `anh_bien_lai`) | Danh sách có giao dịch chờ; bấm xem mở dialog ảnh biên lai tải từ Supabase | Danh sách 5 giao dịch “Chờ xác nhận”; dialog “Biên lai thanh toán” hiển thị đúng ảnh PNG đã tải lên (SHA-256 trùng file gốc). Ảnh `10-thanh-toan-bien-lai.png` | ✅ |
+| **TC-A20** | Xác nhận giao dịch không tồn tại | 1. Gọi `PATCH /thanh-toan/999999/xac-nhan` bằng token chủ trọ | id `999999` | `404`, không thay đổi dữ liệu | API → `404` “Không tìm thấy giao dịch thanh toán”; app hiện Toast lỗi và giữ nguyên danh sách | ✅ |
+| **TC-A21** | Sự cố: nhận xử lý | 1. Mở Sự cố<br>2. Bấm NHẬN XỬ LÝ trên thẻ “Hỏng điện”<br>3. Đọc hộp thoại (không xác nhận) | Sự cố phòng 101, trạng thái Mới | Hỏi xác nhận trước khi đổi trạng thái Mới → Đang xử lý | Hộp thoại “Cập nhật sự cố – Nhận xử lý sự cố này?” với HỦY / ĐỒNG Ý; danh sách có 5 sự cố Mới và 4 Đang xử lý. Ảnh `11-su-co.png` | ✅ |
+| **TC-A22** | Báo cáo doanh thu | 1. Mở Báo cáo<br>2. Đọc 4 thẻ doanh thu (app tự lấy kỳ 6 tháng gần nhất)<br>3. Quan sát biểu đồ cột | `tuThang=2026-07&denThang=2026-12` (kỳ 6 tháng gần nhất; hiện có dữ liệu 07–10) | Phải thu 672.161.600 đ; đã thu 494.408.000 đ; còn nợ 177.753.600 đ; 180 hóa đơn; lấp đầy 45/60; biểu đồ cột T07–T10 | App hiện đúng 4 con số và “Tỷ lệ lấp đầy 45/60”; biểu đồ cột nhóm 4 tháng T07–T10 và biểu đồ tròn cơ cấu lấp đầy. Lưu ý: 4 thẻ doanh thu lấy **cả kỳ 6 tháng**, không lọc riêng tháng 10; nút chọn tháng chỉ đổi khối “tiêu thụ bất thường”. Ảnh `12-bao-cao.png` | ✅ |
+| **TC-A23** | Công nợ + cảnh báo bất thường | 1. Cuộn xuống khối Công nợ (toàn bộ, không lọc tháng)<br>2. Bấm chọn tháng `2026-10` ở khối tiêu thụ bất thường | Công nợ gọi `/bao-cao/cong-no` không tham số; bất thường dùng `thang=2026-10` | Tổng còn nợ 216.141.000 đ (74 hóa đơn); danh sách 5 phòng tiêu thụ bất thường | App hiện “Tổng còn nợ: 216.141.000 đ”, “Quá hạn trên 10 ngày: 216.141.000 đ”, “74 hóa đơn còn nợ”; 5 phòng: 110 (+218,8%), 108 (+218,0%), 106 (+217,3%), 115 (+216,9%), 101 (+159,5%) | ✅ |
+| **TC-A24** | Mất mạng + Thử lại | 1. Bật chế độ máy bay<br>2. Kéo xuống tải lại<br>3. Tắt chế độ máy bay, bấm THỬ LẠI | Không có mạng | Hiện trạng thái lỗi có nút Thử lại, app không văng; có mạng tải lại bình thường | `ApiCallback` bắt `UnknownHostException` → hiện icon cảnh báo, câu “Không tìm thấy máy chủ. Kiểm tra địa chỉ API trong phần Cài đặt.” và nút THỬ LẠI; bật mạng lại bấm THỬ LẠI → danh sách tải đủ. Ảnh `13-mat-mang.png` | ✅ |
+| **TC-A25** | Xoay ngang giữ nguyên dữ liệu dialog | 1. Mở dialog Ghi chỉ số, chọn phòng 101, nhập 2100/190<br>2. Xoay ngang<br>3. Xoay dọc lại | `dien_cuoi=2100`, `nuoc_cuoi=190` | Hộp thoại không bị cắt cụt; các giá trị đã nhập còn nguyên | Bản ngang dùng `layout-land/dialog_chi_so.xml` dồn 4 ô vào một hàng; app lưu tạm giá trị, mở lại hộp thoại theo hướng mới và điền lại 1919 / 2100 / 180 / 190, dòng gợi ý “Giữ nguyên chỉ số vừa nhập sau khi xoay màn hình”. Ảnh `14-xoay-ngang.png` | ✅ |
+| **TC-A26** | Đăng xuất | 1. Mở drawer<br>2. Bấm Đăng xuất<br>3. Xác nhận | — | Hỏi xác nhận, xóa token, quay về màn đăng nhập | Hộp thoại “Đăng xuất – Bạn có chắc muốn đăng xuất khỏi 555Rental Admin?”; xác nhận → về `LoginActivity`, form trống, API token bị xóa | ✅ |
 
-## 9.2. Cách chụp ảnh minh chứng
+## 9.2. Ảnh minh chứng
 
-| Ca | Ảnh cần chụp |
+| Ca | Ảnh đã chụp |
 |---|---|
-| TC-A01 | Màn Tổng quan sau đăng nhập + ảnh mở lại app vẫn ở Tổng quan |
-| TC-A02 | Màn đăng nhập có dòng lỗi đỏ |
-| TC-A03 | Drawer của `quanly` (chỉ 4 mục) + ảnh Postman trả `403` |
-| TC-A04 | Form có 2 ô báo đỏ |
-| TC-A05 | Dialog ghi chỉ số có ô điện báo đỏ + response Postman `400` |
-| TC-A06 | Dialog kết quả phát hành (đã tạo / bỏ qua / thiếu chỉ số) |
-| TC-A07 | Danh sách thanh toán trước và sau xác nhận + dialog ảnh biên lai |
-| TC-A08 | Màn hình lỗi mạng có nút Thử lại + ảnh xoay ngang còn bộ lọc |
+| TC-A01, TC-A05 | `02-dang-nhap.png`, `03-tong-quan.png` |
+| TC-A03 | Không có ảnh riêng; drawer chủ trọ đã kiểm tra trực tiếp trên app (video chỉ mở drawer `quanly` ở cảnh 12) |
+| TC-A04 | `04-drawer-quan-ly.png` |
+| TC-A07 | `15-lien-thong-admin.png` |
+| TC-A11 | `05-ghi-chi-so.png` |
+| TC-A12 | `07-canh-bao-tang-vot.png` (thẻ phía sau hiện 1919 → 2500, 581 kWh) |
+| TC-A13 | `07-canh-bao-tang-vot.png` |
+| TC-A14 | `06-loi-400-dien-cuoi.png` |
+| TC-A16 | `08-phat-hanh-hoa-don.png` |
+| TC-A18 | `09-chi-tiet-hoa-don.png` |
+| TC-A19 | `10-thanh-toan-bien-lai.png` |
+| TC-A21 | `11-su-co.png` |
+| TC-A22, TC-A23 | `12-bao-cao.png` |
+| TC-A24 | `13-mat-mang.png` |
+| TC-A25 | `14-xoay-ngang.png` |
 
 ## 9.3. Ghi chú kiểm thử
 
-- Các mã `401`, `403`, `400`, `404`, `409` đều được kiểm tra trực tiếp bằng `curl`/Postman trên API Render, không chỉ qua app.
-- Riêng luồng phát hành hóa đơn tạo mới: dùng tháng chưa có hóa đơn và khu có đủ chỉ số; nếu dùng tháng đã phát hành, backend trả `201` với `so_hoa_don_da_tao = 0` và danh sách `bo_qua` – đây là hành vi đúng, không phải lỗi.
-- Không kiểm thử trên emulator; APK release được cài trên máy Android thật theo hướng dẫn ở `docs/huong-dan-build-apk.md`.
+- Dữ liệu thật tại thời điểm kiểm thử: 3 khu / 60 phòng (45 đã thuê, 9 trống, 6 đang sửa), 45 hợp đồng, 270 hóa đơn (2026-05 → 2026-10), 12 sự cố (5 mới, 4 đang xử lý, 3 đã xử lý), 5 giao dịch chờ xác nhận.
+- Để minh hoạ luồng “xem biên lai”, nhóm tạo **một giao dịch demo** id 236 cho hóa đơn 91 với ảnh biên lai tự vẽ có ghi “ẢNH DEMO – ĐỒ ÁN INT4211 NHÓM 555”; giao dịch này **chưa được xác nhận** nên không làm thay đổi số liệu doanh thu trong báo cáo.
+- Chỉ số tháng `2026-12` là các bản ghi demo: phòng 101 (1919→2500, 180→190) ghi ngày 13/12 phục vụ TC-A12/TC-A13; phòng 102 (1760→2100, 188→198) và 103 (1850→2300, 188→198) ghi ngày 14/12 khi quay video. Các tháng 2026-08/09/10 vẫn giữ nguyên 45 bản ghi mỗi tháng.
+- TC-A10 ghi `[]` đúng thời điểm 13/12; hiện gọi lại `GET /chi-so-dien-nuoc?thang=2026-12` thấy 3 bản ghi demo nêu trên, không phải lỗi.
+- Số liệu TC-A22/TC-A23 đã kiểm lại ngày 14/12/2026 khớp API: `/bao-cao/doanh-thu?tuThang=2026-07&denThang=2026-12` trả `tong` 672.161.600 / 494.408.000 / 177.753.600 / 180 hóa đơn; `/bao-cao/cong-no` (không tham số) trả 216.141.000 đ / 74 hóa đơn. Tham số `thang` của `/bao-cao/doanh-thu` chỉ lọc `theo_thang`, không lọc `tong`/`theo_khu`, nên app dùng `tuThang`/`denThang` cho kỳ báo cáo 6 tháng.
+- Phòng `P999` được thêm rồi xóa ngay trong cùng buổi để chứng minh liên thông Admin → Client, nên số phòng cuối cùng vẫn là 60.
+- Toàn bộ thao tác giao diện chạy trên **emulator Pixel 6 – Android 15 (API 35)**; không có điện thoại thật trong nhóm. Các mã lỗi API được kiểm tra độc lập bằng `curl.exe`.
 
 # 10. Kiểm thử App Client (10 ca + 21 test tự động)
 
-> Thời điểm kiểm thử: **17–18/11/2026** (kiểm thử lại toàn bộ trên API thật ngày 18/11).
+> Thời điểm kiểm thử: **17–18/11/2026** cho bảng API và 21 test tự động; ảnh và video minh chứng được chụp/quay lại trên bản build ngày **14–16/12/2026**.
 > Môi trường: API Render `https://rental-nhom555-api.onrender.com`, app Flutter build release `555Rental-Khach-v1.0.0.apk`, Flutter 3.47.3 / Dart 3.13.3.
-> Các kết quả API dưới đây được gọi thật bằng `curl.exe`; các ca giao diện được đối chiếu với mã nguồn và `flutter test`. Ca nào cần ảnh chụp trên máy thật được ghi rõ **[cần ảnh máy thật]** – khi nộp báo cáo thay bằng ảnh tương ứng.
+> Thiết bị: **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi**; nhóm không có điện thoại thật nên báo cáo ghi đúng là emulator.
+> Các kết quả API dưới đây được gọi thật bằng `curl.exe`; các ca giao diện được đối chiếu với mã nguồn, `flutter test` và ảnh trong `docs/minh-chung/` (tên ảnh ghi ngay trong cột “Kết quả thực tế”).
 
 ## 10.1. Bảng 10 ca kiểm thử chức năng
 
 | Mã | Chức năng | Các bước thực hiện | Dữ liệu vào | Kết quả mong đợi | Kết quả thực tế | Đạt |
 |---|---|---|---|---|---|---|
-| **TC-C01** | Đăng nhập đúng, lưu phiên | 1. Mở app<br>2. Nhập email/mật khẩu người thuê<br>3. Bấm Đăng nhập<br>4. Thoát app rồi mở lại | `nguoithue01@555rental.vn` / `123456` | Vào Trang chủ; token + vai trò `NGUOI_THUE` được lưu; mở lại app không phải đăng nhập | `POST /auth/dang-nhap` → `200`, token dài 243 ký tự, `vai_tro = NGUOI_THUE`, `id = 3`; app lưu token vào `shared_preferences` và chuyển `HomeShell` **[cần ảnh máy thật]** | ✅ |
-| **TC-C02** | Đăng nhập sai mật khẩu | 1. Nhập đúng email<br>2. Nhập `sai123`<br>3. Bấm Đăng nhập | `nguoithue01@555rental.vn` / `sai123` | Ở lại màn đăng nhập, hiện “Email hoặc mật khẩu không đúng.”, không bị coi là hết phiên | API → `401` `{"loi":"Email hoặc mật khẩu không đúng"}`. `ApiService` chỉ ném `PhienHetHanException` khi **đang có token**, nên app hiện đúng thông điệp backend và giữ form **[cần ảnh máy thật]** | ✅ |
-| **TC-C03** | Validate form đăng nhập/đăng ký | 1. Bỏ trống email + mật khẩu → bấm Đăng nhập<br>2. Nhập `abc` / `123`<br>3. Mở Đăng ký, nhập mật khẩu `123456`, nhập lại `654321` → bấm Tạo tài khoản | Chuỗi rỗng; `abc`; `123`; `123456` / `654321` | Không gọi API; báo đúng “Vui lòng nhập email”, “Email không đúng định dạng”, “Mật khẩu phải có ít nhất 6 ký tự”, “Mật khẩu nhập lại không khớp” | 4 widget test trong `test/login_screen_test.dart` đều pass; validator chặn trước khi gọi API | ✅ |
-| **TC-C04** | Tìm phòng + bộ lọc | 1. Mở tab Tìm phòng<br>2. Nhập `Bình Thạnh`, bấm Lọc<br>3. Mở bộ lọc, nhập giá đến `3000000`<br>4. Bấm Xóa lọc | `khuVuc=Bình Thạnh&trangThai=TRONG&limit=3`; `giaDen=3000000`; `giaTu=-1` | Có kết quả đúng khu; lọc dưới 3 triệu trả rỗng và hiện màn “Không tìm thấy phòng phù hợp”; giá âm bị chặn | `khuVuc=Bình Thạnh` → 3 phòng, `tong_so=3`; `giaDen=3000000` → `[]` → `MucRong` + nút “Xóa bộ lọc”; `giaTu=-1` (gọi API trực tiếp) → `400` “Giá từ phải lớn hơn hoặc bằng 0”. App gửi `limit=60`; backend mặc định 50 khi không truyền, tối đa 100 | ✅ |
-| **TC-C05** | Chi tiết phòng + đặt lịch | 1. Chạm phòng 117<br>2. Chọn ngày mai, giờ 09:00<br>3. Gửi yêu cầu<br>4. Thử đặt với thời gian `2020-01-01` | `phong_id=17`, `thoi_gian` tương lai; sau đó thời gian quá khứ | Chi tiết hiện ảnh, giá, tiện ích, chủ trọ; đặt thành công tạo lịch `CHO_XAC_NHAN` và quay lại danh sách; thời gian quá khứ bị chặn | `GET /phong/17` → `200` kèm `ten_chu_tro`, `sdt_chu_tro`; `GET /phong/99999` → `404` “Không tìm thấy phòng”; `POST /lich-xem-phong` → `201` (id 12); thời gian quá khứ → `400` “Thời gian xem phòng phải ở tương lai” | ✅ |
-| **TC-C06** | Hủy lịch + Hoàn tác | 1. Mở Lịch xem phòng<br>2. Bấm Hủy lịch → Hủy lịch trong hộp thoại<br>3. Bấm Hoàn tác trên SnackBar<br>4. Thử hủy lịch đã xác nhận | Lịch id 11 (`CHO_XAC_NHAN`); lịch id 1 (`DA_XAC_NHAN`) | Hủy thành công, danh sách tải lại, SnackBar 6 giây có Hoàn tác; hoàn tác tạo lại lịch; lịch đã xác nhận không hủy được | `DELETE /lich-xem-phong/11` → `200` `{"da_huy":true,...}`; `POST /lich-xem-phong` cùng phòng/thời gian → `201` id 13 (đúng luồng Hoàn tác); gửi trùng khung giờ → `409` “Khung giờ này đã có người đặt lịch xem”; `DELETE /lich-xem-phong/1` và id `99999` → `404` “Không tìm thấy lịch xem đang chờ xác nhận của bạn” | ✅ |
-| **TC-C07** | Hóa đơn + thanh toán biên lai | 1. Mở tab Hóa đơn<br>2. Mở hóa đơn tháng 10<br>3. Bấm Gửi xác nhận thanh toán<br>4. Chọn ảnh biên lai, gửi<br>5. Gửi lại lần 2 | Hóa đơn id 1, còn nợ `1904800`; ảnh PNG | Chi tiết hiện 5 khoản, chỉ số điện 1637→1919, nước 174→180, lịch sử thanh toán; gửi ảnh `201` và lưu URL Supabase; gửi lần 2 bị chặn | `GET /hoa-don/cua-toi` → `200`, `chi_tiet` 5 dòng, tiêu thụ điện `282 kWh`, nước `6 m³`; `POST /thanh-toan` (multipart, ảnh) trước đó → `201`, `anh_bien_lai` là URL `.../bien-lai/...`; gửi thêm khi còn giao dịch chờ → `409` “Hóa đơn đang có giao dịch chờ chủ trọ xác nhận”; app còn khóa nút bằng cờ `_dangGui` **[cần ảnh máy thật]** | ✅ |
-| **TC-C08** | Cảnh báo hợp đồng ≤ 30 ngày | 1. Mở Hợp đồng thuê<br>2. Quan sát thanh tiến trình và khối cảnh báo<br>3. Kiểm tra dữ liệu thật tháng 11/2026 | Hợp đồng id 1: `2026-01-01` → `2026-12-31` (còn 43 ngày) | Hợp đồng còn ≤ 30 ngày hiện khối cam + “còn N ngày”; còn 43 ngày thì không cảnh báo; quá hạn hiện khối đỏ | API trả `so_ngay_con_lai=43` → app không hiện cảnh báo (đúng). Unit test `HopDong` với `so_ngay_con_lai=20` cho `sapHetHan=true`; mã `contracts_screen.dart` dùng ngưỡng `0..30` và tô cam **[cần ảnh máy thật với dữ liệu mẫu 20 ngày]** | ✅ |
-| **TC-C09** | Báo sự cố kèm ảnh + theo dõi | 1. Tab Sự cố → Báo sự cố<br>2. Chọn phòng 101, loại “Hỏng điện”, mô tả, chọn ảnh<br>3. Gửi<br>4. Thử báo sự cố cho phòng 102 | `phong_id=1` (có hợp đồng hiệu lực); `phong_id=2` (không thuê) | Gửi thành công `201`, ảnh lên Supabase, tab hiện timeline “Đã gửi”; phòng không thuê bị `403` | `POST /bao-su-co` multipart → `201`, `anh_url = .../su-co/...`; JSON không ảnh → `201` id 11; `phong_id=2` → `403` “Bạn không có hợp đồng hiệu lực ở phòng này”; form chỉ cho chọn phòng từ `GET /hop-dong/cua-toi` | ✅ |
-| **TC-C10** | Nhắc hạn + xử lý lỗi phiên/mạng | 1. Mở chuông nhắc hạn<br>2. Tắt Wi-Fi, kéo xuống tải lại<br>3. Bật Wi-Fi, bấm Thử lại<br>4. Gọi API bằng token rỗng/token rác | Token rỗng; `tokenrac`; không có mạng | Nhắc hạn hiện hóa đơn quá hạn 8 ngày; mất mạng hiện thông báo + nút Thử lại, app không văng; token sai bị đẩy về đăng nhập | `GET /nhac-han` → `200` `so_ngay_con_lai=-8`, 1 hóa đơn; `GET /hoa-don/cua-toi` không token → `401` “Thiếu token đăng nhập”; token rác → `401` “Token không hợp lệ hoặc đã hết hạn”; `api_service.dart` bắt `SocketException`/`TimeoutException` và hiển thị thông điệp thân thiện | ✅ |
+| **TC-C01** | Đăng nhập đúng, lưu phiên | 1. Mở app<br>2. Nhập email/mật khẩu người thuê<br>3. Bấm Đăng nhập<br>4. Thoát app rồi mở lại | `nguoithue01@555rental.vn` / `123456` | Vào Trang chủ; token + vai trò `NGUOI_THUE` được lưu; mở lại app không phải đăng nhập | `POST /auth/dang-nhap` → `200`, token dài 243 ký tự, `vai_tro = NGUOI_THUE`, `id = 3`; app lưu token vào `shared_preferences` và chuyển `HomeShell` (ảnh `client-01-dang-nhap.png`) | ✅ |
+| **TC-C02** | Đăng nhập sai mật khẩu | 1. Nhập đúng email<br>2. Nhập `sai123`<br>3. Bấm Đăng nhập | `nguoithue01@555rental.vn` / `sai123` | Ở lại màn đăng nhập, hiện “Email hoặc mật khẩu không đúng.”, không bị coi là hết phiên | API → `401` `{"loi":"Email hoặc mật khẩu không đúng"}`. `ApiService` chỉ ném `PhienHetHanException` khi **đang có token**, nên app hiện đúng thông điệp backend và giữ form (ảnh `client-02-sai-mat-khau.png`) | ✅ |
+| **TC-C03** | Validate form đăng nhập/đăng ký | 1. Bỏ trống email + mật khẩu → bấm Đăng nhập<br>2. Nhập `abc` / `123`<br>3. Mở Đăng ký, nhập mật khẩu `123456`, nhập lại `654321` → bấm Tạo tài khoản | Chuỗi rỗng; `abc`; `123`; `123456` / `654321` | Không gọi API; báo đúng “Vui lòng nhập email”, “Email không đúng định dạng”, “Mật khẩu phải có ít nhất 6 ký tự”, “Mật khẩu nhập lại không khớp” | 4 widget test trong `test/login_screen_test.dart` đều pass; validator chặn trước khi gọi API (ảnh `client-03-validate.png`) | ✅ |
+| **TC-C04** | Tìm phòng + bộ lọc | 1. Mở tab Tìm phòng<br>2. Nhập `Bình Thạnh`, bấm Lọc<br>3. Mở bộ lọc, nhập giá đến `3000000`<br>4. Bấm Xóa lọc | `khuVuc=Bình Thạnh&trangThai=TRONG&limit=3`; `giaDen=3000000`; `giaTu=-1` | Có kết quả đúng khu; lọc dưới 3 triệu trả rỗng và hiện màn “Không tìm thấy phòng phù hợp”; giá âm bị chặn | `khuVuc=Bình Thạnh` → 3 phòng, `tong_so=3`; `giaDen=3000000` → `[]` → `MucRong` + nút “Xóa bộ lọc”; `giaTu=-1` (gọi API trực tiếp) → `400` “Giá từ phải lớn hơn hoặc bằng 0”. App gửi `limit=60`; backend mặc định 50 khi không truyền, tối đa 100 (ảnh `client-04-tim-phong.png`) | ✅ |
+| **TC-C05** | Chi tiết phòng + đặt lịch | 1. Chạm phòng 117<br>2. Chọn ngày mai, giờ 09:00<br>3. Gửi yêu cầu<br>4. Thử đặt với thời gian `2020-01-01` | `phong_id=17`, `thoi_gian` tương lai; sau đó thời gian quá khứ | Chi tiết hiện ảnh, giá, tiện ích, chủ trọ; đặt thành công tạo lịch `CHO_XAC_NHAN` và quay lại danh sách; thời gian quá khứ bị chặn | `GET /phong/17` → `200` kèm `ten_chu_tro`, `sdt_chu_tro`; `GET /phong/99999` → `404` “Không tìm thấy phòng”; `POST /lich-xem-phong` → `201` (id 12 tại thời điểm kiểm thử); thời gian quá khứ → `400` “Thời gian xem phòng phải ở tương lai” (ảnh `client-05-chi-tiet-phong.png`, `client-05b-dat-lich.png`) | ✅ |
+| **TC-C06** | Hủy lịch + Hoàn tác | 1. Mở Lịch xem phòng<br>2. Bấm Hủy lịch → Hủy lịch trong hộp thoại<br>3. Bấm Hoàn tác trên SnackBar<br>4. Thử hủy lịch đã xác nhận | Lịch id 11 (`CHO_XAC_NHAN`); lịch id 1 (`DA_XAC_NHAN`) | Hủy thành công, danh sách tải lại, SnackBar 6 giây có Hoàn tác; hoàn tác tạo lại lịch; lịch đã xác nhận không hủy được | `DELETE /lich-xem-phong/11` → `200` `{"da_huy":true,...}`; `POST /lich-xem-phong` cùng phòng/thời gian → `201` id 13 (đúng luồng Hoàn tác); gửi trùng khung giờ → `409` “Khung giờ này đã có người đặt lịch xem”; `DELETE /lich-xem-phong/1` và id `99999` → `404` “Không tìm thấy lịch xem đang chờ xác nhận của bạn” (ảnh `client-06-hoan-tac.png`) | ✅ |
+| **TC-C07** | Hóa đơn + thanh toán biên lai | 1. Mở tab Hóa đơn<br>2. Mở hóa đơn tháng 10<br>3. Bấm Gửi xác nhận thanh toán<br>4. Chọn ảnh biên lai, gửi<br>5. Gửi lại lần 2 | Hóa đơn id 1, còn nợ `1904800`; ảnh PNG | Chi tiết hiện 5 khoản, chỉ số điện 1637→1919, nước 174→180, lịch sử thanh toán; gửi ảnh `201` và lưu URL Supabase; gửi lần 2 bị chặn | `GET /hoa-don/cua-toi` → `200`, `chi_tiet` 5 dòng, tiêu thụ điện `282 kWh`, nước `6 m³`; `POST /thanh-toan` (multipart, ảnh) trước đó → `201`, `anh_bien_lai` là URL `.../bien-lai/...`; gửi thêm khi còn giao dịch chờ → `409` “Hóa đơn đang có giao dịch chờ chủ trọ xác nhận”; app còn khóa nút bằng cờ `_dangGui` (ảnh `client-07-hoa-don.png`, `client-08-thanh-toan.png`) | ✅ |
+| **TC-C08** | Cảnh báo hợp đồng ≤ 30 ngày | 1. Mở Hợp đồng thuê<br>2. Quan sát thanh tiến trình và khối cảnh báo<br>3. Kiểm tra trên dữ liệu thật (hợp đồng id 1) | Hợp đồng id 1: `2026-01-01` → `2026-12-31` | Hợp đồng còn ≤ 30 ngày hiện khối cam + “còn N ngày”; còn trên 30 ngày thì không cảnh báo; quá hạn hiện khối đỏ | API trả `so_ngay_con_lai=15` (kiểm tra 16/12/2026, ảnh `client-09-hop-dong.png`) → app hiện thanh tiến trình màu cam, dòng “còn 15 ngày” và khối cảnh báo “Hợp đồng sắp hết hạn (còn 15 ngày)…”. Unit test `HopDong` với `so_ngay_con_lai=20` cho `sapHetHan=true`; `contracts_screen.dart` dùng ngưỡng `0..30` | ✅ |
+| **TC-C09** | Báo sự cố kèm ảnh + theo dõi | 1. Tab Sự cố → Báo sự cố<br>2. Chọn phòng 101, loại “Hỏng điện”, mô tả, chọn ảnh<br>3. Gửi<br>4. Thử báo sự cố cho phòng 102 | `phong_id=1` (có hợp đồng hiệu lực); `phong_id=2` (không thuê) | Gửi thành công `201`, ảnh lên Supabase, tab hiện timeline “Đã gửi”; phòng không thuê bị `403` | `POST /bao-su-co` multipart → `201`, `anh_url = .../su-co/...`; JSON không ảnh → `201` id 11; `phong_id=2` → `403` “Bạn không có hợp đồng hiệu lực ở phòng này”; form chỉ cho chọn phòng từ `GET /hop-dong/cua-toi` (ảnh `client-10-su-co.png`, `client-10b-bao-su-co.png`) | ✅ |
+| **TC-C10** | Nhắc hạn + xử lý lỗi phiên/mạng | 1. Mở chuông nhắc hạn<br>2. Tắt Wi-Fi, kéo xuống tải lại<br>3. Bật Wi-Fi, bấm Thử lại<br>4. Gọi API bằng token rỗng/token rác | Token rỗng; `tokenrac`; không có mạng | Nhắc hạn hiện hóa đơn quá hạn (34 ngày khi chụp ảnh 14/12, 36 ngày khi kiểm tra 16/12); mất mạng hiện banner + nút Thử lại, app không văng; token sai bị đẩy về đăng nhập | `GET /nhac-han` → `200` `so_ngay_con_lai=-36` (16/12/2026), 1 hóa đơn; `GET /hoa-don/cua-toi` không token → `401` “Thiếu token đăng nhập”; token rác → `401` “Token không hợp lệ hoặc đã hết hạn”; `api_service.dart` bắt `SocketException`/`TimeoutException` và hiển thị thông điệp thân thiện (ảnh `client-11-mat-mang.png`) | ✅ |
 
 ## 10.2. Bảng 21 test tự động (`flutter test`)
 
@@ -1561,7 +1588,7 @@ flutter test
 
 | Hạng mục | Lệnh | Kết quả |
 |---|---|---|
-| Phân tích mã | `flutter analyze` | **No issues found!** (ran in 4–5s) |
+| Phân tích mã | `flutter analyze` | **No issues found!** (ran in 7.3s, chạy lại 16/12/2026) |
 | Kiểm thử | `flutter test` | **21/21 pass** |
 | Cú pháp backend | `node --check src/index.js`, `node --check src/routes/khach.js` | Không lỗi |
 | Build release | `flutter build apk --release` | `app-release.apk` 55.3 MB, ký bằng keystore `CN=Nguyen Pham Chi Thanh` |
@@ -1584,28 +1611,32 @@ flutter test
 | `409` | Đặt lịch trùng khung giờ | `{"loi":"Khung giờ này đã có người đặt lịch xem"}` |
 | `409` | Đặt lịch phòng đã thuê | `{"loi":"Phòng này không còn trống để xem"}` |
 
-## 10.5. Cách chụp ảnh minh chứng
+## 10.5. Ảnh minh chứng (đã có trong `docs/minh-chung/`)
 
-| Ca | Ảnh cần chụp | Tên file gợi ý |
+| Ca | Ảnh cần chụp | Tệp |
 |---|---|---|
 | TC-C01 | Trang chủ sau đăng nhập + mở lại app vẫn ở Trang chủ | `client-01-dang-nhap.png` |
 | TC-C02 | Màn đăng nhập có dòng lỗi đỏ “Email hoặc mật khẩu không đúng.” | `client-02-sai-mat-khau.png` |
 | TC-C03 | Form đăng nhập/đăng ký có 2 ô báo đỏ | `client-03-validate.png` |
 | TC-C04 | Danh sách phòng sau lọc Bình Thạnh + màn rỗng khi lọc dưới 3 triệu | `client-04-tim-phong.png` |
-| TC-C05 | Chi tiết phòng 117 + màn đặt lịch có DatePicker/TimePicker | `client-05-chi-tiet-phong.png` |
+| TC-C05 | Chi tiết phòng 117 + màn đặt lịch có DatePicker/TimePicker | `client-05-chi-tiet-phong.png`, `client-05b-dat-lich.png` |
 | TC-C06 | SnackBar “Đã hủy lịch…” có nút Hoàn tác + danh sách sau khi hoàn tác | `client-06-hoan-tac.png` |
 | TC-C07 | Chi tiết hóa đơn (các khoản, chỉ số) + màn thanh toán có ảnh biên lai | `client-07-hoa-don.png`, `client-08-thanh-toan.png` |
-| TC-C08 | Màn hợp đồng (dữ liệu mẫu còn ≤ 30 ngày) có khối cảnh báo cam | `client-09-hop-dong.png` |
-| TC-C09 | Form báo sự cố có ảnh + timeline trạng thái | `client-10-su-co.png` |
-| TC-C10 | Banner nhắc hạn quá hạn + màn hình lỗi mạng có nút Thử lại | `client-11-mat-mang.png` |
+| TC-C08 | Màn hợp đồng có khối cảnh báo cam (dữ liệu thật còn 15 ngày) | `client-09-hop-dong.png` |
+| TC-C09 | Form báo sự cố có ảnh + timeline trạng thái | `client-10-su-co.png`, `client-10b-bao-su-co.png` |
+| TC-C10 | Banner nhắc hạn quá hạn + banner mất mạng có nút Thử lại | `client-11-mat-mang.png` |
+
+Ảnh chụp trên **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi**; các ảnh ghép hai lần chụp rộng 1456×1280; ba ảnh phụ `client-05b`, `client-10b`, `client-12` có kích thước 1080×2400. Danh mục đầy đủ ở `docs/minh-chung/README.md` mục 6.
+
+Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuyết minh tiếng Việt) đi hết luồng: đăng nhập → tìm phòng → đặt rồi hủy lịch → hóa đơn → thanh toán (gặp `409` chống gửi trùng) → báo sự cố → mất mạng có nút “Thử lại”.
 
 ## 10.6. Ghi chú
 
-- Dữ liệu seed kiểm tra ngày **18/11/2026**: hóa đơn tháng `2026-10` hạn `2026-11-10` nên đã quá hạn 8 ngày; hợp đồng id 1 hết hạn `2026-12-31` nên còn 43 ngày (chưa vào ngưỡng cảnh báo). Các con số này tăng/giảm theo ngày chạy, nên khi chụp minh chứng hãy đọc đúng số app hiển thị.
-- Để chụp minh chứng cảnh báo hợp đồng, có thể tạm dùng hợp đồng có `ket_thuc` trong vòng 30 ngày trên CSDL demo, hoặc dựa vào unit test `sapHetHan` và ảnh mã nguồn `contracts_screen.dart`.
-- Hóa đơn id 1 hiện có một giao dịch chờ xác nhận (100.000 đ) do lần kiểm thử trước; vì vậy API trả `409` khi gửi thêm. Đây là hành vi đúng (chống gửi trùng), không phải lỗi.
-- Lịch xem id 11 đã được hủy và tạo lại thành id 13 khi kiểm thử Hoàn tác ngày 18/11; danh sách hiện có lịch 12, 13 (phòng 117, chờ xác nhận) và lịch 1 (phòng 116, đã xác nhận).
-- Không kiểm thử trên emulator; APK release cài trên máy Android thật theo `docs/huong-dan-build-apk-client.md`.
+- Dữ liệu kiểm tra ngày **16/12/2026**: hóa đơn tháng `2026-10` hạn `2026-11-10` nên đã quá hạn 36 ngày; hợp đồng id 1 hết hạn `2026-12-31` nên còn 15 ngày — đã vào ngưỡng cảnh báo ≤ 30 ngày. Ảnh `client-09` chụp 16/12 ghi “còn 15 ngày”, ảnh `client-11` chụp 14/12 ghi 17 ngày và 34 ngày; các con số tăng/giảm theo ngày chạy nên báo cáo đọc đúng số app hiển thị tại thời điểm chụp.
+- Cảnh báo hợp đồng được kiểm tra bằng dữ liệu thật (hợp đồng id 1 đang còn dưới 30 ngày), không phải dữ liệu sửa tay; unit test `sapHetHan` với `so_ngay_con_lai=20` vẫn giữ trong `test/models_test.dart`.
+- Hóa đơn id 1 đang có một giao dịch chờ xác nhận (100.000 đ) do lần kiểm thử trước; vì vậy API trả `409` khi gửi thêm. Đây là hành vi đúng (chống gửi trùng) và được giữ nguyên trong video để minh hoạ nhánh lỗi.
+- Lịch xem id 11 đã được hủy và tạo lại thành id 13 khi kiểm thử Hoàn tác ngày 18/11. Dữ liệu ngày 16/12/2026 còn lịch id 21 (phòng 117, `16/12/2026 09:00`, chờ xác nhận) và lịch id 1 (phòng 116, đã xác nhận).
+- Toàn bộ ảnh và video được chụp/quay trên **emulator**, không có điện thoại thật; APK release cài bằng `adb install -r` theo `docs/huong-dan-build-apk-client.md`.
 
 # 11. Phân công và tiến độ (phần thành viên A)
 
@@ -1614,8 +1645,8 @@ flutter test
 | Thành viên | Phần việc | Tỷ lệ |
 |---|---|---:|
 | A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 7 báo cáo | 34% |
-| B - Trần Phước Vinh | App Admin Android + 8 ca kiểm thử + mục 2, 5 (Admin) | 33% |
-| C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 8 ca kiểm thử + mục 1, 6 (Client) | 33% |
+| B - Trần Phước Vinh | App Admin Android + 26 ca kiểm thử + mục 2, 5 (Admin) | 33% |
+| C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 10 ca kiểm thử + 21 test tự động + mục 1, 6 (Client) | 33% |
 
 ## 11.2. Tiến độ phần A
 
@@ -1638,7 +1669,7 @@ flutter test
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit của tài khoản A: **25** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`; hai commit cuối ngày 29/11 chốt quyền lịch xem (chỉ chủ trọ) và rà soát lại toàn bộ báo cáo.
+- Số commit của tài khoản A: **28** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`; các commit gần đây chốt quyền lịch xem (chỉ chủ trọ) và đồng bộ báo cáo với minh chứng thực tế trên emulator (tính đến commit cập nhật báo cáo ngày 17/12/2026).
 
 # 12. Phân công và tiến độ (phần Thành viên B và C)
 
@@ -1694,7 +1725,7 @@ flutter test
 | 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu | ✅ |
 | 18 | APK release | Ký keystore, `app-release.apk` 6.1 MB | ✅ |
 | 19 | Tài liệu báo cáo | Mục 2, 5, 9, 12, 15 + README + Q&A | ✅ |
-| 20 | Ảnh chụp màn hình minh chứng | Cần chụp trên máy thật khi nộp | ⏳ |
+| 20 | Ảnh chụp màn hình minh chứng | Đã chụp 16 ảnh Admin trên emulator Pixel 6 – API 35 và quay video `admin-demo.mp4` (2:25, 14 cảnh) | ✅ |
 
 ## 12.4. Commit cá nhân
 
@@ -1703,7 +1734,7 @@ flutter test
 - Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15.
 - Cách lấy ảnh biểu đồ đóng góp: GitHub → repo → **Insights → Contributors** → chụp biểu đồ; hoặc `git shortlog -sne --all` để đối chiếu số commit.
 
-- Số commit của tài khoản B: **23** (`Vinh` và `tranphuocvinh205-bit`), chia theo từng màn hình và nghiệp vụ.
+- Số commit của tài khoản B: **29** (`Vinh` và `tranphuocvinh205-bit`), chia theo từng màn hình và nghiệp vụ (tính đến 17/12/2026).
 
 ## 12.5. Khó khăn và cách xử lý
 
@@ -1715,14 +1746,14 @@ flutter test
 | Ảnh biên lai có URL tương đối | Môi trường local không có `PUBLIC_BASE_URL` | `Anh.duongDan()` ghép `BASE_URL` nếu URL bắt đầu bằng `/` |
 | Xoay màn hình mất bộ lọc | Activity/Fragment bị tạo lại | `android:configChanges` để không tạo lại Activity; kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi |
 | Token hết hạn giữa chừng | JWT 7 ngày | `ApiCallback` bắt `401` → xóa phiên → về Login |
-| Không có emulator | Máy không đủ tài nguyên | Build release + cài máy thật; kiểm thử API bằng Postman |
+| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi** để cài APK, chạy 26 ca và chụp ảnh; báo cáo ghi rõ là emulator |
 
 ## 12.6. Việc còn lại trước khi nộp
 
-- Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 9 → `docs/minh-chung/` (làm ngay, không cần chờ C).
-- Cài APK release trên máy thật, kiểm tra lại 8 ca → `admin-android\tools\minh-chung.ps1 -Cai`.
-- Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md` → **quay cuối cùng, sau khi C hoàn thiện app Client**, vì có cảnh chuyển sang phần C và cảnh liên thông Admin → Client.
-- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`.
+- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 9~~ → **đã xong**: 16 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35).
+- ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong bảng 9.1.
+- ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
+- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md` (phần B đã xong mục 7, 9, 10, 11).
 
 # 13. Phân công và tiến độ (phần Thành viên C)
 
@@ -1755,7 +1786,7 @@ flutter test
 | 14 | C4 – sự cố, nhắc hạn | Báo sự cố kèm ảnh, timeline 3 bước, banner nhắc hạn + badge AppBar | `incidents_tab.dart`, `reminders_screen.dart` |
 | 15 | Chất lượng & phát hành | `flutter analyze` sạch, 21 test, build + ký APK release, kiểm thử API thật bằng `curl` | `releases/555Rental-Khach-v1.0.0.apk` |
 | 15 | Báo cáo & bảo vệ | Mục 1, 6, 10 (Client), mục 13, 16, kịch bản video, Q&A, hướng dẫn build | `docs/*client*` |
-| 16 | Dự phòng | Chụp ảnh màn hình thật, quay video, rà 18 mục | ⏳ |
+| 16 | Dự phòng | Chụp 14 ảnh minh chứng + quay video `client-demo.mp4` (5:41) trên emulator Small Phone – API 37, rà 18 mục | ✅ |
 
 ## 13.3. Bảng công việc chi tiết
 
@@ -1781,15 +1812,15 @@ flutter test
 | 18 | Kiểm thử | 21 test (định dạng, model, widget form) + 10 ca thủ công trên API thật | ✅ |
 | 19 | APK release | Ký keystore riêng, `apksigner verify` đạt, 55.3 MB | ✅ |
 | 20 | Tài liệu | Mục 1, 6, 10 (Client), mục 13, 16, video, Q&A, build APK, README | ✅ |
-| 21 | Ảnh chụp màn hình thật | Cần chụp trên máy thật khi nộp | ⏳ |
+| 21 | Ảnh chụp màn hình minh chứng | Đã chụp 14 ảnh Client trên emulator Small Phone – Android 17 (API 37) và quay video `client-demo.mp4` (5:41) | ✅ |
 
 ## 13.4. Commit cá nhân
 
 - Tài khoản Git: `ChiThanh` – `nguyenphamchithanh2005@gmail.com`.
-- 21 commit có ý nghĩa (cộng thêm các commit rà soát, sửa tài liệu), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
+- 29 commit có ý nghĩa (cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
 - Kiểm tra: `git log --oneline --author=ChiThanh` hoặc GitHub → **Insights → Contributors**.
 
-- Số commit của tài khoản C: **26** (`ChiThanh` và `nguyenphamchithanh2005-pixel`), rải đều từ tầng API đến APK và tài liệu.
+- Số commit của tài khoản C: **29** (`ChiThanh` và `nguyenphamchithanh2005-pixel`), rải đều từ tầng API đến APK và tài liệu (tính đến 17/12/2026).
 
 ## 13.5. Khó khăn và cách xử lý
 
@@ -1802,7 +1833,7 @@ flutter test
 | Gradle lỗi `Could not close incremental caches` | Windows/antivirus khóa cache Kotlin | `kotlin.incremental=false` + `flutter clean` trước khi build release |
 | Ảnh Supabase không hiện | URL chết hoặc mất mạng | `errorBuilder` ở mọi `Image.network`, không để app văng |
 | Dữ liệu seed không có hợp đồng ≤ 30 ngày | Ngày seed tính theo `CURRENT_DATE` | Unit test `HopDong` với `so_ngay_con_lai=20`; ghi chú trong mục 10 |
-| Không có emulator | Máy không đủ tài nguyên | Build APK release, cài máy thật; kiểm thử API bằng `curl` |
+| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Small Phone – Android 17 (API 37), 720×1280 @320dpi** để cài APK, chạy 10 ca và quay video; báo cáo ghi rõ là emulator |
 
 ## 13.6. Việc còn lại trước khi nộp
 
@@ -1860,8 +1891,8 @@ flutter test
 - [ ] `QUAN_LY` không xem được doanh thu, không sửa được biểu giá.
 - [ ] `.env` không có trong repo và lịch sử commit.
 - [ ] README có link API, tài khoản thử, hướng dẫn chạy.
-- [ ] Báo cáo đủ 9 mục, có 25 ca kiểm thử và ảnh minh chứng.
-- [ ] Video demo 5-8 phút, quay màn hình thật.
+- [ ] Báo cáo đủ 9 mục, có 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test tự động và ảnh minh chứng.
+- [ ] Video demo 5–8 phút (Client 5:41 + Admin 2:25), quay trên emulator.
 - [ ] Gọi `/health` trước buổi bảo vệ 3 phút.
 
 # 15. Tự đánh giá (phần Thành viên B)
@@ -1881,7 +1912,7 @@ flutter test
 | Không mất dữ liệu khi xoay | Đạt | `configChanges` ở 3 Activity + `onSaveInstanceState` ở login, main, hóa đơn, chỉ số |
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
-| APK release cài được trên máy thật | Đã ký, chờ ảnh cài máy thật | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
+| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – Android 15 (API 35), đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
 
 ## 15.2. Điểm làm tốt
 
@@ -1893,7 +1924,7 @@ flutter test
 
 ## 15.3. Hạn chế
 
-1. **Ảnh minh chứng chụp trên emulator/máy ảo**: báo cáo đã có ảnh giao diện, nhưng nên bổ sung ảnh chụp trên máy thật trước khi nộp.
+1. **Ảnh minh chứng chụp trên emulator**: nhóm không có điện thoại thật nên ảnh và video được chụp/quay trên **emulator Pixel 6 – Android 15 (API 35)**, 1080×2400 @420dpi; báo cáo ghi rõ thiết bị là emulator.
 2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + Postman.
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.
@@ -1916,9 +1947,9 @@ flutter test
 |---|---|---|
 | Hoàn thành chức năng App Admin | 9.0 | Đủ 12 màn, đúng nghiệp vụ, có phân quyền và báo cáo |
 | Chất lượng mã nguồn | 8.5 | Cấu trúc rõ, xử lý lỗi tốt; chưa có test tự động |
-| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; còn thiếu ảnh chụp thực tế |
+| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 16 ảnh + video 2:25 trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 6 câu hỏi và câu trả lời |
-| **Trung bình** | **8.6** | |
+| **Trung bình** | **8.8** | |
 
 # 16. Tự đánh giá (phần Thành viên C)
 
@@ -1955,7 +1986,7 @@ flutter test
 
 ## 16.3. Hạn chế
 
-1. **Ảnh minh chứng chụp trên emulator/máy ảo**: báo cáo đã có ảnh giao diện, nhưng nên bổ sung ảnh chụp trên máy thật trước khi nộp.
+1. **Ảnh minh chứng chụp trên emulator**: nhóm không có điện thoại thật nên 14 ảnh và video được chụp/quay trên **emulator Small Phone – Android 17 (API 37)**, 720×1280 @320dpi; báo cáo ghi rõ thiết bị là emulator.
 2. **Chưa có state management chuyên dụng**: dùng `FutureBuilder` + `setState`, phù hợp phạm vi nhưng khó mở rộng nếu thêm chat/thông báo realtime.
 3. **Chưa cache offline**: mất mạng chỉ hiện lỗi và cho thử lại, chưa xem lại dữ liệu cũ.
 4. **Chưa có thông báo đẩy**: nhắc hạn chỉ hiện khi mở app.
@@ -1980,6 +2011,6 @@ flutter test
 |---|---|---|
 | Hoàn thành chức năng App Client (C1–C4) | 9.0 | Đủ 18 màn, đúng luồng nghiệp vụ, đủ mã lỗi |
 | Chất lượng mã nguồn | 8.5 | Tách lớp rõ, `analyze` sạch, có 21 test; chưa tách repository |
-| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; còn thiếu ảnh chụp thực tế |
+| Báo cáo và tài liệu | 8.5 | Đủ mục được giao; đã có 14 ảnh (11 bắt buộc + 3 phụ) và video 5:41 trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 10 câu hỏi và câu trả lời |
 | **Trung bình** | **8.6** | |

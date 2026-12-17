@@ -16,7 +16,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Chủ trọ/quản lý thao tác trên điện thoại | App **555Rental Admin** (Android, Java + XML + Retrofit) |
 | Người thuê tự tra cứu, thanh toán, báo sự cố | App **555Rental Khách** (Flutter) |
 | Dùng chung một nguồn dữ liệu | REST API Node.js + Express + JWT, deploy Render, CSDL Supabase |
-| Có kiểm thử và minh chứng | 88 ca backend, 18 ca trên app, 21 test Flutter, APK release, video demo |
+| Có kiểm thử và minh chứng | 88 ca backend, 36 ca trên app (26 Admin + 10 Client), 21 test Flutter, APK release, ảnh và video demo quay trên emulator |
 
 ## 1.3. Kiến trúc tổng thể
 
@@ -67,7 +67,7 @@ App Client cho phép đăng nhập, đăng ký và lưu phiên; tìm phòng tr�
 | Mã nguồn Client | `client-flutter/` – 18 màn hình, 8 model dữ liệu, một tầng API dùng chung |
 | Chất lượng mã | `flutter analyze` → **No issues found!** |
 | Kiểm thử tự động | `flutter test` → **21/21 pass** |
-| APK release | `client-flutter/releases/555Rental-Khach-v1.0.0.apk`, đã ký, cài được trên máy thật |
+| APK release | `client-flutter/releases/555Rental-Khach-v1.0.0.apk`, đã ký, cài và chạy trên emulator Android 17 (API 37) |
 | Route API khách | `backend/src/routes/khach.js` – 13 endpoint (gồm upload ảnh), trả đúng 400/401/403/404/409 |
 | API chạy thật | `https://rental-nhom555-api.onrender.com` – `/health` trả `{"ok":true,"db":"ok"}` |
 
@@ -470,7 +470,7 @@ HomeShell
 
 ## 5.9. Ảnh minh chứng giao diện Client
 
-![Trang chủ sau khi đăng nhập](hinh/client-trang-chu.png){width=30%} ![Tìm phòng – 9 phòng trống](hinh/client-tim-phong.png){width=30%} ![Danh sách hóa đơn](hinh/client-hoa-don.png){width=30%}
+![Hợp đồng thuê – cảnh báo còn 15 ngày](../minh-chung/client-09-hop-dong.png){width=30%} ![Báo sự cố kèm ảnh](../minh-chung/client-10b-bao-su-co.png){width=30%} ![Tìm phòng sau khi Admin thêm phòng P999](../minh-chung/client-12-lien-thong.png){width=30%}
 
 # 6. Triển khai
 
@@ -555,18 +555,20 @@ GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main` (`
 - Ngày 11/11/2026, chạy `schema.sql` + `seed.sql` trên project Supabase rồi trỏ backend vào CSDL thật (SSL, Session pooler): smoke test **18/18 ca đạt** — health, đăng nhập 3 vai trò, 401/403, đếm đúng 3 khu / 9 phòng trống / 45 hợp đồng / ≥ 270 hóa đơn, báo cáo doanh thu, chặn chỉ số lùi, SQL injection.
 - Sau khi chạy, `chi_so_dien_nuoc` vẫn 315 dòng – không phát sinh ghi rác.
 
-## 7.4. Tám ca kiểm thử App Admin
+## 7.4. Tám ca tiêu biểu trong 26 ca kiểm thử App Admin
+
+Bảng đầy đủ 26 ca nằm ở phụ lục mục 9; dưới đây là 8 ca đại diện cho các nhóm nghiệp vụ (đăng nhập, phân quyền, validate, ghi chỉ số, hóa đơn, thanh toán, lỗi mạng, xoay màn hình).
 
 | Mã | Chức năng | Dữ liệu vào | Mong đợi → thực tế | Đạt |
 |---|---|---|---|---|
-| TC-A01 | Đăng nhập đúng, lưu phiên | `chutro@555rental.vn` / `123456`, mở lại app | Vào Tổng quan, lưu token + `CHU_TRO` → API `200`, `vai_tro = CHU_TRO`, mở lại vào thẳng | ✅ |
-| TC-A02 | Đăng nhập sai mật khẩu | `chutro@555rental.vn` / `sai123` | Ở lại màn đăng nhập, báo “Email hoặc mật khẩu không đúng.” → `401` + đúng thông báo, giữ form | ✅ |
-| TC-A03 | Phân quyền `QUAN_LY` | `quanly@555rental.vn` / `123456`; gọi doanh thu, sửa biểu giá | Drawer chỉ còn 4 mục; hai API `403` → ẩn 8 mục; `GET /bao-cao/doanh-thu`, `PATCH /bieu-gia/1` → `403` | ✅ |
-| TC-A04 | Validate form khu trọ / phòng | Tên rỗng, giá điện `-1`, diện tích `0` | Không gọi API; `setError` đúng ô → đúng, chặn trước khi gọi API | ✅ |
-| TC-A05 | Ghi chỉ số cuối nhỏ hơn đầu | `thang=2099-01`, `dien_dau=900`, `dien_cuoi=100` | `400`, app báo lỗi đúng ô → `chi_tiet.truong = dien_cuoi`, `setError` ô điện | ✅ |
-| TC-A06 | Phát hành hóa đơn tháng | `thang=2026-10&khuTro=1`; sau đó `thang=2026-13` | Tạo cho phòng đủ chỉ số, bỏ qua phòng đã có; tháng sai bị chặn → `201`, tạo 0, `bo_qua` từng phòng; `2026-13` → `400` | ✅ |
-| TC-A07 | Xác nhận thanh toán, xem biên lai | Giao dịch chờ có `anh_bien_lai`; id `999999` | Ảnh mở được; badge “Đã xác nhận”, số đã thu tăng; id sai `404` → đúng; `404` “Không tìm thấy giao dịch” | ✅ |
-| TC-A08 | Mất mạng và xoay màn hình | Khu 1, tháng `2026-10`; tắt rồi bật Wi-Fi | Bộ lọc giữ nguyên sau xoay; lỗi có nút Thử lại → `configChanges` + `onSaveInstanceState`, bắt `UnknownHostException` | ✅ |
+| TC-A01 | Đăng nhập đúng, lưu phiên | `chutro@555rental.vn` / `123456`, mở lại app | Vào Tổng quan, lưu token `CHU_TRO` → `200`, token 243 ký tự; `am force-stop` rồi mở lại vẫn vào thẳng | ✅ |
+| TC-A04 | Drawer tài khoản `QUAN_LY` | `quanly@555rental.vn` / `123456` | Chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất → đúng 4 mục; doanh thu `403` | ✅ |
+| TC-A08 | Validate form thêm phòng | Bỏ trống số phòng, diện tích, sức chứa, giá thuê | Không gọi API, báo đỏ 4 ô → đúng “Nhập số phòng”, “Diện tích phải lớn hơn 0”, “Sức chứa tối thiểu 1 người”, “Giá thuê phải lớn hơn 0” | ✅ |
+| TC-A14 | Chặn điện cuối nhỏ hơn đầu | `dien_dau=900`, `dien_cuoi=100` | `400`, viền đỏ ô Điện cuối → đúng `chi_tiet.truong=dien_cuoi`, dialog giữ nguyên | ✅ |
+| TC-A16 | Phát hành hóa đơn tháng | `thang=2026-10&khuTro=1` | Tạo cho phòng đủ chỉ số, bỏ qua phòng đã có → `201`, tạo 0, bỏ qua 15 phòng | ✅ |
+| TC-A19 | Xác nhận thanh toán, xem biên lai | Giao dịch chờ id 236, 1.658.500 đ | Mở được ảnh biên lai từ Supabase → ảnh PNG tải đủ, SHA-256 trùng file gốc | ✅ |
+| TC-A24 | Mất mạng và Thử lại | Chế độ máy bay, kéo xuống tải lại | App không văng, hiện “Không tìm thấy máy chủ…” + nút THỬ LẠI → bật mạng tải lại đủ | ✅ |
+| TC-A25 | Xoay ngang giữ dữ liệu | Dialog ghi chỉ số 1919 / 2100 / 180 / 190 | Không cắt cụt, giữ nguyên 4 số → `layout-land` + lưu tạm, điền lại đúng sau khi xoay | ✅ |
 
 ## 7.5. Mười ca kiểm thử App Client
 
@@ -579,9 +581,9 @@ GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main` (`
 | TC-C05 | Chi tiết phòng và đặt lịch | `phong_id=17`, thời gian tương lai; sau đó `2020-01-01` | Hiện ảnh, giá, tiện ích; tạo `CHO_XAC_NHAN`; quá khứ bị chặn → `200`; `201` id 12; `400` | ✅ |
 | TC-C06 | Hủy lịch và Hoàn tác | Lịch id 11 (`CHO_XAC_NHAN`); lịch id 1 (`DA_XAC_NHAN`) | Hủy được, SnackBar 6 giây có Hoàn tác; lịch đã xác nhận không hủy → `200`; tạo lại `201` id 13; trùng giờ `409`; id 1 `404` | ✅ |
 | TC-C07 | Hóa đơn và thanh toán biên lai | Hóa đơn id 1 còn nợ `1904800`; ảnh PNG | Chi tiết 5 khoản, điện 1637→1919, nước 174→180; gửi ảnh `201`; gửi lần 2 bị chặn → 282 kWh, 6 m³; `201`; `409` | ✅ |
-| TC-C08 | Cảnh báo hợp đồng ≤ 30 ngày | Hợp đồng `2026-01-01` → `2026-12-31` (còn 43 ngày) | ≤ 30 ngày hiện khối cam “còn N ngày”; quá hạn khối đỏ → 43 ngày không cảnh báo; unit test 20 ngày `sapHetHan=true` | ✅ |
+| TC-C08 | Cảnh báo hợp đồng ≤ 30 ngày | Hợp đồng id 1: `2026-01-01` → `2026-12-31` (còn 15 ngày, 16/12/2026) | ≤ 30 ngày hiện khối cam “còn N ngày”; quá hạn khối đỏ → `so_ngay_con_lai=15`, app hiện thanh cam + “Hợp đồng sắp hết hạn (còn 15 ngày)”; unit test 20 ngày `sapHetHan=true` | ✅ |
 | TC-C09 | Báo sự cố kèm ảnh | `phong_id=1` (có hợp đồng); `phong_id=2` (không thuê) | `201`, ảnh lên Supabase, timeline “Đã gửi”; phòng không thuê `403` → đúng, `403` “Bạn không có hợp đồng hiệu lực ở phòng này” | ✅ |
-| TC-C10 | Nhắc hạn và lỗi phiên/mạng | Token rỗng; `tokenrac`; không có mạng | Hóa đơn quá hạn 8 ngày; mất mạng có nút Thử lại; token sai về đăng nhập → `-8` ngày; `401`; bắt `SocketException` | ✅ |
+| TC-C10 | Nhắc hạn và lỗi phiên/mạng | Token rỗng; `tokenrac`; không có mạng | Hóa đơn quá hạn 36 ngày (16/12/2026); mất mạng có banner + nút Thử lại, app không văng; token sai về đăng nhập → `-36` ngày; `401`; bắt `SocketException` | ✅ |
 
 ## 7.6. Hai mươi mốt test tự động
 
@@ -611,7 +613,7 @@ cd client-flutter && flutter test     # 00:00 +21: All tests passed!
 | Thành viên | MSSV | Phần việc chính | Tỷ lệ |
 |---|---|---|---:|
 | A – Nguyễn Việt Quang | 231A290134 | Backend Node.js + PostgreSQL, triển khai Render, 88 ca kiểm thử backend (9 nhóm), mục 3–4–6, README | 34% |
-| B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 8 ca kiểm thử, mục 2 và mục 5 (Admin) | 33% |
+| B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 26 ca kiểm thử, mục 2 và mục 5 (Admin) | 33% |
 | C – Nguyễn Phạm Chí Thành | 231A010308 | App Client Flutter + route `khach.js`, 10 ca + 21 test tự động, mục 1 và mục 5 (Client) | 33% |
 
 Ba nhánh tách theo thư mục repo: `backend/` + `database/` (A), `admin-android/` (B), `client-flutter/` + `backend/src/routes/khach.js` (C). Hợp đồng API chốt từ tuần 9 nên ba nhánh phát triển song song, chỉ ghép ở bước kiểm thử tích hợp.
@@ -627,13 +629,13 @@ Ba nhánh tách theo thư mục repo: `backend/` + `database/` (A), `admin-andro
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sne origin/main` ngày 29/11/2026 — **74 commit**:
+Thống kê bằng `git shortlog -sne origin/main` ngày 17/12/2026 (tính đến commit cập nhật báo cáo này) — **86 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 25 | `backend/`, `database/`, `docs/` |
-| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 23 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 26 | `client-flutter/`, `khach.js` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 28 | `backend/`, `database/`, `docs/` |
+| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 29 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
@@ -641,15 +643,15 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 
 ## 9.1. Kết quả đạt được
 
-- Hệ thống chạy thật trên Internet: API tại `https://rental-nhom555-api.onrender.com`, CSDL PostgreSQL trên Supabase, hai app Android cài được từ APK release.
+- Hệ thống chạy thật trên Internet: API tại `https://rental-nhom555-api.onrender.com`, CSDL PostgreSQL trên Supabase, hai app Android cài từ APK release và đã chạy trên emulator (Pixel 6 API 35 và Small Phone API 37).
 - Nghiệp vụ trọn vòng: khu trọ → phòng → hợp đồng → ghi chỉ số → phát hành hóa đơn → thanh toán → báo cáo; phía khách có tìm phòng, đặt lịch, xem hóa đơn, gửi biên lai, báo sự cố.
-- 88 ca kiểm thử backend, 18 ca kiểm thử thủ công trên app, 21 test tự động Flutter, CI chạy `flutter analyze` + `flutter test` mỗi lần push; tài liệu đầy đủ (`README.md`, `backend/api.md` 19 mục, kịch bản video, bộ câu hỏi bảo vệ).
+- 88 ca kiểm thử backend, 36 ca kiểm thử thủ công trên app (26 Admin + 10 Client), 21 test tự động Flutter, CI chạy `flutter analyze` + `flutter test` mỗi lần push; tài liệu đầy đủ (`README.md`, `backend/api.md` 19 mục, kịch bản video, bộ câu hỏi bảo vệ).
 
 ## 9.2. Điểm làm tốt và hạn chế
 
 - **Toàn vẹn dữ liệu**: thao tác nhiều bảng nằm trong transaction; `UNIQUE` và `CHECK` chặn dữ liệu sai ở tầng CSDL chứ không chỉ ở giao diện; backend trả một dạng lỗi duy nhất, app hiện đúng thông điệp tiếng Việt kèm nút thử lại.
 - **Kiểm thử tự động**: 88 ca backend chạy trên PostgreSQL nhúng nên không phụ thuộc mạng; 21 test Flutter chạy trong CI.
-- **Hạn chế**: chưa có thanh toán trực tuyến thật và thông báo đẩy; ảnh minh chứng máy thật chưa đầy đủ; chưa phân trang ở danh sách hóa đơn, hợp đồng (tìm phòng đã có `page`/`limit`).
+- **Hạn chế**: chưa có thanh toán trực tuyến thật và thông báo đẩy; ảnh minh chứng được chụp trên emulator vì nhóm không có điện thoại thật; chưa phân trang ở danh sách hóa đơn, hợp đồng (tìm phòng đã có `page`/`limit`).
 
 ## 9.3. Hướng phát triển
 

@@ -5,7 +5,7 @@
 | Thành viên | MSSV | Phần việc chính | Tỷ lệ |
 |---|---|---|---:|
 | A – Nguyễn Việt Quang | 231A290134 | Backend Node.js + PostgreSQL, triển khai Render, 88 ca kiểm thử backend (9 nhóm), mục 3–4–6, README | 34% |
-| B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 8 ca kiểm thử, mục 2 và mục 5 (Admin) | 33% |
+| B – Trần Phước Vinh | 231A290104 | App Admin Android (Java + XML), 26 ca kiểm thử, mục 2 và mục 5 (Admin) | 33% |
 | C – Nguyễn Phạm Chí Thành | 231A010308 | App Client Flutter + route API phía khách `khach.js`, 10 ca + 21 test tự động, mục 1 và mục 5 (Client) | 33% |
 
 Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A), `admin-android/` (B), `client-flutter/` + `backend/src/routes/khach.js` (C). Hợp đồng API được chốt từ tuần 9 nên ba nhánh phát triển song song, chỉ ghép ở bước kiểm thử tích hợp.
@@ -25,13 +25,13 @@ Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A),
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sn origin/main` ngày 16/12/2026 — **84 commit**:
+Thống kê bằng `git shortlog -sn origin/main` ngày 17/12/2026 — **86 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 27 | `backend/`, `database/`, `docs/` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 28 | `backend/`, `database/`, `docs/` |
 | B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 28 | `client-flutter/`, `khach.js` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 29 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
@@ -48,7 +48,7 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 
 - Hệ thống chạy thật trên Internet: API tại `https://rental-nhom555-api.onrender.com`, CSDL PostgreSQL trên Supabase, hai app Android cài được từ APK release.
 - Nghiệp vụ trọn vòng: khu trọ → phòng → hợp đồng → ghi chỉ số → phát hành hoá đơn → thanh toán → báo cáo; phía khách có tìm phòng, đặt lịch, xem hoá đơn, gửi biên lai, báo sự cố.
-- 88 ca kiểm thử backend, 18 ca kiểm thử thủ công trên app, 21 test tự động Flutter; CI chạy `flutter analyze` + `flutter test` mỗi lần push.
+- 88 ca kiểm thử backend, 36 ca kiểm thử thủ công trên app (26 Admin + 10 Client), 21 test tự động Flutter; CI chạy `flutter analyze` + `flutter test` mỗi lần push.
 - Tài liệu đầy đủ: `README.md`, `backend/api.md` (19 mục), hướng dẫn build APK, kịch bản video, bộ câu hỏi bảo vệ.
 - Phân quyền hai vai trò được kiểm ở cả UI lẫn backend: `QUAN_LY` bị `403` ở `PATCH /bieu-gia/:id` và `GET /bao-cao/doanh-thu`.
 
@@ -79,5 +79,5 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 | Thành viên | Điểm tự chấm | Căn cứ |
 |---|---:|---|
 | A – Nguyễn Việt Quang | 9,0 | Backend, CSDL, triển khai và kiểm thử hoàn chỉnh; tài liệu API đầy đủ |
-| B – Trần Phước Vinh | 8,5 | Đủ 12 màn hình và 8 ca kiểm thử; còn phụ thuộc bản vá APK cuối |
-| C – Nguyễn Phạm Chí Thành | 8,5 | Đủ 18 màn hình, 21 test, route khách, 14 ảnh và video 5:41 (chụp trên emulator) |
+| B – Trần Phước Vinh | 8,8 | Đủ 12 màn hình, 26 ca kiểm thử, 16 ảnh + video 2:25 (emulator Pixel 6 – API 35) |
+| C – Nguyễn Phạm Chí Thành | 8,6 | Đủ 18 màn hình, 21 test, 10 ca thủ công, route khách, 14 ảnh và video 5:41 (emulator Small Phone – API 37) |
