@@ -50,16 +50,16 @@
 | 15 | Báo cáo | Biểu đồ cột doanh thu + biểu đồ tròn lấp đầy + công nợ + bất thường | ✅ |
 | 16 | 3 trạng thái + rỗng + thử lại | `TrangThaiManHinh` dùng cho mọi màn danh sách | ✅ |
 | 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu; dialog Ghi chỉ số có `layout-land` riêng và khôi phục chỉ số sau khi xoay | ✅ |
-| 18 | APK release | Ký keystore riêng (alias `nhom555`), `app-release.apk` 6.1 MB, `apksigner verify` v2 đạt | ✅ |
+| 18 | APK release | Ký keystore riêng (alias `nhom555`), `app-release.apk` 6.068.453 bytes; ký lại 17/12/2026 bằng khóa mới sau khi thu hồi khóa cũ bị lộ, build lại 18/12/2026 (bỏ 2 dependency lifecycle không dùng); `apksigner verify` v2 đạt, cert SHA-256 `50:A8:F1:…:8F:3C` | ✅ |
 | 19 | Tài liệu báo cáo | Mục 2, 5, 7 (26 ca), 8, 9 + README + Q&A | ✅ |
-| 20 | Ảnh chụp màn hình minh chứng | 16 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35) | ✅ |
+| 20 | Ảnh chụp màn hình minh chứng | 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` ngày 18/12/2026) | ✅ |
 | 21 | Video demo phần B | `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 | ✅ |
 
 ## 8.4. Commit cá nhân
 
 - Tài khoản Git: `Vinh` – `tranphuocvinh205@gmail.com`.
 - Toàn bộ mã nguồn Admin nằm trong `admin-android/`; lịch sử commit chia theo từng màn hình/nghiệp vụ, không gộp một commit.
-- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 17/12/2026: **30 commit** của tài khoản `Vinh` (29 commit + 1 commit alias `tranphuocvinh205-bit` cùng email; tính cả commit thay khóa ký Admin và ký lại APK).
+- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 18/12/2026: **31 commit** của tài khoản `Vinh` (30 commit + 1 commit alias `tranphuocvinh205-bit` cùng email; tính cả commit thay khóa ký Admin, ký lại APK và commit rà soát cuối).
 - Cách lấy ảnh biểu đồ đóng góp: GitHub → repo → **Insights → Contributors** → chụp biểu đồ; hoặc `git shortlog -sne --all` để đối chiếu số commit.
 
 > Đối chiếu: `git shortlog -sne origin/main` (dòng `Vinh` + `tranphuocvinh205-bit`) hoặc GitHub → repo → **Insights → Contributors** (biểu đồ đóng góp của Trần Phước Vinh).
@@ -78,14 +78,15 @@
 | Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi** để cài APK và chụp ảnh; báo cáo ghi rõ là emulator, không nhận là máy thật |
 | Quay video xoay ngang bị méo/sai chiều | `screenrecord --size 1600×720` xoay khung hình sai khi emulator đổi hướng | Quay cảnh ngang ở độ phân giải gốc 2400×1080 rồi thu nhỏ vào khung dọc (viền đen trên/dưới), phần dọc quay riêng rồi ghép |
 | Không có micro thu lời thoại | Chỉ quay màn hình bằng `adb` | Thu lời thoại bằng **TTS tiếng Việt (Microsoft An – vi-VN)**, ghép với hình bằng ffmpeg; ghi chú rõ trong báo cáo |
+| Khóa ký APK cũ bị lộ trong lịch sử Git | Commit nhầm `keystore.properties` và file `.jks` | Đã purge toàn bộ lịch sử (`git filter-branch`), sửa `.gitignore` thành `admin-android/keystore/` + `admin-android/keystore.properties`, thu hồi khóa cũ, tạo khóa mới (mật khẩu ngẫu nhiên chỉ lưu ngoài repo), ký lại APK 17/12/2026 và force-push `main`; máy đã cài bản cũ phải `adb uninstall com.nhom555.rentaladmin` trước khi cài bản mới |
 
 ## 8.6. Việc còn lại trước khi nộp
 
-- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026**: 16 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35).
+- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026, bổ sung 18/12/2026**: 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png` cho TC-A23).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
 - ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
-- ~~Nhúng 16 ảnh trên + 3–4 khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục)~~ → **đã gộp ảnh tiêu biểu**: bản chính 12 ảnh (3 sơ đồ + 6 Admin + 3 Client), phụ lục 20 ảnh (3 sơ đồ + 12 Admin + 5 Client); đủ 16 ảnh Admin + 14 ảnh Client và 2 video ở `docs/minh-chung/`, không nhúng hết ảnh/khung video để giữ độ dài trang.
-- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; mục 17 đã tick vì C đã quay `client-demo.mp4` (5:41). Video tổng 5–8 phút của nhóm chỉ ghép thêm nếu cần.
+- ~~Nhúng ảnh + khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục)~~ → **A đã gộp ảnh tiêu biểu ngày 17/12/2026**: bản chính 12 ảnh (3 sơ đồ + 6 Admin + 3 Client), phụ lục 20 ảnh (3 sơ đồ + 12 Admin + 5 Client); thư mục `docs/minh-chung/` có đủ 17 ảnh Admin + 14 ảnh Client và 2 video. Bản PDF/DOCX chưa có `12b-bao-cao-cong-no.png` và chưa theo các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md` – A cần regenerate khi nộp.
+- Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; mục 17 đã tick vì C đã quay `client-demo.mp4` (5:41) cùng `admin-demo.mp4` (2:25); mục 18 đã tick sau lần gọi thử API thật ngày 17/12/2026 (A gọi lại `/health` 3 phút trước giờ demo). Video tổng 5–8 phút của nhóm chỉ ghép thêm nếu cần.
 
 ---
 
@@ -98,7 +99,7 @@
 | Đăng nhập + lưu token + tự đăng xuất khi 401 | Đạt | `LoginActivity`, `TokenStore`, `ApiCallback`, `PhienDangNhap` |
 | Phân quyền ≥ 2 vai trò | Đạt | `CHU_TRO` / `QUAN_LY`; backend trả `403` |
 | ≥ 2 RecyclerView + Adapter + ViewHolder | Đạt (8 danh sách) | Khu trọ, phòng, hợp đồng, chỉ số, hóa đơn, thanh toán, sự cố, lịch xem |
-| Fragment hoặc nhiều Activity | Đạt | 1 `MainActivity` + 10 Fragment + 2 Activity (đăng nhập, chi tiết hóa đơn) |
+| Fragment hoặc nhiều Activity | Đạt | 1 `MainActivity` (khung chứa) + 10 Fragment + 2 Activity riêng (đăng nhập, chi tiết hóa đơn) |
 | Form validate đầy đủ | Đạt | `setError` ở đăng nhập, khu trọ, phòng, hợp đồng, chỉ số, hóa đơn |
 | Dialog xác nhận trước khi xóa | Đạt | Xóa khu trọ, phòng; kết thúc hợp đồng; xác nhận thanh toán |
 | ≥ 1 màn báo cáo có biểu đồ | Đạt | Biểu đồ cột doanh thu + biểu đồ tròn lấp đầy |
@@ -106,7 +107,8 @@
 | Không mất dữ liệu khi xoay | Đạt | `configChanges` ở 3 Activity + `onSaveInstanceState` ở login, main, hóa đơn, chỉ số |
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
-| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
+| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk` (6.068.453 bytes, SHA-256 `3E6796…E11B`); `apksigner verify` đạt, chữ ký v2 |
+| Khóa ký & bảo mật | Đạt sau xử lý sự cố | Khóa cũ bị lộ đã purge khỏi lịch sử, thu hồi; khóa mới + mật khẩu chỉ lưu ngoài repo (`keystore.properties` đã gitignore); APK ký lại 17/12/2026 |
 | Video demo phần B | Đạt | `docs/minh-chung/admin-demo.mp4` – 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 |
 
 ## 9.2. Điểm làm tốt
@@ -124,6 +126,7 @@
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.
 5. **Chưa hỗ trợ đa ngôn ngữ**: toàn bộ chuỗi tiếng Việt, chưa tách hết sang `strings.xml`.
+6. **Sự cố lộ khóa ký APK cũ (đã xử lý)**: khóa cũ từng bị commit nhầm vào lịch sử Git; đã purge lịch sử, thu hồi khóa, tạo khóa mới và ký lại APK. Không dùng lại khóa/mật khẩu cũ; các bản cài cũ phải gỡ trước khi cài bản ký khóa mới.
 
 ## 9.4. Hướng phát triển
 
@@ -142,7 +145,7 @@
 |---|---|---|
 | Hoàn thành chức năng App Admin | 9.0 | Đủ 12 màn, đúng nghiệp vụ, có phân quyền và báo cáo |
 | Chất lượng mã nguồn | 8.5 | Cấu trúc rõ, xử lý lỗi tốt; chưa có test tự động |
-| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 16 ảnh + video 2:25 trong `docs/minh-chung/` |
+| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 17 ảnh + video 2:25 trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 6 câu hỏi và câu trả lời |
 | **Trung bình** | **8.8** | |
 

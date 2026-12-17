@@ -1,13 +1,13 @@
 # Minh chứng chạy thật – App Admin và App Client
 
 Thư mục này để chứa **ảnh chụp màn hình** và **video demo** của cả hai app.
-Với App Admin, 16 ảnh và `admin-demo.mp4` (2:25) đã xong.
+Với App Admin, **17 ảnh** và `admin-demo.mp4` (2:25) đã xong (thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và bổ sung `12b-bao-cao-cong-no.png` ngày 18/12/2026).
 Với App Client, 14 ảnh và `client-demo.mp4` (5:41) là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`, nên checklist mục 17 đã tick.
-Nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay hai video demo này.
+Hai video demo (Admin 2:25 và Client 5:41) là minh chứng chính; nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay hai file này.
 
 > Ảnh Admin được chụp trên **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
-> Chỉ cần copy file vào đúng tên dưới đây, không phải sửa code. Ảnh chụp từ điện thoại
-> hay bằng `adb` đều được; ưu tiên ảnh không có thanh thông báo và không lộ thông tin cá nhân.
+> Ảnh hiện có vẫn hiện thanh trạng thái của emulator (giờ, pin, Wi-Fi), không chứa thông tin cá nhân.
+> Cách chụp nhanh: dùng `admin-android/tools/minh-chung.ps1 -Chup <tên>` hoặc `adb shell screencap -p /sdcard/...` rồi `adb pull` (không dùng `>` của PowerShell cho file PNG).
 
 ## 1. Ảnh cần chụp (bắt buộc)
 
@@ -15,22 +15,23 @@ Nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay
 |---|---|---|
 | `01-cai-apk.jpg` | Màn đăng nhập của app, thấy rõ tên **555Rental Admin** | Checklist mục 7 |
 | `01b-cai-apk-thong-tin.png` | Màn `Cài đặt → Ứng dụng → 555Rental Admin`, cuối trang hiện `version 1.0.0` | Checklist mục 7 |
-| `02-dang-nhap.png` | Màn đăng nhập, đã nhập `chutro@555rental.vn` | Mục 5.4.1 |
+| `02-dang-nhap.png` | Màn đăng nhập, đã nhập `chutro@555rental.vn` (chụp lại 18/12/2026) | Mục 5.4.1 |
 | `03-tong-quan.png` | Tổng quan có 60 phòng / 45 đã thuê / 9 trống / 6 đang sửa | Mục 5.4.2, TC-A05 |
 | `04-drawer-quan-ly.png` | Drawer của `quanly@555rental.vn`: chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất | TC-A04 |
-| `05-ghi-chi-so.png` | Dialog ghi chỉ số đã prefill chỉ số đầu kỳ + dòng “Tiêu thụ dự kiến” | Mục 5.4.6, TC-A11 |
+| `05-ghi-chi-so.png` | Dialog ghi chỉ số đã prefill đầu kỳ 1919/180 + dòng “Tiêu thụ dự kiến” (ô cuối đang nhập 2100/190) | Mục 5.4.6, TC-A11 |
 | `06-loi-400-dien-cuoi.png` | Nhập điện đầu `900`, cuối `100` → ô **Điện cuối** viền đỏ, đúng thông báo backend | TC-A14 |
 | `07-canh-bao-tang-vot.png` | Dialog cảnh báo sau khi lưu chỉ số tăng > 50% (581 kWh, +254,3%) | Mục 5.4.6, TC-A13 |
 | `08-phat-hanh-hoa-don.png` | Dialog kết quả phát hành: đã tạo / bỏ qua / phòng thiếu chỉ số | Mục 5.4.7, TC-A16 |
 | `09-chi-tiet-hoa-don.png` | Chi tiết hóa đơn: các khoản, chỉ số đầu – cuối, lịch sử thanh toán | Mục 5.4.8, TC-A18 |
 | `10-thanh-toan-bien-lai.png` | Màn thanh toán + dialog xem ảnh biên lai | Mục 5.4.9, TC-A19 |
 | `11-su-co.png` | Thẻ sự cố và dialog đổi trạng thái Mới → Đang xử lý | Mục 5.4.10, TC-A21 |
-| `12-bao-cao.png` | Báo cáo có **biểu đồ cột** + **biểu đồ tròn** + công nợ | Mục 5.4.12, TC-A22 |
+| `12-bao-cao.png` | Báo cáo: 4 thẻ doanh thu + **biểu đồ cột** + **biểu đồ tròn** lấp đầy | Mục 5.4.12, TC-A22 |
+| `12b-bao-cao-cong-no.png` | Khối Công nợ (216.141.000 đ / 74 hóa đơn / 5 phòng quá hạn) + khối Tiêu thụ bất thường (Tháng 11/2026: không phát hiện) | Mục 5.4.12, TC-A23 |
 | `13-mat-mang.png` | Bật chế độ máy bay, kéo xuống tải lại → trạng thái lỗi có nút “Thử lại” | TC-A24, checklist mục 10 |
 | `14-xoay-ngang.png` | Đang mở dialog ghi chỉ số, xoay ngang → nội dung vẫn còn nguyên | TC-A25, checklist mục 11 |
 | `15-lien-thong-admin.png` | Admin vừa thêm phòng `P999` (Bình Thạnh, 25 m², 3.000.000 đ) | Mục 5.4.4, TC-A07 |
 
-Tối thiểu để qua mục 7 (ảnh): `01`, `03`, `04`, `12`, `14`; mục 17 cần thêm video `admin-demo.mp4` cùng video Client và video tổng của nhóm.
+Đủ 17 ảnh Admin (tối thiểu cho mục 7: `01`, `03`, `04`, `12`, `14`). Mục 17 đã có `admin-demo.mp4` (2:25) cùng `client-demo.mp4` (5:41); video tổng 5–8 phút chỉ ghép thêm nếu nhóm cần.
 
 ## 2. Video
 
@@ -65,8 +66,9 @@ Ghi chú trung thực khi báo cáo:
 - Dữ liệu trong video là dữ liệu thật của backend Render tại thời điểm quay; phòng `P999`
   được xóa ngay sau khi quay nên CSDL vẫn đủ 60 phòng.
 
-Trước khi quay đã đánh thức Render và đăng nhập sẵn; nếu video nhóm ghép chung thì đặt tên
-`admin-demo-phan-b.mp4` và ghi mốc `1:30 – 4:20` trong video tổng.
+Trước khi quay đã đánh thức Render và đăng nhập sẵn. Hai file video demo giữ nguyên tên
+`admin-demo.mp4` và `client-demo.mp4`; nếu nhóm ghép thêm video tổng 5–8 phút thì đặt tên riêng,
+không thay hai file này.
 
 ## 3. Cách chụp nhanh bằng cáp USB
 
@@ -89,13 +91,13 @@ Không có cáp thì dùng điện thoại: bật “Nguồn không xác định
 `admin-android/releases/555Rental-Admin-v1.0.0.apk` sang máy, cài, rồi chụp bằng
 nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hình có micro.
 
-## 4. Sau khi có ảnh
+## 4. Trạng thái và việc còn lại
 
-1. Chèn ảnh vào báo cáo Word/PDF đúng mục 5 tương ứng (bảng trên).
-2. Tick `docs/checklist-18-muc.md` mục 7, 10, 11 (mục 17 đã tick vì đã có `client-demo.mp4` 5:41;
-   nếu nhóm ghép thêm video tổng 5–8 phút thì cập nhật lại ghi chú mục 17).
-3. Đã cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: ghi “Đã cài và chạy trên emulator Pixel 6 – API 35 (ảnh trong `docs/minh-chung/`)”, không nhận là máy thật.
-4. Nhúng **cả ảnh và video** vào báo cáo PDF: ảnh chèn trực tiếp ở mục 5.4/7; video để kèm file `admin-demo.mp4` và chụp 3–4 khung hình đại diện trong phụ lục.
+1. Ảnh Admin đã đủ 17 file trong thư mục này; khi gộp báo cáo thì chèn đúng mục 5 tương ứng (bảng trên).
+2. Bản PDF/DOCX hiện tại do A gộp ngày 17/12/2026 mới có 12 ảnh Admin ở phụ lục, chưa có `12b-bao-cao-cong-no.png` và chưa theo các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md` – A cần regenerate khi nộp.
+3. Checklist `docs/checklist-18-muc.md`: B đã tick mục 7, 9, 10, 11, 17; mục 18 ghi lần gọi thử API 17/12/2026 và nhắc A gọi lại `/health` 3 phút trước giờ demo.
+4. `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: đã cập nhật 17 ảnh Admin, 31 commit của tài khoản `Vinh` (sau commit rà soát) và ghi nhận việc thay khóa ký/ký lại APK.
+5. Video: để kèm file `admin-demo.mp4` (và `client-demo.mp4`); nếu báo cáo cần khung hình minh chứng video thì trích 3–4 khung đại diện từ hai file này.
 
 ## 5. Lưu ý khi công khai repo
 

@@ -289,9 +289,10 @@ nội dung đang nhập được giữ nguyên. Bên cạnh đó, các bộ lọ
 | Dialog phát hành hóa đơn | `08-phat-hanh-hoa-don.png` |
 | Chi tiết hóa đơn + biên lai | `09-chi-tiet-hoa-don.png`, `10-thanh-toan-bien-lai.png` |
 | Sự cố + đổi trạng thái | `11-su-co.png` |
-| Báo cáo (cột + tròn + công nợ) | `12-bao-cao.png` |
+| Báo cáo (cột + tròn) | `12-bao-cao.png` |
+| Công nợ + tiêu thụ bất thường | `12b-bao-cao-cong-no.png` (bổ sung 18/12/2026) |
 | Mất mạng + Thử lại | `13-mat-mang.png` |
 | Xoay ngang dialog | `14-xoay-ngang.png` |
 | Màn `QUAN_LY` bị ẩn menu | `04-drawer-quan-ly.png` |
 
-Chưa có ảnh riêng cho **danh sách khu trọ** và **form tạo hợp đồng** — dùng cảnh 5 và cảnh 12 trong `admin-demo.mp4` khi thuyết trình; không tick khống là đã có ảnh.
+Chưa có ảnh riêng cho **danh sách khu trọ** và **form tạo hợp đồng**; video `admin-demo.mp4` cũng không quay hai màn này (14 cảnh gồm đăng nhập, tổng quan, ghi chỉ số, phát hành hóa đơn, chi tiết hóa đơn, thanh toán, sự cố, báo cáo, mất mạng, xoay ngang, drawer `quanly`, thêm phòng `P999`, liên thông Client). Khi thuyết trình có thể mở trực tiếp app trên emulator; không tick khống là đã có ảnh.

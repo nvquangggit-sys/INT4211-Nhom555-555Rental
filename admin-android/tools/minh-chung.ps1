@@ -29,7 +29,7 @@ function Get-Adb {
     $candidates = @()
     if ($env:ANDROID_HOME) { $candidates += (Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe') }
     if ($env:ANDROID_SDK_ROOT) { $candidates += (Join-Path $env:ANDROID_SDK_ROOT 'platform-tools\adb.exe') }
-    $candidates += 'C:\Users\ADMIN\AppData\Local\Android\Sdk\platform-tools\adb.exe'
+    if ($env:LOCALAPPDATA) { $candidates += (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe') }
     foreach ($c in $candidates) {
         if ($c -and (Test-Path $c)) { return $c }
     }
@@ -55,6 +55,7 @@ function Assert-ThietBi {
 function Get-DanhSach {
     @(
         '01-cai-apk',
+        '01b-cai-apk-thong-tin',
         '02-dang-nhap',
         '03-tong-quan',
         '04-drawer-quan-ly',
@@ -66,8 +67,10 @@ function Get-DanhSach {
         '10-thanh-toan-bien-lai',
         '11-su-co',
         '12-bao-cao',
+        '12b-bao-cao-cong-no',
         '13-mat-mang',
-        '14-xoay-ngang'
+        '14-xoay-ngang',
+        '15-lien-thong-admin'
     )
 }
 
@@ -85,7 +88,7 @@ if ($KiemTra) {
             $thieu++
         }
     }
-    $video = Get-ChildItem $outDir -Filter 'admin-demo*.mp4' -File -ErrorAction SilentlyContinue
+    $video = Get-ChildItem $outDir -Filter 'admin-demo.mp4' -File -ErrorAction SilentlyContinue
     if ($video) {
         Write-Host ("  [x] video  ({0}, {1:N1} MB)" -f $video[0].Name, ($video[0].Length / 1MB)) -ForegroundColor Green
     } else {
@@ -93,7 +96,7 @@ if ($KiemTra) {
         $thieu++
     }
     Write-Host ""
-    if ($thieu -eq 0) { Write-Host "Du minh chung." -ForegroundColor Green }
+    if ($thieu -eq 0) { Write-Host "Du 17 anh + video minh chung." -ForegroundColor Green }
     else { Write-Host "Con thieu $thieu muc." -ForegroundColor Yellow }
     exit 0
 }
@@ -103,8 +106,14 @@ if ($Cai) {
     if (-not (Test-Path $apk)) { throw "Khong thay APK: $apk" }
     Write-Host "Dang cai $apk ..."
     $ketQua = & $adb install -r $apk 2>&1
+    if (($ketQua -join "`n") -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+        Write-Host "May da cai ban ky khoa cu. Dang go ban cu ($package) roi cai lai ..." -ForegroundColor Yellow
+        & $adb uninstall $package | Out-Null
+        Start-Sleep -Seconds 1
+        $ketQua = & $adb install $apk 2>&1
+    }
     $ketQua | ForEach-Object { Write-Host "  $_" }
-    if ($ketQua -notmatch 'Success') {
+    if (($ketQua -join "`n") -notmatch 'Success') {
         Write-Host "Cai that bai. Thu go ban cu: `"$adb uninstall $package`" roi chay lai." -ForegroundColor Red
         exit 1
     }

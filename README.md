@@ -70,6 +70,7 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 - 3 trạng thái: đang tải / thành công (kể cả rỗng) / lỗi mạng có nút Thử lại.
 - Báo cáo có biểu đồ cột doanh thu và biểu đồ tròn tỷ lệ lấp đầy (MPAndroidChart).
 - Không mất dữ liệu khi xoay màn hình: `configChanges` giữ nguyên Activity/form/dialog, kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi; APK release đã ký, cài được trên thiết bị Android 7.0+ (nhóm kiểm thử trên emulator Pixel 6 – API 35, xem `docs/huong-dan-build-apk.md`).
+- Minh chứng: 17 ảnh trong `docs/minh-chung/` (bổ sung `12b-bao-cao-cong-no.png` ngày 18/12/2026) và video `admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt) quay trên emulator Pixel 6 – Android 15 (API 35) – nhóm không có điện thoại thật.
 
 ### App Client (Flutter)
 
@@ -277,12 +278,15 @@ curl http://localhost:3000/health
    APK: `app/build/outputs/apk/release/app-release.apk`.
 6. Cài APK có sẵn:
    ```powershell
+   # Chỉ chạy dòng dưới nếu máy đã cài bản ký khóa cũ:
+   adb uninstall com.nhom555.rentaladmin
    adb install -r admin-android\releases\555Rental-Admin-v1.0.0.apk
    ```
+   Hoặc dùng `admin-android\tools\minh-chung.ps1 -Cai` (tự gỡ bản cũ nếu gặp `INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
 
 Chi tiết keystore, lỗi cài đặt và cách đổi địa chỉ API: [`docs/huong-dan-build-apk.md`](docs/huong-dan-build-apk.md).
 
-> Khóa ký (`admin-android/keystore/*.jks`) và `keystore.properties` **không nằm trong repo** (đã gitignore). Mỗi người tự tạo khóa riêng theo `docs/huong-dan-build-apk.md`; APK trong `releases/` đã ký bằng khóa mới nên máy đã cài bản cũ cần gỡ trước khi cài lại.
+> Khóa ký (`admin-android/keystore/`) và `admin-android/keystore.properties` **không nằm trong repo** (đã gitignore). Mỗi người tự tạo khóa riêng theo `docs/huong-dan-build-apk.md`; APK trong `releases/` đã ký bằng khóa mới (sau khi thu hồi khóa cũ bị lộ) nên máy/emulator đã cài bản cũ cần gỡ trước khi cài lại.
 
 ## Chạy App Client (Flutter)
 
