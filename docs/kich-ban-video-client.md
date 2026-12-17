@@ -1,7 +1,7 @@
 # Kịch bản video demo – App Client (555Rental Khách)
 
 > Thời lượng mục tiêu: **5–6 phút**. Quay dọc, 1080×1920, bật tiếng Việt.
-> Thiết bị: điện thoại Android đã cài `555Rental-Khach-v1.0.0.apk`.
+> Thiết bị: emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi đã cài `555Rental-Khach-v1.0.0.apk` (nhóm không có điện thoại thật).
 > Trước khi quay: gọi `https://rental-nhom555-api.onrender.com/health` để đánh thức Render (đợi tới khi `{"ok":true,"db":"ok"}`), tắt thông báo/Zalo, bật chế độ máy bay **sau** khi quay xong phần chính.
 
 ## Chuẩn bị dữ liệu (không quay)

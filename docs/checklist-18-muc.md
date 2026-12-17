@@ -6,7 +6,7 @@
 
 1. **Ngay bây giờ (B)** – cài APK lên emulator, chụp ảnh cho mục 7, 10, 11. Không phụ thuộc C. **(đã xong)**
 2. **Chờ C chốt app Client** – chụp cảnh liên thông “Admin thêm → Client thấy” cho mục 9 (đã chụp 13/12/2026).
-3. **Video phần B (đã xong 14/12/2026)** – `admin-demo.mp4` quay trên emulator, không cần chờ C. Video Client và video tổng 5–8 phút do C/nhóm ghép sau.
+3. **Video Admin (đã xong 14/12/2026) và video Client (đã xong 15/12/2026)** – `admin-demo.mp4` (2:25) quay trên emulator Pixel 6 – Android 15 (API 35), `client-demo.mp4` (5:41) quay trên emulator Small Phone – Android 17 (API 37). Video tổng 5–8 phút chỉ ghép thêm nếu cần.
 4. **Trước hạn 1 ngày** – chạy `admin-android\tools\minh-chung.ps1 -KiemTra` để chắc đủ ảnh/video, rồi tick lại toàn bộ bảng.
 
 > Video là việc cuối nhưng **không để sát hạn**: nếu C trễ, B vẫn quay phần B trước hạn 1 ngày và chỉ thu lại câu chuyển (“tiếp theo bạn C…”) sau, thay vì mất cả đoạn.
@@ -27,9 +27,9 @@
 | 12 | `flutter analyze` sạch | `cd client-flutter && flutter analyze` | ☑ | C – chạy lại 16/12/2026: “No issues found! (ran in 7.3s)”; `flutter test` 21/21 pass |
 | 13 | `.env` không có trong repo (cả lịch sử) | `git log --all --oneline -- .env`; `git grep -i "JWT_SECRET" (git rev-list --all)` | ☑ | A – `git log --all -- .env` rỗng, không có `JWT_SECRET` trong toàn bộ lịch sử |
 | 14 | README đủ link API, tài khoản thử, cách chạy | Đọc `README.md` | ☑ | Đã bổ sung phần App Admin |
-| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne origin/main` | ☑ | B – kiểm 14/12/2026: Quang 27 (25 + 2 alias), Vinh 26 (25 + 1 alias), Thành 26 (24 + 2 alias); tổng 79 commit trên `origin/main`. Các alias trùng email đã gộp khi đếm |
+| 15 | Mỗi người ≥ 15 commit tài khoản riêng | `git shortlog -sne origin/main` | ☑ | B – kiểm 17/12/2026: Quang 29 (27 + 2 alias), Vinh 29 (28 + 1 alias), Thành 29 (27 + 2 alias); tổng 87 commit trên `origin/main`. Các alias trùng email đã gộp khi đếm |
 | 16 | Báo cáo đủ 9 mục, có ERD + ≥ 25 ca kiểm thử | Đối chiếu `docs/` và báo cáo PDF | ☑ | A – `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` 32 trang, đủ 9 mục, 3 sơ đồ (use case, ERD, kiến trúc), 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test; bản đầy đủ 92 trang ở `PhuLuc-BaoCao-INT4211-Nhom555.pdf` |
-| 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☑ | C – đã có `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuyết minh TTS tiếng Việt); B – đã có `admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt) |
+| 17 | Video 5–8 phút, quay thật, có thuyết minh | Xem lại video trước khi nộp | ☑ | C – đã có `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuyết minh TTS tiếng Việt, quay trên emulator Small Phone – Android 17 (API 37)); B – đã có `admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – Android 15 (API 35)) |
 | 18 | Gọi thử API 3 phút trước giờ demo | Mở `/health` + đăng nhập thử | ☐ | A |
 
 ## Ghi chú riêng cho phần App Admin
@@ -42,7 +42,7 @@
 - [x] Lỗi 400 của ghi chỉ số được ánh xạ `chi_tiet.truong` về đúng ô nhập.
 - [x] Xoay màn hình không tạo lại Activity (`configChanges`), giữ nguyên form/dialog và bộ lọc.
 - [x] Dialog Ghi chỉ số dùng `layout-land/dialog_chi_so.xml` khi xoay ngang, lưu tạm chỉ số rồi mở lại — ảnh `14-xoay-ngang.png`.
-- [x] Chụp ảnh màn hình thật cho báo cáo → 16 ảnh trong `docs/minh-chung/` (danh sách: `docs/minh-chung/README.md`).
+- [x] Chụp 16 ảnh minh chứng trên emulator Pixel 6 – Android 15 (API 35) cho báo cáo → `docs/minh-chung/` (danh sách: `docs/minh-chung/README.md`).
 - [x] Quay đoạn video phần Admin → `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, TTS tiếng Việt, emulator Pixel 6 – API 35).
 - [x] Cài APK trên emulator và tick mục 7, 10, 11 → `.\tools\minh-chung.ps1 -Cai`.
 
@@ -54,7 +54,7 @@
 - [x] Kiểm tra `400` / `401` / `403` / `404` / `409` bằng `curl` trên API thật (bảng 7.4 trong `docs/bao-cao-muc-7-kiem-thu-client.md`).
 - [x] 18 màn hình, 5 tab `NavigationBar` + `Drawer`, `ListView.builder`, `Future` trong `initState`.
 - [x] Chống gửi trùng: cờ `_dangGui` ở app + `409` “Hóa đơn đang có giao dịch chờ chủ trọ xác nhận” ở backend.
-- [x] Cài APK Client lên emulator, đăng nhập `nguoithue01@555rental.vn` / `123456` (mục 8 – B kiểm tra giúp trên Pixel 6 – API 35).
+- [x] Cài APK Client lên emulator Small Phone – Android 17 (API 37), 720×1280, đăng nhập `nguoithue01@555rental.vn` / `123456` (mục 8 – B kiểm tra giúp).
 - [x] Chụp đủ 14 ảnh Client (gồm `client-06-hoan-tac.png`, `client-05b-dat-lich.png`, `client-10b-bao-su-co.png`) → `docs/minh-chung/client-*.png`.
 - [x] Quay video phần Client → `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuyết minh TTS tiếng Việt).
 - [x] Cảnh liên thông “Admin thêm phòng → Client thấy” (mục 9, phối hợp B): `15-lien-thong-admin.png` + `client-12-lien-thong.png`.

@@ -25,11 +25,11 @@ Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A),
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sn origin/main` ngày 17/12/2026 — **86 commit**:
+Thống kê bằng `git shortlog -sn origin/main` ngày 17/12/2026 — **87 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 28 | `backend/`, `database/`, `docs/` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 29 | `backend/`, `database/`, `docs/` |
 | B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
 | C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 29 | `client-flutter/`, `khach.js` |
 
@@ -39,8 +39,8 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 
 - Đã chụp ảnh minh chứng trên emulator cho hai bộ ca kiểm thử: 16 ảnh Admin + 14 ảnh Client trong `docs/minh-chung/`.
 - Đã quay 2 video demo: `admin-demo.mp4` (2:25) và `client-demo.mp4` (5:41), đều có thuyết minh tiếng Việt.
-- Thay APK Admin bằng bản đã vá lỗi trắng màn hình (`trang_thai.xml`).
-- Rà lại bảng tự kiểm 18 mục và bảng phân công trước khi nộp (chỉ còn mục 18 – gọi thử API ngay trước giờ demo).
+- Đã thay APK Admin bằng bản đã vá lỗi trắng màn hình (`trang_thai.xml`), ký lại ngày 14/12/2026 (commit `879de6f`).
+- Đã rà lại bảng tự kiểm 18 mục và bảng phân công ngày 17/12/2026 (chỉ còn mục 18 – gọi thử API ngay trước giờ demo).
 
 # 9. Tự đánh giá
 

@@ -59,12 +59,10 @@
 
 - Tài khoản Git: `Vinh` – `tranphuocvinh205@gmail.com`.
 - Toàn bộ mã nguồn Admin nằm trong `admin-android/`; lịch sử commit chia theo từng màn hình/nghiệp vụ, không gộp một commit.
-- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 14/12/2026: **26 commit** của tài khoản `Vinh` (25 commit + 1 commit alias `tranphuocvinh205-bit` cùng email).
+- Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15. Thực tế trên `origin/main` ngày 17/12/2026: **29 commit** của tài khoản `Vinh` (28 commit + 1 commit alias `tranphuocvinh205-bit` cùng email).
 - Cách lấy ảnh biểu đồ đóng góp: GitHub → repo → **Insights → Contributors** → chụp biểu đồ; hoặc `git shortlog -sne --all` để đối chiếu số commit.
 
-`[chèn ảnh: biểu đồ đóng góp GitHub của Trần Phước Vinh]`
-
-`[chèn ảnh: git log --oneline --author=Vinh]`
+> Đối chiếu: `git shortlog -sne origin/main` (dòng `Vinh` + `tranphuocvinh205-bit`) hoặc GitHub → repo → **Insights → Contributors** (biểu đồ đóng góp của Trần Phước Vinh).
 
 ## 8.5. Khó khăn và cách xử lý
 
@@ -86,7 +84,7 @@
 - ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026**: 16 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
 - ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
-- Nhúng 16 ảnh trên + 3–4 khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục) trước khi A gộp bản cuối.
+- ~~Nhúng 16 ảnh trên + 3–4 khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục)~~ → **đã gộp ảnh tiêu biểu**: bản chính 12 ảnh (3 sơ đồ + 6 Admin + 3 Client), phụ lục 20 ảnh (3 sơ đồ + 12 Admin + 5 Client); đủ 16 ảnh Admin + 14 ảnh Client và 2 video ở `docs/minh-chung/`, không nhúng hết ảnh/khung video để giữ độ dài trang.
 - Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; mục 17 đã tick vì C đã quay `client-demo.mp4` (5:41). Video tổng 5–8 phút của nhóm chỉ ghép thêm nếu cần.
 
 ---
@@ -207,17 +205,15 @@
 | 18 | Kiểm thử | 21 test (định dạng, model, widget form) + 10 ca thủ công trên API thật | ✅ |
 | 19 | APK release | Ký keystore riêng, `apksigner verify` đạt, 55.3 MB | ✅ |
 | 20 | Tài liệu | Mục 1, 5, 7 (Client), mục 8–9, video, Q&A, build APK, README | ✅ |
-| 21 | Ảnh chụp màn hình thật | Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`) | ✅ |
+| 21 | Ảnh minh chứng | Đã cài và chạy trên emulator Small Phone – Android 17 (API 37), 720×1280 (14 ảnh trong `docs/minh-chung/`) | ✅ |
 
 ## 8.C.4. Commit cá nhân
 
 - Tài khoản Git: `ChiThanh` – `nguyenphamchithanh2005@gmail.com`.
-- 21 commit có ý nghĩa (cộng thêm các commit rà soát, sửa tài liệu), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
+- 29 commit có ý nghĩa (27 + 2 alias, tính đến 17/12/2026; cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
 - Kiểm tra: `git log --oneline --author=ChiThanh` hoặc GitHub → **Insights → Contributors**.
 
-`[chèn ảnh: biểu đồ đóng góp GitHub của Nguyễn Phạm Chí Thành]`
-
-`[chèn ảnh: git log --oneline --author=ChiThanh]`
+> Đối chiếu: `git shortlog -sne origin/main` (dòng `ChiThanh` + `nguyenphamchithanh2005-pixel`) hoặc GitHub → repo → **Insights → Contributors** (biểu đồ đóng góp của Nguyễn Phạm Chí Thành).
 
 ## 8.C.5. Khó khăn và cách xử lý
 
@@ -234,7 +230,7 @@
 
 ## 8.C.6. Việc còn lại trước khi nộp
 
-- **Đã cài và chạy trên máy thật (ảnh trong `docs/minh-chung/`)** — minh chứng cài APK và đăng nhập; ghi chú trung thực: nhóm không có điện thoại thật nên chạy trên **emulator Small Phone – Android 17 (API 37), 720×1280**. Đủ 14 ảnh `docs/minh-chung/client-*.png` (11 ảnh bắt buộc `client-01..11`, gồm `client-06-hoan-tac.png`, cùng 3 ảnh phụ `05b`, `10b`, `12`).
+- **Đã cài và chạy trên emulator Small Phone – Android 17 (API 37), 720×1280 (ảnh trong `docs/minh-chung/`)** — minh chứng cài APK và đăng nhập; nhóm không có điện thoại thật. Đủ 14 ảnh `docs/minh-chung/client-*.png` (11 ảnh bắt buộc `client-01..11`, gồm `client-06-hoan-tac.png`, cùng 3 ảnh phụ `05b`, `10b`, `12`).
 - Đã quay video Client theo `docs/kich-ban-video-client.md` → `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, có thuyết minh tiếng Việt).
 - Đối chiếu 18 mục tự kiểm: xem `docs/checklist-18-muc.md` (đã tick mục 8, 12, 17 của phần Client).
 - Phần B đã xong: `admin-demo.mp4` (2:25), cảnh liên thông `15-lien-thong-admin.png` + `client-12-lien-thong.png`; nhóm ghép video tổng 5–8 phút nếu cần.
@@ -277,7 +273,7 @@
 
 ## 9.C.3. Hạn chế
 
-1. **Ảnh minh chứng cần chèn vào bản báo cáo PDF**: 14 ảnh (11 bắt buộc + 3 phụ) và video demo đã có trong `docs/minh-chung/`, chụp trên emulator vì nhóm không có điện thoại thật.
+1. **Chưa có minh chứng trên điện thoại thật**: 14 ảnh (11 bắt buộc + 3 phụ) và video demo trong `docs/minh-chung/` được chụp/quay trên emulator vì nhóm không có điện thoại thật; báo cáo chỉ nhúng 3 ảnh Client tiêu biểu ở bản chính và 5 ảnh ở phụ lục, ảnh còn lại lưu ở `docs/minh-chung/`.
 2. **Chưa có state management chuyên dụng**: dùng `FutureBuilder` + `setState`, phù hợp phạm vi nhưng khó mở rộng nếu thêm chat/thông báo realtime.
 3. **Chưa cache offline**: mất mạng chỉ hiện lỗi và cho thử lại, chưa xem lại dữ liệu cũ.
 4. **Chưa có thông báo đẩy**: nhắc hạn chỉ hiện khi mở app.

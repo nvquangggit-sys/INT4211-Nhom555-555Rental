@@ -2,7 +2,7 @@
 
 > Video nhóm 5–8 phút. Phần của B dài **2 phút 25 giây**, nằm giữa phần Backend (A) và phần Client (C).
 > **Đã quay và ghép xong ngày 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (720×1600, H.264 + AAC, 10,2 MB, 14 cảnh).
-> Quay màn hình thật trên **emulator Pixel 6 – Android 15 (API 35)**, thuyết minh bằng **TTS tiếng Việt** (Microsoft An – vi-VN); báo cáo ghi rõ hai điểm này, không nhận là điện thoại thật/giọng người thật.
+> Quay màn hình bằng `adb shell screenrecord` trên **emulator Pixel 6 – Android 15 (API 35)**, thuyết minh bằng **TTS tiếng Việt** (Microsoft An – vi-VN); báo cáo ghi rõ hai điểm này, không nhận là điện thoại thật/giọng người thật.
 
 ## 0. Chuẩn bị trước khi quay
 

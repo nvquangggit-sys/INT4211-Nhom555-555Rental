@@ -20,7 +20,7 @@ docs/bao-cao/
 ├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 32 trang
 ├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 92 trang
 ├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.759 từ)
-├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~22.796 từ)
+├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~22.804 từ)
 ├── nguon-8-9-rut-gon.md                   # bản nháp mục 8–9, giữ để tham khảo
 ├── hinh/                                  # 15 ảnh: 12 ảnh demo Admin + 3 sơ đồ (ảnh Client ở ../minh-chung/)
 └── cong-cu/                               # build-a (làm mới ảnh) + build-d (dựng docx/pdf)

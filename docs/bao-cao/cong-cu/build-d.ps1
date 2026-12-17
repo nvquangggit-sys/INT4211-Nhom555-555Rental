@@ -38,7 +38,7 @@ try {
     --metadata title="BÁO CÁO ĐỒ ÁN CUỐI KỲ" `
     --metadata subtitle="Hệ thống quản lý nhà trọ – phòng cho thuê 555Rental" `
     --metadata author="Nhóm 555 – INT4211 – Đề 12" `
-    --metadata date="Tháng 11 năm 2026"
+    --metadata date="Tháng 12 năm 2026"
   if ($LASTEXITCODE -ne 0) { throw "pandoc loi" }
 } finally {
   Remove-Item $mdTam -Force -ErrorAction SilentlyContinue

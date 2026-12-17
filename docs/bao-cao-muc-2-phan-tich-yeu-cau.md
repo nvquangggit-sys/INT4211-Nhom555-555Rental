@@ -240,8 +240,7 @@ flowchart LR
 6. **Không xóa phòng đang có hợp đồng** — backend trả `409`.
 7. **`QUAN_LY` không được xem doanh thu, không sửa biểu giá** — backend trả `403`.
 
-## 2.9. Chỗ cần chèn hình
+## 2.9. Hình minh hoạ và bảng phân quyền
 
-- `[chèn ảnh: sơ đồ use case tổng quát – xuất từ Mermaid ở mục 2.5]`
-- `[chèn ảnh: sơ đồ luồng nghiệp vụ phát hành hóa đơn – có thể vẽ lại theo UC07]`
-- `[chèn ảnh: bảng phân quyền 2 vai trò trên App Admin]`
+*(Sơ đồ use case tổng quát đã chèn ở mục 2.5.)*
+*(Luồng phát hành hóa đơn mô tả ở UC07; bảng phân quyền 2 vai trò trên App Admin ở mục 4.4.)*

@@ -576,7 +576,7 @@ curl -X POST https://rental-nhom555-api.onrender.com/auth/dang-nhap \
   `SUPABASE_BUCKET=anh`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`.
 - **Upload ảnh production:** `POST /upload/anh` (multipart field `anh`) trả
   `201` kèm URL public trên Supabase Storage (bucket `anh`), đã kiểm tra thực tế.
-- Trước khi nộp: chạy checklist mục 9.4 và ghi ảnh chụp `/health` từ máy khác.
+- Checklist mục 9.4: mục 1 đã kiểm `/health` từ máy khác ngày 29/11/2026 (`200 {"ok":true,"db":"ok"}`); trước buổi bảo vệ chỉ cần gọi lại `/health` 3 phút trước giờ demo.
 
 ---
 
@@ -639,9 +639,10 @@ GitHub Actions chạy lại toàn bộ bộ test mỗi lần push vào `main`
 - Kết quả console: `=== KẾT QUẢ: 88/88 đạt, 0 hỏng ===`.
 - Kết quả GitHub Actions (workflow `Backend tests`) là minh chứng dạng văn bản,
   không cần chụp tay.
-- Ảnh chụp Postman/console và `/health` cần chèn vào báo cáo PDF:
-  `[chèn ảnh: kết quả 88/88]`, `[chèn ảnh: /health db ok]`,
-  `[chèn ảnh: Postman 403 khi quản lý sửa biểu giá]`.
+- Ảnh chụp Postman/console và `/health` không cần chèn vào PDF: kết quả
+  `=== KẾT QUẢ: 88/88 đạt, 0 hỏng ===` đã nêu ở trên; `/health` trả
+  `{"ok":true,"ten":"555Rental API - Nhóm 555","phien_ban":"1.0.0",...,"db":"ok"}`
+  và `QUAN_LY` gọi `PATCH /bieu-gia/1` nhận `403` khi kiểm bằng `curl.exe` (mục 7.2).
 
 ### 7.5. Kiểm thử trên PostgreSQL thật (Supabase)
 
@@ -690,8 +691,8 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit tính đến 17/12/2026: **86** — A 28 (`Quang` + `nvquangggit-sys`), B 29 (`Vinh` + `tranphuocvinh205-bit`), C 29 (`ChiThanh` + `nguyenphamchithanh2005-pixel`); tính cả commit cập nhật báo cáo này.
-- Chèn ảnh biểu đồ đóng góp tại đây: `[chèn ảnh: GitHub contribution]`.
+- Số commit tính đến 17/12/2026: **87** — A 29 (`Quang` + `nvquangggit-sys`), B 29 (`Vinh` + `tranphuocvinh205-bit`), C 29 (`ChiThanh` + `nguyenphamchithanh2005-pixel`); tính cả commit cập nhật báo cáo này.
+- Bảng đóng góp lấy từ `git shortlog -sne origin/main` ngày 17/12/2026 (A 29, B 29, C 29); đối chiếu thêm GitHub → **Insights → Contributors**.
 
 ---
 

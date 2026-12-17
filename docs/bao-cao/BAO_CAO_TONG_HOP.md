@@ -110,7 +110,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Mã nguồn Client | `client-flutter/` – 18 màn hình, 8 model dữ liệu, tầng API dùng chung |
 | Chất lượng mã | `flutter analyze` → **No issues found!** |
 | Kiểm thử tự động | `flutter test` → **21 test pass** |
-| APK release | [`client-flutter/releases/555Rental-Khach-v1.0.0.apk`](../client-flutter/releases/555Rental-Khach-v1.0.0.apk) – đã ký, cài và chạy trên emulator Android 17 (API 37) |
+| APK release | [`client-flutter/releases/555Rental-Khach-v1.0.0.apk`](../../client-flutter/releases/555Rental-Khach-v1.0.0.apk) – đã ký, cài và chạy trên emulator Android 17 (API 37) |
 | Route API khách | `backend/src/routes/khach.js` – 13 endpoint (gồm upload ảnh), đủ mã lỗi 400/401/403/404/409 |
 | API chạy thật | <https://rental-nhom555-api.onrender.com> (health check `{"ok":true,"db":"ok"}`) |
 | Tài khoản demo | `nguoithue01@555rental.vn` / `123456` |
@@ -311,7 +311,7 @@ Ba vấn đề nghiệp vụ cần giải quyết:
 6. **Không xóa phòng đang có hợp đồng** — backend trả `409`.
 7. **`QUAN_LY` không được xem doanh thu, không sửa biểu giá** — backend trả `403`.
 
-## 2.9. Chỗ cần chèn hình
+## 2.9. Hình minh hoạ và bảng phân quyền
 
 *(Sơ đồ use case đã chèn ở mục 2.5.)*
 *(Luồng phát hành hóa đơn mô tả ở UC07; bảng phân quyền ở mục 4.4.)*
@@ -873,7 +873,7 @@ nội dung đang nhập được giữ nguyên. Bên cạnh đó, các bộ lọ
 | Lịch xem | `GET /lich-xem-phong`, `PATCH /lich-xem-phong/{id}` |
 | Báo cáo | `GET /bao-cao/doanh-thu`, `/cong-no`, `/lap-day`, `/tieu-thu-bat-thuong` |
 
-## 5.10. Chỗ cần chèn hình
+## 5.10. Ảnh minh chứng tương ứng
 
 
 ![Màn hình đăng nhập](hinh/admin-dang-nhap.png){width=26%}
@@ -1669,7 +1669,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit của tài khoản A: **28** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`; các commit gần đây chốt quyền lịch xem (chỉ chủ trọ) và đồng bộ báo cáo với minh chứng thực tế trên emulator (tính đến commit cập nhật báo cáo ngày 17/12/2026).
+- Số commit của tài khoản A: **29** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`; các commit gần đây chốt quyền lịch xem (chỉ chủ trọ) và đồng bộ báo cáo với minh chứng thực tế trên emulator (tính đến commit cập nhật báo cáo ngày 17/12/2026).
 
 # 12. Phân công và tiến độ (phần Thành viên B và C)
 
