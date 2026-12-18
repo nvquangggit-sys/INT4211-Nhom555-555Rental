@@ -5,7 +5,7 @@ Thư mục này chứa bằng chứng thật cho bài A15 của **Nhóm 555 — 
 
 | Tệp | Nội dung | Cách kiểm chứng |
 |---|---|---|
-| `api-data-counts.txt` | Đếm dữ liệu thật qua API production: **1 008 dòng** / 10 bảng (48 người dùng, 60 phòng, 45 hợp đồng, 318 chỉ số, 270 hóa đơn, 236 thanh toán, 15 sự cố, 10 lịch xem), dữ liệu có dấu tiếng Việt | Gọi lại `/health`, `/auth/dang-nhap`, các endpoint quản trị |
+| `api-data-counts.txt` | Đếm dữ liệu thật qua API production: **1 008 dòng** / 10 bảng (48 người dùng, 3 khu trọ, 60 phòng, 3 biểu giá, 45 hợp đồng, 318 chỉ số, 270 hóa đơn, 236 thanh toán, 15 sự cố, 10 lịch xem), dữ liệu có dấu tiếng Việt | Gọi lại `/health`, `/auth/dang-nhap`, các endpoint quản trị |
 | `release-install.txt` | Cài 2 APK release lên 2 emulator thật bằng adb: Pixel 6 (Admin) + Pixel Tablet (Client); `dumpsys package` hiện `versionName=1.0.0`, `versionCode=1`, chữ ký v2; SHA-256 2 APK (Admin ký lại bằng khóa mới ngày 18/12/2026, phải gỡ bản khóa cũ trước khi cài) | `adb -s <id> shell dumpsys package <pkg>` |
 | `a15-release-admin-login.png` | Màn đăng nhập app Admin bản release trên Pixel 6 | Ảnh chụp 18/12/2026 |
 | `a15-release-admin-dashboard.png` | App Admin sau khi đăng nhập `chutro@555rental.vn`: Tổng quan 60 phòng / 45 đã thuê / 9 trống / 6 đang sửa; 8 sự cố mới / 4 đang xử lý | Ảnh chụp 18/12/2026 |

@@ -163,7 +163,7 @@ Video quay và ghép xong ngày **15/12/2026**, gồm 10 cảnh đúng thứ t�
 > Ghi chú trung thực: hình quay bằng **ffmpeg gdigrab** cửa sổ emulator trên Windows (30 fps, khung gốc 594×1054)
 > rồi phóng lên khung dọc 1080×1920 và ghép với lời thoại; thiết bị là **emulator Small Phone – Android 17 (API 37),
 > 720×1280**, không dùng điện thoại thật; tiếng thuyết minh là **giọng đọc TTS tiếng Việt**, không phải giọng người thật.
-> Cảnh liên thông Admin → Client không nằm trong video này; minh chứng là `client-12-lien-thong.png` và cảnh 15 của `admin-demo.mp4`.
+> Cảnh liên thông Admin → Client không nằm trong video này; minh chứng là `client-12-lien-thong.png` và cảnh 14 của `admin-demo.mp4`.
 
 ### 6.3. Cách chụp nhanh bằng ADB
 

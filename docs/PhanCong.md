@@ -38,7 +38,7 @@
 | #4 | `docs/a15-kich-ban-thanh` | 2 (`ca4f4b6`, `9f1ff37`) | `134b0e9` (gỡ xung đột, 2 nhánh cha) + `8c7a7a2` (merge PR #4) | Điểm nhấn phía App Client; xung đột thật và gộp cả hai phía; minh chứng `xung-dot-*.txt` |
 | #5 | `docs/c-bo-mat-khau-keystore-client` | 1 (`43af462`, tác giả `Nguyen Pham Chi Thanh`) | `994cf73` | Bỏ mật khẩu demo khóa ký, xác nhận keystore Client ngoài lịch sử |
 | #6 | `docs/dong-bo-bao-cao-18-12` | 1 (`b50cae3`, tác giả `ChiThanh`) | `0f6521f` | Đồng bộ báo cáo 18/12 (97 commit, 17 ảnh Admin, TC-A18/A23), regenerate PDF/DOCX |
-| #7 | `docs/c-loc-san-tai-lieu-18-12` | 1 (`b1f57b6`, tác giả `ChiThanh`) | `b9b9056` | Lọc sàn tài liệu Client, sửa comment định dạng, regenerate báo cáo 18/12 |
+| #7 | `docs/c-loc-san-tai-lieu-18-12` | 1 (`b1f57b6`, tác giả `ChiThanh`) | `b9b9056` | Lọc sạn tài liệu Client, sửa comment định dạng, regenerate báo cáo 18/12 |
 | #8 | `docs/a15-minh-chung-bao-cao` | 4 (`docs:`) | merge PR #8 | Chốt biên bản/phân công/kịch bản; minh chứng lịch sử Git + bảo vệ nhánh; báo cáo A15; README + chỉ mục báo cáo |
 
 - Tổng commit merge là **9**: 8 commit merge của GitHub cho PR #1–#8 và 1 commit merge
@@ -105,7 +105,7 @@ trước các PR #5–#8: khi đó 101 commit, 4 nhánh đã merge — giữ ngu
 | Cài bản release lên máy demo | Trần Phước Vinh (Admin), Nguyễn Phạm Chí Thành (Client); Quang kiểm tra bằng adb | `docs/minh-chung-a15/release-install.txt` + 6 ảnh `a15-release-*.png`, `a15-device2-*.png` |
 | Viết báo cáo Lab A15 (DOCX + PDF) | Nguyễn Việt Quang | `docs/bao-cao/BaoCao_LabA15-Nhom555.docx`, `.pdf` |
 | Cập nhật README và chỉ mục báo cáo | Nguyễn Việt Quang | `README.md`, `docs/bao-cao/README.md` |
-| PR #5–#7: bảo mật khóa ký Client, đồng bộ báo cáo 18/12, lọc sàn tài liệu Client | Nguyễn Phạm Chí Thành | 3 commit `43af462`, `b50cae3`, `b1f57b6` |
+| PR #5–#7: bảo mật khóa ký Client, đồng bộ báo cáo 18/12, lọc sạn tài liệu Client | Nguyễn Phạm Chí Thành | 3 commit `43af462`, `b50cae3`, `b1f57b6` |
 | Tập demo và bấm giờ 2 lượt | Cả nhóm | Kế hoạch 20–21/12/2026 (chưa thực hiện tại 18/12; ghi trong `docs/BienBanSprint.md` mục 4 & 6, `docs/KichBanDemo.md`) |
 | Chốt slide bảo vệ | Cả nhóm | Kế hoạch trước 20/12/2026 (chưa xong tại 18/12) |
 
