@@ -1,7 +1,7 @@
 ﻿param(
-    [string]$Md   = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BAO_CAO_CHINH.md',
-    [string]$Docx = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BaoCao-INT4211-Nhom555.docx',
-    [string]$Pdf  = 'E:\LTDiDong\DoAn\INT4211-Nhom555-555Rental\docs\bao-cao\BaoCao-INT4211-Nhom555.pdf',
+    [string]$Md,
+    [string]$Docx,
+    [string]$Pdf,
     [double]$FontSize  = 13,
     [double]$TableFont = 10,
     [double]$TopCm     = 2.5,
@@ -12,6 +12,15 @@
     [int]$TocDepth     = 2
 )
 $ErrorActionPreference = 'Stop'
+
+# Mac dinh lay theo vi tri script, khong phu thuoc o dia hay thu muc dang dung.
+$reportDir = Split-Path -Parent $PSScriptRoot
+if (-not $Md)   { $Md   = Join-Path $reportDir 'BAO_CAO_CHINH.md' }
+if (-not $Docx) { $Docx = Join-Path $reportDir 'BaoCao-INT4211-Nhom555.docx' }
+if (-not $Pdf)  { $Pdf  = Join-Path $reportDir 'BaoCao-INT4211-Nhom555.pdf' }
+$Md   = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Md)
+$Docx = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Docx)
+$Pdf  = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Pdf)
 $dir    = Split-Path $Docx -Parent
 $pandoc = "$env:LOCALAPPDATA\Pandoc\pandoc.exe"
 $cm     = 28.3464567

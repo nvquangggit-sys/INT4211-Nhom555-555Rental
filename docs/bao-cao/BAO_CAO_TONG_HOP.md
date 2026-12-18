@@ -1676,7 +1676,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit của tài khoản A: **29** (`Quang` và `nvquangggit-sys`), tập trung ở `backend/`, `database/`, `docs/`; các commit gần đây chốt quyền lịch xem (chỉ chủ trọ) và đồng bộ báo cáo với minh chứng thực tế trên emulator (tính đến commit cập nhật báo cáo ngày 17/12/2026).
+- Số commit của tài khoản A: **40** (`Quang` 38 + `nvquangggit-sys` 2; không tính commit merge), tập trung ở `backend/`, `database/`, `docs/`; các commit gần đây chốt quyền lịch xem (chỉ chủ trọ) và đồng bộ báo cáo với minh chứng thực tế trên emulator (tính đến 18/12/2026 sau PR #8; trước A15 là 29 commit).
 
 # 12. Phân công và tiến độ (phần Thành viên B và C)
 
@@ -1824,10 +1824,10 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 ## 13.4. Commit cá nhân
 
 - Tài khoản Git: `ChiThanh` – `nguyenphamchithanh2005@gmail.com`.
-- 30 commit có ý nghĩa (27 `ChiThanh` + 2 `nguyenphamchithanh2005-pixel` + 1 `Nguyen Pham Chi Thanh`, không tính commit merge; cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
+- 32 commit có ý nghĩa (29 `ChiThanh` + 2 `nguyenphamchithanh2005-pixel` + 1 `Nguyen Pham Chi Thanh`, không tính commit merge; cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
 - Kiểm tra: `git log --oneline --author=ChiThanh` hoặc GitHub → **Insights → Contributors**.
 
-- Số commit của tài khoản C: **30** (`ChiThanh` 27 + `nguyenphamchithanh2005-pixel` 2 + `Nguyen Pham Chi Thanh` 1; không tính commit merge), rải đều từ tầng API đến APK và tài liệu (tính đến 18/12/2026).
+- Số commit của tài khoản C: **32** (`ChiThanh` 29 + `nguyenphamchithanh2005-pixel` 2 + `Nguyen Pham Chi Thanh` 1; không tính commit merge), rải đều từ tầng API đến APK và tài liệu (tính đến 18/12/2026 sau PR #8).
 
 ## 13.5. Khó khăn và cách xử lý
 

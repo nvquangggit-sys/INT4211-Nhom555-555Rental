@@ -7,7 +7,7 @@ Thư mục này chứa báo cáo cuối kỳ của nhóm (hai bản xuất từ 
 | Tệp | Số trang | Dùng để |
 |---|---:|---|
 | `BaoCao-INT4211-Nhom555.pdf` / `.docx` | 33 | **Bản nộp chính**, đúng quy định 20–35 trang, đủ 9 mục |
-| `PhuLuc-BaoCao-INT4211-Nhom555.pdf` / `.docx` | 95 | Bản đầy đủ 16 mục, giữ toàn bộ chi tiết màn hình, bảng kiểm thử và minh chứng |
+| `PhuLuc-BaoCao-INT4211-Nhom555.pdf` / `.docx` | 94 | Bản đầy đủ 16 mục, giữ toàn bộ chi tiết màn hình, bảng kiểm thử và minh chứng |
 
 Cả hai bản dùng chung một chuẩn trình bày: Times New Roman 13 pt, giãn dòng 1,5, lề trái 3 cm – phải 2 cm – trên/dưới 2,5 cm, bảng 10 pt, khối mã Consolas 9,5 pt canh trái.
 
@@ -28,7 +28,7 @@ Tệp DOCX được dựng bằng python-docx (bìa, mục lục tự động c�
 ```text
 docs/bao-cao/
 ├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 33 trang
-├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 95 trang
+├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 94 trang
 ├── BaoCao_LabA15-Nhom555.docx / .pdf       # báo cáo thực hành Lab A15, 51 trang
 ├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.762 từ)
 ├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~23.420 từ)
