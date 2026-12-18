@@ -6,8 +6,8 @@ Thư mục này chứa báo cáo cuối kỳ của nhóm, xuất thành hai bả
 
 | Tệp | Số trang | Dùng để |
 |---|---:|---|
-| `BaoCao-INT4211-Nhom555.pdf` / `.docx` | 32 | **Bản nộp chính**, đúng quy định 20–35 trang, đủ 9 mục |
-| `PhuLuc-BaoCao-INT4211-Nhom555.pdf` / `.docx` | 92 | Bản đầy đủ 16 mục, giữ toàn bộ chi tiết màn hình, bảng kiểm thử và minh chứng |
+| `BaoCao-INT4211-Nhom555.pdf` / `.docx` | 33 | **Bản nộp chính**, đúng quy định 20–35 trang, đủ 9 mục |
+| `PhuLuc-BaoCao-INT4211-Nhom555.pdf` / `.docx` | 95 | Bản đầy đủ 16 mục, giữ toàn bộ chi tiết màn hình, bảng kiểm thử và minh chứng |
 
 Cả hai bản dùng chung một chuẩn trình bày: Times New Roman 13 pt, giãn dòng 1,5, lề trái 3 cm – phải 2 cm – trên/dưới 2,5 cm, bảng 10 pt, khối mã Consolas 9,5 pt canh trái.
 
@@ -17,12 +17,12 @@ Bản chính lược bớt các mục chi tiết (mô tả từng màn hình, t�
 
 ```text
 docs/bao-cao/
-├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 32 trang
-├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 92 trang
-├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.759 từ)
-├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~22.804 từ)
+├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 33 trang
+├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 95 trang
+├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.758 từ)
+├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~23.403 từ)
 ├── nguon-8-9-rut-gon.md                   # bản nháp mục 8–9, giữ để tham khảo
-├── hinh/                                  # 15 ảnh: 12 ảnh demo Admin + 3 sơ đồ (ảnh Client ở ../minh-chung/)
+├── hinh/                                  # 16 ảnh: 13 ảnh demo Admin + 3 sơ đồ (ảnh Client ở ../minh-chung/)
 └── cong-cu/                               # build-a (làm mới ảnh) + build-d (dựng docx/pdf)
 ```
 
@@ -60,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File .\cong-cu\build-d.ps1 `
 
 Hai tệp markdown là **nguồn viết tay**: sửa nội dung trực tiếp trong `BAO_CAO_CHINH.md` hoặc `BAO_CAO_TONG_HOP.md` rồi chạy lại `build-d.ps1`. `build-a.ps1` chỉ chép ảnh, không sinh lại markdown.
 
-`build-d.ps1` nhận các tham số `-Md -Docx -Pdf -FontSize -TableFont -TopCm -BottomCm -LeftCm -RightCm -LineSpacing -TocDepth`; mặc định đã đúng chuẩn ở trên. Script tự: đặt lề và khổ A4, style Times New Roman 13/1,5, tiêu đề 16–14–13 pt, bảng 10 pt có viền và chia cột theo nội dung (giữ bảng ≤ 20 dòng trên một trang, chèn điểm ngắt sau `_` `.` `/` `@` trong ô dài để không bẻ đôi tên tệp), khối mã Consolas 9,5 pt canh trái và không tách khỏi trang, đổi `<br>` trong ô bảng thành ngắt dòng mềm, ngắt trang trước mỗi mục lớn, đổi tiêu đề mục lục thành “MỤC LỤC”, thêm header/footer, cập nhật mục lục và xuất PDF.
+`build-d.ps1` nhận các tham số `-Md -Docx -Pdf -FontSize -TableFont -TopCm -BottomCm -LeftCm -RightCm -LineSpacing -TocDepth`; mặc định đã đúng chuẩn ở trên. Script tự: đặt lề và khổ A4, style Times New Roman 13/1,5, tiêu đề 16–14–13 pt, bảng 10 pt có viền và chia cột theo nội dung (giữ bảng ≤ 20 dòng trên một trang, chèn điểm ngắt sau `_` `.` `/` `@` trong ô dài để không bẻ đôi tên tệp), khối mã Consolas 9,5 pt canh trái và không tách khỏi trang, đổi `<br>` trong ô bảng thành ngắt dòng mềm, ngắt trang trước mỗi mục lớn, đổi tiêu đề mục lục thành “MỤC LỤC”, thêm header/footer, cập nhật mục lục, xuất PDF và giữ ảnh gốc độ phân giải cao trong DOCX (tránh việc Word/WPS hạ độ phân giải media khi lưu).
 
 Lưu ý khi chạy:
 

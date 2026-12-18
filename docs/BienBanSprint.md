@@ -39,16 +39,15 @@
 | Chỉ số | Giá trị |
 |---|---|
 | Số commit của cả nhóm trong sprint (12/12 – 18/12/2026, trên `main`) | 13 commit có sẵn trên `origin/main` + các commit A15 (số chốt sau khi hoàn tất A15) |
-| Số commit của từng người (toàn repo, chuẩn hoá theo email) | Nguyễn Việt Quang: 29 + commit A15  /  Trần Phước Vinh: 31  /  Nguyễn Phạm Chí Thành: 29 |
+| Số commit của từng người (toàn repo, chuẩn hoá theo email) | Nguyễn Việt Quang: 36  /  Trần Phước Vinh: 31  /  Nguyễn Phạm Chí Thành: 30 (tổng 97 commit không tính 6 commit merge, snapshot 18/12/2026) |
 | Số Pull Request đã merge | PR #1 (A15); các PR tiếp theo cho README, xung đột thật, bảo vệ nhánh và báo cáo A15 sẽ được ghi nhận khi merge |
 | Số issue đang mở | 0 |
 | Số màn hình đã xong / tổng số dự kiến | 30 / 30 (12 màn App Admin + 18 màn App Client) |
 | Số endpoint API đã xong / tổng số dự kiến | 48 / 48 route nghiệp vụ (chưa kể `/health`) |
 
-> Ghi chú: số liệu commit lấy từ `git shortlog -sne origin/main` ngày 18/12/2026 (trước A15: 89 commit:
-> Vinh 31, Quang 29, ChiThanh 29). Các tài khoản từng dùng tên khác nhau nhưng cùng email
+> Ghi chú: số liệu commit lấy từ `git shortlog -sne --no-merges origin/main` ngày 18/12/2026 (`994cf73`, snapshot trước commit cập nhật tài liệu này): 97 commit không tính 6 commit merge — Quang 36, Vinh 31, ChiThanh 30. Các tài khoản từng dùng tên khác nhau nhưng cùng email
 > đã được gộp: `Quang` + `nvquangggit-sys`; `Vinh` + `tranphuocvinh205-bit`;
-> `ChiThanh` + `nguyenphamchithanh2005-pixel`. Bảng phân công chi tiết ở `docs/PhanCong.md`.
+> `ChiThanh` + `nguyenphamchithanh2005-pixel` + `Nguyen Pham Chi Thanh`. Bảng phân công chi tiết ở `docs/PhanCong.md`.
 
 ## 4. Việc chưa xong và lý do
 

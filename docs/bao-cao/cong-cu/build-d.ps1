@@ -324,4 +324,41 @@ try {
   try { $word.Quit() } catch { }
   [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
 }
+
+# ---- Giu anh goc do phan giai trong DOCX: mot so ban Word (WPS) ha do phan giai
+#      media khi Save(), trong khi PDF xuat tu bo nho van giu anh goc. Thay lai
+#      cac entry word/media/* bang dung file PNG goc theo thu tu xuat hien trong markdown.
+try {
+  Add-Type -AssemblyName System.IO.Compression
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $mdDir = Split-Path $Md -Parent
+  $mdText = [System.IO.File]::ReadAllText($Md, [System.Text.Encoding]::UTF8)
+  $refs = @()
+  foreach ($m in [regex]::Matches($mdText, '!\[[^\]]*\]\(([^)]+)\)')) { $refs += $m.Groups[1].Value }
+  $zip = [System.IO.Compression.ZipFile]::Open($Docx, 'Update')
+  try {
+    $e = $zip.GetEntry('word/document.xml'); $sr = New-Object System.IO.StreamReader($e.Open()); $docXml = $sr.ReadToEnd(); $sr.Close()
+    $e = $zip.GetEntry('word/_rels/document.xml.rels'); $sr = New-Object System.IO.StreamReader($e.Open()); $relsXml = $sr.ReadToEnd(); $sr.Close()
+    $relMap = @{}
+    foreach ($m in [regex]::Matches($relsXml, '<Relationship[^>]*Id="([^"]+)"[^>]*Target="([^"]+)"')) { $relMap[$m.Groups[1].Value] = $m.Groups[2].Value }
+    $media = @()
+    foreach ($m in [regex]::Matches($docXml, '<a:blip[^>]*r:embed="([^"]+)"')) {
+      $t = $relMap[$m.Groups[1].Value]
+      if ($t -like 'media/*') { $media += ('word/' + $t) }
+    }
+    if ($media.Count -eq $refs.Count) {
+      for ($i = 0; $i -lt $refs.Count; $i++) {
+        $src = Join-Path $mdDir $refs[$i]
+        if (-not (Test-Path -LiteralPath $src)) { continue }
+        $entry = $zip.GetEntry($media[$i])
+        if (-not $entry) { continue }
+        $bytes = [System.IO.File]::ReadAllBytes($src)
+        $st = $entry.Open(); $st.SetLength(0); $st.Write($bytes, 0, $bytes.Length); $st.Close()
+      }
+    } else {
+      Write-Host ("Bo qua giu anh goc DOCX: media {0} != markdown {1}" -f $media.Count, $refs.Count) -ForegroundColor Yellow
+    }
+  } finally { $zip.Dispose() }
+} catch { Write-Host ("Khong giu duoc anh goc trong DOCX: " + $_.Exception.Message) -ForegroundColor Yellow }
+
 Get-Item $Docx, $Pdf | Select-Object Name, @{n='KB';e={[int]($_.Length/1KB)}} | Format-Table -AutoSize

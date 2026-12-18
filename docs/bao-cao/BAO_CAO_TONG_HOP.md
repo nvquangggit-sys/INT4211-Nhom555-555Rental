@@ -909,6 +909,9 @@ nội dung đang nhập được giữ nguyên. Bên cạnh đó, các bộ lọ
 ![Báo cáo có biểu đồ cột và biểu đồ tròn](hinh/admin-bao-cao.png){width=26%}
 
 
+![Báo cáo công nợ 216.141.000 đ / 74 hóa đơn](hinh/admin-bao-cao-cong-no.png){width=26%}
+
+
 ![Drawer của tài khoản QUAN_LY](hinh/admin-drawer-quanly.png){width=26%}
 
 
@@ -1462,8 +1465,8 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 
 # 9. Kiểm thử App Admin (26 ca)
 
-> Thời điểm kiểm thử: **13–14/12/2026** (26 ca chạy ngày 13/12; ngày 14/12 quay video và kiểm lại API).
-> Môi trường: API Render `https://rental-nhom555-api.onrender.com/`, APK release `555Rental-Admin-v1.0.0.apk`, `minSdk 24`.
+> Thời điểm kiểm thử: **13–14/12/2026** (26 ca chạy ngày 13/12; ngày 14/12 quay video và kiểm lại API). Ngày **18/12/2026** cài lại APK ký khóa mới, kiểm tra đăng nhập và đối chiếu lại số liệu API.
+> Môi trường: API Render `https://rental-nhom555-api.onrender.com/`, APK release `555Rental-Admin-v1.0.0.apk` (ký lại 17/12/2026 bằng khóa mới sau khi thu hồi khóa cũ bị lộ, build lại 18/12/2026 sau khi bỏ 2 dependency lifecycle không dùng; mã nguồn không đổi), `minSdk 24`.
 > Thiết bị kiểm thử: **emulator Pixel 6 – Android 15 (API 35), 1080×2400, 420 dpi** (không phải điện thoại thật). Ảnh minh chứng nằm trong `docs/minh-chung/`.
 > Các mã `400/401/403/404/409` được gọi thật bằng `curl.exe` trên API Render; các ca giao diện được thao tác trực tiếp trên app và chụp màn hình.
 
@@ -1475,25 +1478,25 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 | **TC-A02** | Đăng nhập sai mật khẩu | 1. Nhập đúng email<br>2. Nhập sai mật khẩu<br>3. Bấm Đăng nhập | `chutro@555rental.vn` / `sai123` | Không vào được app; hiện “Email hoặc mật khẩu không đúng.”; form giữ nguyên | API → `401` `{"loi":"Email hoặc mật khẩu không đúng"}`; app hiện dòng đỏ `txt_loi` đúng câu trên, ở lại màn đăng nhập | ✅ |
 | **TC-A03** | Drawer của chủ trọ | 1. Đăng nhập `chutro`<br>2. Mở drawer<br>3. Đếm các mục | Tài khoản `CHU_TRO` | Drawer có 10 mục: Tổng quan, Khu trọ, Phòng, Hợp đồng, Ghi chỉ số, Hóa đơn, Thanh toán, Sự cố, Lịch xem, Báo cáo + nhóm Tài khoản | Drawer hiện đủ 10 mục nghiệp vụ, kèm Địa chỉ API và Đăng xuất; header ghi “Chủ trọ · toàn quyền”, email `chutro@555rental.vn` | ✅ |
 | **TC-A04** | Phân quyền `QUAN_LY` | 1. Đăng xuất<br>2. Đăng nhập `quanly@555rental.vn`<br>3. Quan sát drawer<br>4. Gọi báo cáo doanh thu bằng token này | `quanly@555rental.vn` / `123456` | Drawer chỉ còn Ghi chỉ số, Sự cố, Địa chỉ API, Đăng xuất; API doanh thu trả `403` | Drawer đúng 4 mục, header ghi “Quản lý khu trọ” (ảnh `04-drawer-quan-ly.png`); `GET /bao-cao/doanh-thu` → `403` “Không có quyền thực hiện chức năng này” | ✅ |
-| **TC-A05** | Tổng quan số liệu | 1. Đăng nhập `chutro`<br>2. Quan sát 6 thẻ số liệu | Dữ liệu thật 13/12/2026 | Tổng phòng 60, đã thuê 45, trống 9, đang sửa 6; sự cố mới 5, đang xử lý 4 | Hiện đúng 60 / 45 / 9 / 6 và 5 / 4; “Hóa đơn tháng này” = 0 đ vì tháng 12/2026 chưa phát hành. Ảnh `03-tong-quan.png` | ✅ |
+| **TC-A05** | Tổng quan số liệu | 1. Đăng nhập `chutro`<br>2. Quan sát 6 thẻ số liệu | Dữ liệu thật 13/12/2026 | Tổng phòng 60, đã thuê 45, trống 9, đang sửa 6; sự cố mới 5, đang xử lý 4 | Hiện đúng 60 / 45 / 9 / 6 và 5 / 4; “Hóa đơn tháng này” = 0 đ vì tháng 12/2026 chưa phát hành. Ảnh `03-tong-quan.png` chụp ngày 13/12. Đối chiếu lại API ngày 17/12/2026: phòng vẫn 60 / 45 / 9 / 6, sự cố mới tăng lên 8 và đang xử lý 4 (do các lần kiểm thử/gửi sự cố sau ngày 13/12) | ✅ |
 | **TC-A06** | Danh sách khu trọ + biểu giá | 1. Mở Khu trọ<br>2. Quan sát 3 thẻ khu | Dữ liệu thật | 3 khu × 20 phòng; mỗi khu hiện địa chỉ, tiện ích, tình trạng “Trống 3 · Đã thuê 15”, biểu giá riêng | Đúng 3 khu: Bình Thạnh (3.800đ/kWh – 18.000đ/m³), Thủ Đức (3.500 – 16.000), Gò Vấp (4.000 – 20.000); tổng 60 phòng, 45 đã thuê | ✅ |
 | **TC-A07** | Thêm phòng mới | 1. Mở Phòng → nút **+**<br>2. Chọn khu Bình Thạnh, nhập số phòng `P999`, diện tích `25`, sức chứa `2`, giá `3000000`<br>3. Bấm Lưu | `so_phong=P999`, `dien_tich=25`, `suc_chua=2`, `gia_thue=3000000`, trạng thái Trống | Tạo thành công, thẻ P999 xuất hiện đầu danh sách với trạng thái “Trống” | `POST /phong` → `201`; danh sách hiện “Phòng P999 · Khu trọ 555 Bình Thạnh · 25 m² · 2 người · 3.000.000 đ/tháng · Trống”. Ảnh `15-lien-thong-admin.png` | ✅ |
 | **TC-A08** | Validate form thêm phòng | 1. Mở Phòng → **+**<br>2. Bỏ trống số phòng, diện tích, sức chứa, giá thuê<br>3. Bấm Lưu | Chuỗi rỗng ở cả 4 ô | Không gọi API; báo đỏ đúng 4 ô | App `setError` 4 ô: “Nhập số phòng”, “Diện tích phải lớn hơn 0”, “Sức chứa tối thiểu 1 người”, “Giá thuê phải lớn hơn 0”; dialog giữ nguyên | ✅ |
 | **TC-A09** | Xóa phòng | 1. Bấm XÓA trên thẻ P999<br>2. Đọc hộp thoại<br>3. Bấm XÓA xác nhận | Phòng P999 (chưa có hợp đồng/chỉ số) | Hỏi xác nhận, nêu điều kiện chỉ xóa phòng chưa có hợp đồng và chỉ số; xóa xong thẻ biến mất | Hộp thoại: “Xóa phòng P999? Chỉ xóa được phòng chưa có hợp đồng và chỉ số.”; xác nhận → `DELETE /phong/{id}` `200`, danh sách còn 60 phòng | ✅ |
 | **TC-A10** | Trạng thái rỗng của Ghi chỉ số | 1. Mở Ghi chỉ số<br>2. Nhập tháng `2026-12`<br>3. Bấm tìm | `thang=2026-12` (chưa có chỉ số) | Hiện khối rỗng có icon và câu “Chưa ghi chỉ số cho tháng này.”, không lỗi trắng màn hình | Tại thời điểm kiểm thử, `GET /chi-so-dien-nuoc?thang=2026-12` → `[]`; app hiện `khoi_rong` + `txt_rong` đúng câu trên, nền và nút “GHI CHỈ SỐ” vẫn hiển thị (sau đó TC-A12 và lúc quay video đã ghi thêm chỉ số nên gọi lại hiện tại sẽ thấy 3 bản ghi – xem Ghi chú kiểm thử) | ✅ |
-| **TC-A11** | Prefill chỉ số đầu kỳ | 1. Mở hộp thoại Ghi chỉ số<br>2. Chọn phòng 101 · Bình Thạnh<br>3. Quan sát ô đầu kỳ và dòng gợi ý | Phòng 101, tháng `2026-12` | Điện đầu = 1919, nước đầu = 180 (lấy từ chỉ số cuối tháng 10); có dòng “Tiêu thụ dự kiến” | API `GET /chi-so-dien-nuoc?phong=1` trả bản ghi gần nhất 2026-10 (1919/180); app điền sẵn 1919 và 180, gợi ý “Chỉ số đầu lấy từ Tháng 10/2026…”. Ảnh `05-ghi-chi-so.png` | ✅ |
-| **TC-A12** | Ghi chỉ số thành công | 1. Nhập điện cuối `2500`, nước cuối `190`<br>2. Bấm Lưu | `phong=101`, `thang=2026-12`, `dien_cuoi=2500`, `nuoc_cuoi=190` | Lưu thành công, danh sách tháng 12 có bản ghi, tiêu thụ 581 kWh – 10 m³ | `POST /chi-so-dien-nuoc` → `201`; thẻ hiện “Điện: 1919 → 2500, Nước: 180 → 190, Tiêu thụ 581 kWh · 10 m³, Ghi bởi Nguyễn Văn Chủ”; dòng “Tiêu thụ dự kiến” trước khi lưu cũng hiện **581 kWh – 10 m³** (ảnh `07-canh-bao-tang-vot.png`). Con số **181 kWh** chỉ xuất hiện ở TC-A25 khi nhập `2100` | ✅ |
+| **TC-A11** | Prefill chỉ số đầu kỳ | 1. Mở hộp thoại Ghi chỉ số<br>2. Chọn phòng 101 · Bình Thạnh<br>3. Quan sát ô đầu kỳ và dòng gợi ý | Phòng 101, tháng `2026-12` | Điện đầu = 1919, nước đầu = 180 (lấy từ chỉ số cuối tháng 10); có dòng “Tiêu thụ dự kiến” | API `GET /chi-so-dien-nuoc?phong=1` trả bản ghi gần nhất 2026-10 (1919/180); app điền sẵn 1919 và 180, gợi ý “Chỉ số đầu lấy từ Tháng 10/2026…”. Ảnh `05-ghi-chi-so.png` chụp lúc đã nhập điện cuối `2100`, nước cuối `190` (trạng thái dùng lại cho TC-A25): ô đầu kỳ vẫn 1919 / 180, dòng “Tiêu thụ dự kiến” hiện 181 kWh – 10 m³ | ✅ |
+| **TC-A12** | Ghi chỉ số thành công | 1. Nhập điện cuối `2500`, nước cuối `190`<br>2. Bấm Lưu | `phong=101`, `thang=2026-12`, `dien_cuoi=2500`, `nuoc_cuoi=190` | Lưu thành công, danh sách tháng 12 có bản ghi, tiêu thụ 581 kWh – 10 m³ | `POST /chi-so-dien-nuoc` → `201`; thẻ hiện “Điện: 1919 → 2500, Nước: 180 → 190, Tiêu thụ 581 kWh · 10 m³, Ghi bởi Nguyễn Văn Chủ”; dòng “Tiêu thụ dự kiến” trước khi lưu cũng hiện **581 kWh – 10 m³**; ảnh `07-canh-bao-tang-vot.png` chụp **sau khi lưu** (hộp thoại cảnh báo nổi trên danh sách, thẻ phía sau hiện 1919 → 2500). Con số **181 kWh** chỉ xuất hiện ở TC-A25 khi nhập `2100` | ✅ |
 | **TC-A13** | Cảnh báo tiêu thụ bất thường | 1. Lưu chỉ số điện tăng mạnh (581 kWh so với trung bình 164)<br>2. Quan sát hộp thoại | `phong=101`, `thang=2026-12`, `dien_cuoi=2500` | Sau khi lưu hiện hộp thoại “Cảnh báo tiêu thụ bất thường” kèm số liệu | Hộp thoại hiện “Điện tháng 2026-12 tăng 254% so với trung bình 3 tháng trước; Tiêu thụ tháng này: 581 kWh; Trung bình 3 tháng: 164 kWh; Tăng: 254,3%”. Ảnh `07-canh-bao-tang-vot.png` | ✅ |
 | **TC-A14** | Chặn điện cuối nhỏ hơn đầu | 1. Mở Ghi chỉ số<br>2. Chọn phòng, tháng `2026-11`<br>3. Nhập điện đầu `900`, cuối `100`<br>4. Bấm Lưu | `dien_dau=900`, `dien_cuoi=100` | Backend trả `400`; ô Điện cuối viền đỏ, đúng thông báo, không ghi dữ liệu | API → `400` `{"loi":"Chỉ số cuối phải ≥ chỉ số đầu","chi_tiet":{"truong":"dien_cuoi",...}}`; app `setError` đúng ô “Chỉ số cuối phải ≥ chỉ số đầu”, dialog không đóng. Ảnh `06-loi-400-dien-cuoi.png` | ✅ |
 | **TC-A15** | Danh sách hóa đơn + lọc | 1. Mở Hóa đơn<br>2. Chọn khu Bình Thạnh, tháng `2026-10`<br>3. Bấm xem | `khuTro=1`, `thang=2026-10` | Danh sách 15 hóa đơn của khu, có trạng thái và số còn nợ | `GET /hoa-don?khuTro=1&thang=2026-10` trả 15 hóa đơn; app hiện đúng danh sách, mỗi thẻ có badge trạng thái (Quá hạn / Chưa thu / Một phần) | ✅ |
-| **TC-A16** | Phát hành hóa đơn hàng loạt | 1. Mở Hóa đơn<br>2. Chọn khu Bình Thạnh, tháng `2026-10`<br>3. Bấm PHÁT HÀNH → xác nhận | `thang=2026-10`, `khuTro=1` | Tạo cho phòng đủ điều kiện, bỏ qua phòng đã có hóa đơn hoặc thiếu chỉ số; hiện hộp thoại kết quả | Hộp thoại “Kết quả phát hành Tháng 10/2026: Đã tạo 0 hóa đơn – Tổng tiền 0 đ – Bỏ qua 15 phòng”. Ảnh `08-phat-hanh-hoa-don.png` | ✅ |
+| **TC-A16** | Phát hành hóa đơn hàng loạt | 1. Mở Hóa đơn<br>2. Bấm PHÁT HÀNH, trong hộp thoại chọn khu Bình Thạnh và tháng `2026-10`<br>3. Bấm Phát hành | `thang=2026-10`, `khuTro=1` | Tạo cho phòng đủ điều kiện, bỏ qua phòng đã có hóa đơn hoặc thiếu chỉ số; hiện hộp thoại kết quả | Hộp thoại “Kết quả phát hành Tháng 10/2026: Đã tạo 0 hóa đơn – Tổng tiền 0 đ – Bỏ qua 15 phòng” (15 hợp đồng hiệu lực của khu Bình Thạnh). Ảnh `08-phat-hanh-hoa-don.png`: bộ lọc phía sau đang để “Tất cả khu” vì hộp thoại phủ lên; khu chọn nằm trong hộp thoại | ✅ |
 | **TC-A17** | Chặn tháng sai định dạng | 1. Gọi phát hành với `thang=2026-13` (curl) | `thang=2026-13` | Bị chặn `400`, không tạo hóa đơn | `POST /hoa-don/phat-hanh` → `400` “Thiếu hoặc sai tham số thang (YYYY-MM)”; app cũng kiểm tra `\d{4}-(0[1-9]\|1[0-2])` trước khi gọi | ✅ |
-| **TC-A18** | Chi tiết hóa đơn | 1. Chạm một hóa đơn trong danh sách<br>2. Quan sát các khoản và chỉ số | Hóa đơn phòng 101 tháng 10/2026 | Hiện tiền phòng, điện, nước, rác, gửi xe; chỉ số đầu–cuối; lịch sử thanh toán | Màn chi tiết hiện 5 khoản (2.500.000 + 1.071.600 + 108.000 + 30.000 + 100.000), chỉ số điện 1637→1919, nước 174→180 và lịch sử thanh toán. Ảnh `09-chi-tiet-hoa-don.png` | ✅ |
+| **TC-A18** | Chi tiết hóa đơn | 1. Chạm hóa đơn Phòng 101 · Khu trọ 555 Thủ Đức, tháng 10/2026<br>2. Quan sát các khoản, chỉ số và lịch sử thanh toán | Hóa đơn id 91 (phòng 101, khu Thủ Đức, tháng `2026-10`) | Hiện tiền phòng, điện, nước, rác, gửi xe; chỉ số đầu–cuối; lịch sử thanh toán | Màn chi tiết hiện 5 khoản: Tiền phòng 2.650.000 + Tiền điện 392.000 (SL 112) + Tiền nước 160.000 (SL 10) + Phí rác 25.000 + Phí gửi xe 90.000 = **3.317.000 đ**; chỉ số điện 2443 → 2555 (112 kWh), nước 234 → 244 (10 m³); lịch sử thanh toán 1.658.500 đ lúc 17:00 ngày 08/11/2026 (Chuyển khoản · Đã xác nhận); đã thu 1.658.500 đ, còn nợ 1.658.500 đ, trạng thái Quá hạn. Số liệu khớp `GET /hoa-don/91` ngày 17/12/2026. Ảnh `09-chi-tiet-hoa-don.png` | ✅ |
 | **TC-A19** | Thanh toán + xem biên lai | 1. Mở Thanh toán<br>2. Chọn giao dịch chờ<br>3. Bấm XEM BIÊN LAI | Giao dịch id 236 (hóa đơn 91, 1.658.500 đ, có `anh_bien_lai`) | Danh sách có giao dịch chờ; bấm xem mở dialog ảnh biên lai tải từ Supabase | Danh sách 5 giao dịch “Chờ xác nhận”; dialog “Biên lai thanh toán” hiển thị đúng ảnh PNG đã tải lên (SHA-256 trùng file gốc). Ảnh `10-thanh-toan-bien-lai.png` | ✅ |
 | **TC-A20** | Xác nhận giao dịch không tồn tại | 1. Gọi `PATCH /thanh-toan/999999/xac-nhan` bằng token chủ trọ | id `999999` | `404`, không thay đổi dữ liệu | API → `404` “Không tìm thấy giao dịch thanh toán”; app hiện Toast lỗi và giữ nguyên danh sách | ✅ |
 | **TC-A21** | Sự cố: nhận xử lý | 1. Mở Sự cố<br>2. Bấm NHẬN XỬ LÝ trên thẻ “Hỏng điện”<br>3. Đọc hộp thoại (không xác nhận) | Sự cố phòng 101, trạng thái Mới | Hỏi xác nhận trước khi đổi trạng thái Mới → Đang xử lý | Hộp thoại “Cập nhật sự cố – Nhận xử lý sự cố này?” với HỦY / ĐỒNG Ý; danh sách có 5 sự cố Mới và 4 Đang xử lý. Ảnh `11-su-co.png` | ✅ |
 | **TC-A22** | Báo cáo doanh thu | 1. Mở Báo cáo<br>2. Đọc 4 thẻ doanh thu (app tự lấy kỳ 6 tháng gần nhất)<br>3. Quan sát biểu đồ cột | `tuThang=2026-07&denThang=2026-12` (kỳ 6 tháng gần nhất; hiện có dữ liệu 07–10) | Phải thu 672.161.600 đ; đã thu 494.408.000 đ; còn nợ 177.753.600 đ; 180 hóa đơn; lấp đầy 45/60; biểu đồ cột T07–T10 | App hiện đúng 4 con số và “Tỷ lệ lấp đầy 45/60”; biểu đồ cột nhóm 4 tháng T07–T10 và biểu đồ tròn cơ cấu lấp đầy. Lưu ý: 4 thẻ doanh thu lấy **cả kỳ 6 tháng**, không lọc riêng tháng 10; nút chọn tháng chỉ đổi khối “tiêu thụ bất thường”. Ảnh `12-bao-cao.png` | ✅ |
-| **TC-A23** | Công nợ + cảnh báo bất thường | 1. Cuộn xuống khối Công nợ (toàn bộ, không lọc tháng)<br>2. Bấm chọn tháng `2026-10` ở khối tiêu thụ bất thường | Công nợ gọi `/bao-cao/cong-no` không tham số; bất thường dùng `thang=2026-10` | Tổng còn nợ 216.141.000 đ (74 hóa đơn); danh sách 5 phòng tiêu thụ bất thường | App hiện “Tổng còn nợ: 216.141.000 đ”, “Quá hạn trên 10 ngày: 216.141.000 đ”, “74 hóa đơn còn nợ”; 5 phòng: 110 (+218,8%), 108 (+218,0%), 106 (+217,3%), 115 (+216,9%), 101 (+159,5%) | ✅ |
+| **TC-A23** | Công nợ + cảnh báo bất thường | 1. Cuộn xuống khối Công nợ (toàn bộ, không lọc tháng)<br>2. Bấm chọn tháng `2026-10` ở khối tiêu thụ bất thường | Công nợ gọi `/bao-cao/cong-no` không tham số; bất thường dùng `thang=2026-10` | Tổng còn nợ 216.141.000 đ (74 hóa đơn); danh sách 5 phòng tiêu thụ bất thường | App hiện “Tổng còn nợ: 216.141.000 đ”, “Quá hạn trên 10 ngày: 216.141.000 đ”, “74 hóa đơn còn nợ”; 5 phòng: 110 (+218,8%), 108 (+218,0%), 106 (+217,3%), 115 (+216,9%), 101 (+159,5%). Ảnh `12-bao-cao.png` (doanh thu + biểu đồ) và `12b-bao-cao-cong-no.png` (khối Công nợ 216.141.000 đ / 74 hóa đơn / 5 phòng quá hạn; khối Tiêu thụ bất thường đang chọn Tháng 11/2026 báo “Không phát hiện bất thường” – đúng vì `/bao-cao/tieu-thu-bat-thuong?thang=2026-11` trả `[]`). Đối chiếu API ngày 17/12/2026: `/bao-cao/cong-no` tổng 216.141.000 đ / 74 hóa đơn (25 + 27 + 22), danh sách 2026-10 đúng 5 phòng trên | ✅ |
 | **TC-A24** | Mất mạng + Thử lại | 1. Bật chế độ máy bay<br>2. Kéo xuống tải lại<br>3. Tắt chế độ máy bay, bấm THỬ LẠI | Không có mạng | Hiện trạng thái lỗi có nút Thử lại, app không văng; có mạng tải lại bình thường | `ApiCallback` bắt `UnknownHostException` → hiện icon cảnh báo, câu “Không tìm thấy máy chủ. Kiểm tra địa chỉ API trong phần Cài đặt.” và nút THỬ LẠI; bật mạng lại bấm THỬ LẠI → danh sách tải đủ. Ảnh `13-mat-mang.png` | ✅ |
 | **TC-A25** | Xoay ngang giữ nguyên dữ liệu dialog | 1. Mở dialog Ghi chỉ số, chọn phòng 101, nhập 2100/190<br>2. Xoay ngang<br>3. Xoay dọc lại | `dien_cuoi=2100`, `nuoc_cuoi=190` | Hộp thoại không bị cắt cụt; các giá trị đã nhập còn nguyên | Bản ngang dùng `layout-land/dialog_chi_so.xml` dồn 4 ô vào một hàng; app lưu tạm giá trị, mở lại hộp thoại theo hướng mới và điền lại 1919 / 2100 / 180 / 190, dòng gợi ý “Giữ nguyên chỉ số vừa nhập sau khi xoay màn hình”. Ảnh `14-xoay-ngang.png` | ✅ |
 | **TC-A26** | Đăng xuất | 1. Mở drawer<br>2. Bấm Đăng xuất<br>3. Xác nhận | — | Hỏi xác nhận, xóa token, quay về màn đăng nhập | Hộp thoại “Đăng xuất – Bạn có chắc muốn đăng xuất khỏi 555Rental Admin?”; xác nhận → về `LoginActivity`, form trống, API token bị xóa | ✅ |
@@ -1514,7 +1517,8 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 | TC-A18 | `09-chi-tiet-hoa-don.png` |
 | TC-A19 | `10-thanh-toan-bien-lai.png` |
 | TC-A21 | `11-su-co.png` |
-| TC-A22, TC-A23 | `12-bao-cao.png` |
+| TC-A22 | `12-bao-cao.png` |
+| TC-A23 | `12-bao-cao.png`, `12b-bao-cao-cong-no.png` (chụp bổ sung 18/12/2026) |
 | TC-A24 | `13-mat-mang.png` |
 | TC-A25 | `14-xoay-ngang.png` |
 
@@ -1527,6 +1531,9 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 - Số liệu TC-A22/TC-A23 đã kiểm lại ngày 14/12/2026 khớp API: `/bao-cao/doanh-thu?tuThang=2026-07&denThang=2026-12` trả `tong` 672.161.600 / 494.408.000 / 177.753.600 / 180 hóa đơn; `/bao-cao/cong-no` (không tham số) trả 216.141.000 đ / 74 hóa đơn. Tham số `thang` của `/bao-cao/doanh-thu` chỉ lọc `theo_thang`, không lọc `tong`/`theo_khu`, nên app dùng `tuThang`/`denThang` cho kỳ báo cáo 6 tháng.
 - Phòng `P999` được thêm rồi xóa ngay trong cùng buổi để chứng minh liên thông Admin → Client, nên số phòng cuối cùng vẫn là 60.
 - Toàn bộ thao tác giao diện chạy trên **emulator Pixel 6 – Android 15 (API 35)**; không có điện thoại thật trong nhóm. Các mã lỗi API được kiểm tra độc lập bằng `curl.exe`.
+- **Thay khóa ký APK (17/12/2026):** khóa ký cũ từng bị commit nhầm vào lịch sử Git nên đã bị thu hồi: purge toàn bộ lịch sử, thêm đúng `.gitignore` (`admin-android/keystore/`, `admin-android/keystore.properties`), tạo khóa mới (mật khẩu ngẫu nhiên chỉ lưu ngoài repo trong `keystore.properties`), rồi build lại và ký lại APK. Ngày 18/12/2026 build lại lần nữa sau khi bỏ 2 dependency `lifecycle-viewmodel`/`lifecycle-livedata` không dùng (mã nguồn không đổi), gỡ bản cũ và cài lại trên emulator, đăng nhập `chutro` thành công, không còn trắng màn hình. Máy/emulator nào đã cài bản ký khóa cũ phải `adb uninstall com.nhom555.rentaladmin` trước khi cài bản mới.
+- **Chụp bổ sung 18/12/2026:** thay `02-dang-nhap.png` (ảnh cũ là màn hình chờ của launcher) bằng ảnh đăng nhập thật đã nhập `chutro@555rental.vn`; bổ sung `12b-bao-cao-cong-no.png` cho TC-A23. Ảnh `05-ghi-chi-so.png` giữ trạng thái đã nhập 2100/190 như mô tả TC-A11/TC-A25; ảnh `09-chi-tiet-hoa-don.png` là hóa đơn id 91 Thủ Đức khớp TC-A18.
+- **Đối chiếu API ngày 17/12/2026:** `/health` → `200` (`"db":"ok"`); đăng nhập `chutro` → token 243 ký tự; `/bao-cao/tong-quan` → phòng 60/45/9/6, sự cố mới 8, đang xử lý 4; `/bao-cao/doanh-thu?tuThang=2026-07&denThang=2026-12` → 672.161.600 / 494.408.000 / 177.753.600 / 180; `/bao-cao/cong-no` → 216.141.000 đ / 74 hóa đơn (25 + 27 + 22); `/bao-cao/tieu-thu-bat-thuong?thang=2026-10` → đúng 5 phòng 110, 108, 106, 115, 101; token `quanly` gọi `/bao-cao/doanh-thu` → `403`. Sự cố mới tăng từ 5 (13/12) lên 8 (17/12) do dữ liệu phát sinh trong các lần kiểm thử sau; ảnh `03-tong-quan.png` vẫn là ảnh chụp ngày 13/12.
 
 # 10. Kiểm thử App Client (10 ca + 21 test tự động)
 
@@ -1725,7 +1732,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 | 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu | ✅ |
 | 18 | APK release | Ký keystore, `app-release.apk` 6.1 MB | ✅ |
 | 19 | Tài liệu báo cáo | Mục 2, 5, 9, 12, 15 + README + Q&A | ✅ |
-| 20 | Ảnh chụp màn hình minh chứng | Đã chụp 16 ảnh Admin trên emulator Pixel 6 – API 35 và quay video `admin-demo.mp4` (2:25, 14 cảnh) | ✅ |
+| 20 | Ảnh chụp màn hình minh chứng | Đã chụp 17 ảnh Admin trên emulator Pixel 6 – API 35 (bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` ngày 18/12/2026) và quay video `admin-demo.mp4` (2:25, 14 cảnh) | ✅ |
 
 ## 12.4. Commit cá nhân
 
@@ -1734,7 +1741,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 - Mục tiêu: **≥ 15 commit có ý nghĩa**, rải từ tuần 9 đến tuần 15.
 - Cách lấy ảnh biểu đồ đóng góp: GitHub → repo → **Insights → Contributors** → chụp biểu đồ; hoặc `git shortlog -sne --all` để đối chiếu số commit.
 
-- Số commit của tài khoản B: **29** (`Vinh` và `tranphuocvinh205-bit`), chia theo từng màn hình và nghiệp vụ (tính đến 17/12/2026).
+- Số commit của tài khoản B: **31** (`Vinh` 30 + `tranphuocvinh205-bit` 1; không tính commit merge), chia theo từng màn hình và nghiệp vụ (tính đến 18/12/2026, gồm commit thay khóa ký Admin, ký lại APK và rà soát cuối).
 
 ## 12.5. Khó khăn và cách xử lý
 
@@ -1750,7 +1757,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 
 ## 12.6. Việc còn lại trước khi nộp
 
-- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 9~~ → **đã xong**: 16 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35).
+- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 9~~ → **đã xong**: 17 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; bổ sung 18/12/2026: thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png`).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong bảng 9.1.
 - ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
 - Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md` (phần B đã xong mục 7, 9, 10, 11).
@@ -1817,10 +1824,10 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 ## 13.4. Commit cá nhân
 
 - Tài khoản Git: `ChiThanh` – `nguyenphamchithanh2005@gmail.com`.
-- 29 commit có ý nghĩa (cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
+- 30 commit có ý nghĩa (27 `ChiThanh` + 2 `nguyenphamchithanh2005-pixel` + 1 `Nguyen Pham Chi Thanh`, không tính commit merge; cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
 - Kiểm tra: `git log --oneline --author=ChiThanh` hoặc GitHub → **Insights → Contributors**.
 
-- Số commit của tài khoản C: **29** (`ChiThanh` và `nguyenphamchithanh2005-pixel`), rải đều từ tầng API đến APK và tài liệu (tính đến 17/12/2026).
+- Số commit của tài khoản C: **30** (`ChiThanh` 27 + `nguyenphamchithanh2005-pixel` 2 + `Nguyen Pham Chi Thanh` 1; không tính commit merge), rải đều từ tầng API đến APK và tài liệu (tính đến 18/12/2026).
 
 ## 13.5. Khó khăn và cách xử lý
 
@@ -1947,7 +1954,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 |---|---|---|
 | Hoàn thành chức năng App Admin | 9.0 | Đủ 12 màn, đúng nghiệp vụ, có phân quyền và báo cáo |
 | Chất lượng mã nguồn | 8.5 | Cấu trúc rõ, xử lý lỗi tốt; chưa có test tự động |
-| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 16 ảnh + video 2:25 trong `docs/minh-chung/` |
+| Báo cáo và tài liệu | 9.0 | Đủ mục được giao, 26 ca kiểm thử, 17 ảnh + video 2:25 trong `docs/minh-chung/` |
 | Kỹ năng bảo vệ | 8.5 | Hiểu luồng, đã chuẩn bị 6 câu hỏi và câu trả lời |
 | **Trung bình** | **8.8** | |
 

@@ -629,13 +629,13 @@ Ba nhánh tách theo thư mục repo: `backend/` + `database/` (A), `admin-andro
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sne origin/main` ngày 17/12/2026 (tính đến commit cập nhật báo cáo này) — **87 commit**:
+Thống kê bằng `git shortlog -sne --no-merges origin/main` ngày 18/12/2026 (tính đến trước commit cập nhật tài liệu này, không tính 6 commit merge của các pull request) — **97 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 29 | `backend/`, `database/`, `docs/` |
-| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 29 | `client-flutter/`, `khach.js` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 36 | `backend/`, `database/`, `docs/` |
+| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 31 | `admin-android/` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel`, `Nguyen Pham Chi Thanh` | 30 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
