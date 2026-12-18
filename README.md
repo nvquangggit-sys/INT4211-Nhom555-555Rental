@@ -509,7 +509,7 @@ Bài lab nhóm A15 (sprint cuối 12/12 – 18/12/2026, họp sprint review lúc
 | [`docs/minh-chung-a15/`](docs/minh-chung-a15/README.md) | 15 tệp minh chứng: `api-data-counts.txt` (1 008 dòng / 10 bảng), `release-install.txt` + 6 ảnh cài bản release trên Pixel 6 và Pixel Tablet, `git-history-graph.png` + `git-history.txt`, `branch-protection.json`, `xung-dot-01/02/03.txt` |
 | [`docs/bao-cao/BaoCao_LabA15-Nhom555.pdf`](docs/bao-cao/BaoCao_LabA15-Nhom555.pdf) / `.docx` | Báo cáo Lab A15 (51 trang, 35 bảng, 13 hình): toàn bộ nội dung A15, số liệu thật và 4 phụ lục minh chứng |
 
-Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng → Pull Request → merge vào `main` (không đẩy thẳng). Commit theo quy ước `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `test:`, `chore:`, câu lệnh dạng mệnh lệnh, dưới 60 ký tự, không dấu tiếng Việt. Đã merge 8 Pull Request vào `main`:
+Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng → Pull Request → merge vào `main` (không đẩy thẳng). Commit theo quy ước `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `test:`, `chore:`, câu lệnh dạng mệnh lệnh, dưới 60 ký tự, không dấu tiếng Việt. Tính đến mốc chốt A15 (hết PR #8), đã merge 8 Pull Request vào `main`:
 
 | PR | Nhánh | Nội dung chính | Merge |
 |---|---|---|---|
@@ -523,7 +523,8 @@ Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng →
 | #8 | `docs/a15-minh-chung-bao-cao` | Chốt biên bản/phân công/kịch bản; thêm lịch sử Git, phản hồi branch protection, báo cáo A15 DOCX/PDF; cập nhật README và chỉ mục báo cáo | PR #8 (4 commit `docs:` của Quang) |
 
 - **Bảo vệ nhánh `main`:** bật branch protection — bắt buộc Pull Request + 1 phê duyệt, tự hủy phê duyệt cũ khi có commit mới (`dismiss_stale_reviews`), bắt buộc giải quyết hội thoại, cấm force-push và xóa nhánh. Phản hồi GET thật lưu tại `docs/minh-chung-a15/branch-protection.json`. `enforce_admins: false` là lựa chọn có chủ đích vì nhóm chỉ có một tài khoản GitHub thao tác thật; mọi thay đổi vẫn đi qua PR #1–#8 (PR #5–#7 do tài khoản đồng đội Nguyễn Phạm Chí Thành thực hiện).
-- **Lịch sử Git cuối trên `origin/main`:** **112 commit** = 103 commit tác giả (Nguyễn Việt Quang 40, Trần Phước Vinh 31, Nguyễn Phạm Chí Thành 32) + 9 commit merge (8 merge PR #1–#8 + 1 merge gỡ xung đột `134b0e9`); tổng gồm merge: 49 / 31 / 32. Ảnh `docs/minh-chung-a15/git-history-graph.png` và `git-history.txt` được chụp lúc 12h58 ngày 18/12/2026 (sau PR #4, trước PR #5–#8: 101 commit, 4 nhánh đã merge) — giữ nguyên mốc thật, không chỉnh sửa lại.
+- **Lịch sử Git sau PR #8 (mốc chốt A15):** **112 commit** = 103 commit tác giả (Nguyễn Việt Quang 40, Trần Phước Vinh 31, Nguyễn Phạm Chí Thành 32) + 9 commit merge (8 merge PR #1–#8 + 1 merge gỡ xung đột `134b0e9`); tổng gồm merge: 49 / 31 / 32. Ảnh `docs/minh-chung-a15/git-history-graph.png` và `git-history.txt` được chụp lúc 12h58 ngày 18/12/2026 (sau PR #4, trước PR #5–#8: 101 commit, 4 nhánh đã merge) — giữ nguyên mốc thật, không chỉnh sửa lại.
+- **Sau mốc chốt A15:** PR #9 (`docs/a15-dong-bo-cuoi`) đồng bộ số liệu tài liệu, sửa `build-d.ps1`, rebuild báo cáo chính/phụ lục (33/94 trang) và cập nhật báo cáo A15; PR #10 (`docs/a15-readme-snapshot`) chỉ làm rõ mốc snapshot trong README. Cả hai không thay đổi mã nguồn.
 - **Việc chưa làm tại 18/12/2026:** tập trọn vẹn kịch bản demo 2 lượt có bấm đồng hồ, chốt slide bảo vệ và thử mạng 4G dự phòng; kế hoạch 20–21/12/2026 và người phụ trách được ghi rõ trong `docs/BienBanSprint.md`, `docs/KichBanDemo.md` và mục 6.6 của báo cáo A15.
 
 ## Bảo mật
