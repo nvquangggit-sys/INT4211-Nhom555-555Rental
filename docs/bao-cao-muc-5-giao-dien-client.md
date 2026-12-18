@@ -24,16 +24,16 @@ client-flutter/lib/
 │   ├── nhac_han.dart             # Nhắc hạn hóa đơn/hợp đồng
 │   └── ho_tro.dart               # Hàm đọc JSON an toàn dùng chung cho model
 └── ui/
-    ├── theme.dart                # Màu, theme Material 3, các khối trạng thái dùng chung
+    ├── theme.dart                # Màu, theme Material 3
     ├── widgets/
     │   ├── anh_mang.dart         # Ảnh mạng có loading/error builder
-    │   └── trang_thai.dart       # Nhãn trạng thái màu theo mã
+    │   └── trang_thai.dart       # Nhãn trạng thái + khối trạng thái dùng chung (KhungDangTai, ManHinhLoi, MucRong…)
     └── screens/                  # 18 màn hình
 ```
 
 **Nguyên tắc thiết kế**
 
-- **Một cửa vào API**: mọi màn hình gọi `ApiService.instance.get/post/postMultipart/delete`. Không nơi nào tự dùng `http` trực tiếp → dễ đổi `baseUrl`, dễ thêm header, dễ xử lý 401 một chỗ.
+- **Một cửa vào API**: mọi màn hình gọi `ApiService.instance.get/post/patch/delete/postMultipart`. Không nơi nào tự dùng `http` trực tiếp → dễ đổi `baseUrl`, dễ thêm header, dễ xử lý 401 một chỗ.
 - **Model tự đọc JSON**: mỗi model có `tuJson(Map)` chịu được dữ liệu “bẩn” của PostgreSQL: `NUMERIC` trả về chuỗi (`"15.0"`), cột nullable, mảng JSON lồng nhau.
 - **UI tách khỏi dữ liệu**: màn hình chỉ lo hiển thị; `Future` được tạo trong `initState` hoặc khi người dùng bấm Lọc/Tải lại, không tạo trong `build`.
 - **Tái sử dụng khối trạng thái**: `KhungDangTai`, `ManHinhLoi`, `MucRong`, `DongThongTin`, `TheSoLieu`, `NhanTrangThai` dùng chung để 18 màn hình có cùng ngôn ngữ hình ảnh.
@@ -148,7 +148,7 @@ Kỹ thuật điều hướng:
 ### 5.4.6. Chi tiết phòng (`room_detail_screen.dart`)
 
 - Tải mới `GET /phong/:id` để có thêm tên/SĐT chủ trọ (danh sách không có).
-- Ảnh lớn 220 px dùng `AnhMang` – `loadingBuilder` hiện shimmer/vòng xoay, `errorBuilder` hiện khung “Không tải được ảnh”.
+- Ảnh lớn 220 px dùng `AnhMang` – `loadingBuilder` hiện vòng xoay tiến trình, `errorBuilder` hiện khung “Không tải được ảnh”.
 - Tên phòng, khu, địa chỉ, phường/xã, nhãn trạng thái, giá thuê/tháng.
 - Card thông tin: diện tích, sức chứa, khu trọ, chủ trọ, điện thoại.
 - Card chi phí: giá điện/kWh, nước/m³, phí rác, phí gửi xe + ghi chú cách tính theo chỉ số.
@@ -233,7 +233,7 @@ Kỹ thuật điều hướng:
 ### 5.4.15. Báo sự cố (`incident_create_screen.dart`)
 
 - Tải `GET /hop-dong/cua-toi`, chỉ giữ hợp đồng `HIEU_LUC` để chọn phòng đang thuê (không cho báo sự cố phòng người khác).
-- Dropdown phòng, dropdown loại sự cố (Hỏng điện, Hỏng nước, Khóa cửa, Wifi, Khác…), mô tả ≥ 10 ký tự, tối đa 500.
+- Dropdown phòng, dropdown loại sự cố (Hỏng điện, Dột / thấm nước, Nước yếu / mất nước, Hỏng khóa / cửa, Vệ sinh chung, Khác), mô tả ≥ 10 ký tự, tối đa 500.
 - Ảnh hiện trạng không bắt buộc; chọn/xem trước/xóa ảnh.
 - Có ảnh → gửi multipart; không ảnh → gửi JSON. Cùng endpoint `POST /bao-su-co`.
 - Thành công: dialog “Đã gửi báo cáo sự cố” → `pop(true)`.
@@ -268,11 +268,11 @@ Kỹ thuật điều hướng:
 |---|---|---|
 | `AnhMang` | `ui/widgets/anh_mang.dart` | Bọc duy nhất `Image.network` của app: `loadingBuilder` (vòng xoay màu thương hiệu), `errorBuilder` và trường hợp URL rỗng đều trả khung nền `AppColors.nen` + icon xám `Icons.image_not_supported_outlined` kèm dòng “Không tải được ảnh”/“Chưa có ảnh”; hỗ trợ bo góc, kích thước |
 | `NhanTrangThai` | `ui/widgets/trang_thai.dart` | Map mã trạng thái → màu + nhãn tiếng Việt: `TRONG`, `DA_THUE`, `HIEU_LUC`, `CHO_XAC_NHAN`, `DA_XAC_NHAN`, `MOI`, `DANG_XU_LY`, `DA_XU_LY`, `MOT_PHAN`, `DA_THU`, `QUA_HAN`… |
-| `KhungDangTai` | `ui/theme.dart` | Trạng thái đang tải thống nhất |
-| `ManHinhLoi` | `ui/theme.dart` | Icon wifi-off, thông điệp, nút “Thử lại” |
-| `MucRong` | `ui/theme.dart` | Trạng thái rỗng có icon, tiêu đề, mô tả, nút hành động tùy chọn |
-| `DongThongTin` | `ui/theme.dart` | Dòng nhãn – giá trị kèm icon |
-| `TheSoLieu` | `ui/theme.dart` | Thẻ lối tắt màu |
+| `KhungDangTai` | `ui/widgets/trang_thai.dart` | Trạng thái đang tải thống nhất |
+| `ManHinhLoi` | `ui/widgets/trang_thai.dart` | Icon wifi-off, thông điệp, nút “Thử lại” |
+| `MucRong` | `ui/widgets/trang_thai.dart` | Trạng thái rỗng có icon, tiêu đề, mô tả, nút hành động tùy chọn |
+| `DongThongTin` | `ui/widgets/trang_thai.dart` | Dòng nhãn – giá trị kèm icon |
+| `TheSoLieu` | `ui/widgets/trang_thai.dart` | Thẻ lối tắt màu |
 | Theme | `ui/theme.dart` | Material 3, màu thương hiệu `#0F766E` (`AppColors.brand`), nền `#F5F7F7` (`AppColors.nen`), chữ `#1F2A2A`, bo góc 16, input dày 48 |
 
 ## 5.6. Xử lý lỗi và trải nghiệm người dùng
@@ -302,7 +302,7 @@ Kỹ thuật điều hướng:
 | **C3** Tìm phòng: lọc, ListView.builder, Future trong initState, 3 trạng thái | `rooms_tab.dart` |
 | **C3** Chi tiết phòng: ảnh loading/error, đặt lịch, `Navigator.pop(result)` | `room_detail_screen.dart`, `booking_screen.dart`, `anh_mang.dart` |
 | **C3** Lịch xem: hủy + dialog + SnackBar Hoàn tác | `my_bookings_screen.dart` |
-| **C3** Hợp đồng: cảnh báo < 30 ngày | `contracts_screen.dart` |
+| **C3** Hợp đồng: cảnh báo ≤ 30 ngày | `contracts_screen.dart` |
 | **C4** Hóa đơn: danh sách/chi tiết, khoản, chỉ số | `invoices_tab.dart`, `invoice_detail_screen.dart` |
 | **C4** Lịch sử thanh toán | `payment_history_screen.dart` |
 | **C4** Xác nhận chuyển khoản + ảnh, không gửi trùng | `payment_screen.dart` |

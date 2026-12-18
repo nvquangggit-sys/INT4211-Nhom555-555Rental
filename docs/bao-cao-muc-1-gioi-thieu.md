@@ -18,7 +18,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 
 | Mục tiêu | Cách thực hiện |
 |---|---|
-| Số hóa nghiệp vụ quản lý nhà trọ | CSDL PostgreSQL 11 bảng: khu trọ, phòng, hợp đồng, biểu giá, chỉ số điện nước, hóa đơn, thanh toán, sự cố, lịch xem phòng, người dùng |
+| Số hóa nghiệp vụ quản lý nhà trọ | CSDL PostgreSQL 11 bảng: khu trọ, phòng, hợp đồng, biểu giá, chỉ số điện nước, hóa đơn, chi tiết hóa đơn, thanh toán, sự cố, lịch xem phòng, người dùng |
 | Chủ trọ/quản lý thao tác trên điện thoại | App **555Rental Admin** (Android, Java + XML + Retrofit) |
 | Người thuê tự tra cứu, thanh toán, báo sự cố | App **555Rental Khách** (Flutter) – phần của thành viên C |
 | Dùng chung một nguồn dữ liệu | Backend REST API Node.js + Express + JWT, deploy Render, CSDL Supabase |
@@ -36,7 +36,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 
 - Thanh toán trực tuyến qua cổng (VNPay, Momo): đồ án chỉ ghi nhận **xác nhận chuyển khoản thủ công** kèm biên lai, chủ trọ kiểm tra và xác nhận bên App Admin.
 - Chat trực tiếp giữa chủ trọ và người thuê.
-- Ứng dụng iOS: mã nguồn Flutter có thể build iOS nhưng đồ án chỉ phát hành APK Android.
+- Ứng dụng iOS: đồ án chỉ phát hành APK Android (không tạo thư mục `ios/`).
 
 ## 1.4. Tác nhân và quyền hạn
 
@@ -83,7 +83,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 | Ngôn ngữ / framework | Flutter 3.35+ (máy build: 3.47.3), Dart 3 | Xây dựng UI đa nền tảng, phát hành Android |
 | Gọi API | package `http` | GET/POST/PATCH/DELETE + multipart |
 | Lưu phiên | `shared_preferences` | Token JWT, họ tên, email, vai trò, địa chỉ API |
-| Chọn ảnh | `image_picker` | Chụp/chọn ảnh biên lai và ảnh sự cố |
+| Chọn ảnh | `image_picker` | Chọn ảnh biên lai và ảnh sự cố từ thư viện |
 | Định dạng | `intl` + `flutter_localizations` | Định dạng tiền VND, ngày `dd/MM/yyyy`, DatePicker/TimePicker tiếng Việt |
 | Kiểm thử | `flutter_test` | 21 test: định dạng, model, widget form |
 | Build | Gradle + Android SDK 36, JDK 17 | APK release ký bằng keystore riêng |

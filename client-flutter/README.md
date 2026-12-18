@@ -7,7 +7,7 @@ App dành cho **người thuê** trong hệ thống quản lý nhà trọ – đ
 - Báo cáo giao diện: [`../docs/bao-cao-muc-5-giao-dien-client.md`](../docs/bao-cao-muc-5-giao-dien-client.md)
 - Hướng dẫn build: [`../docs/huong-dan-build-apk-client.md`](../docs/huong-dan-build-apk-client.md)
 - Danh sách ảnh/video minh chứng: [`../docs/minh-chung/README.md`](../docs/minh-chung/README.md) (mục 6)
-- Nền tảng: **chỉ Android**. Không có thư mục `web/`, `windows/` vì `http.MultipartFile.fromPath` (gửi ảnh biên lai/sự cố) không chạy trên web; bản build duy nhất là APK.
+- Nền tảng: **chỉ Android** – không có thư mục `ios/`, `web/`, `windows/` (chỉ phát hành APK; `http.MultipartFile.fromPath` gửi ảnh biên lai/sự cố không chạy trên web).
 
 ## Tính năng
 
@@ -67,8 +67,8 @@ lib/
 │   └── dinh_dang.dart        # tiền, ngày, tháng, nhắc hạn
 ├── models/                   # 8 model đọc JSON backend + tiện ích chuyển kiểu
 └── ui/
-    ├── theme.dart            # theme + KhungDangTai/ManHinhLoi/MucRong/DongThongTin/TheSoLieu
-    ├── widgets/              # AnhMang (loading/error), NhanTrangThai
+    ├── theme.dart            # theme Material 3 + màu trạng thái
+    ├── widgets/              # AnhMang (loading/error), NhanTrangThai, KhungDangTai/ManHinhLoi/MucRong/DongThongTin/TheSoLieu
     └── screens/              # 18 màn hình
 ```
 

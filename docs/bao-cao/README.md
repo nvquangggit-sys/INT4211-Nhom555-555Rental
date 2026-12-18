@@ -19,8 +19,8 @@ Bản chính lược bớt các mục chi tiết (mô tả từng màn hình, t�
 docs/bao-cao/
 ├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 33 trang
 ├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 95 trang
-├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.758 từ)
-├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~23.403 từ)
+├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.762 từ)
+├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~23.420 từ)
 ├── nguon-8-9-rut-gon.md                   # bản nháp mục 8–9, giữ để tham khảo
 ├── hinh/                                  # 16 ảnh: 13 ảnh demo Admin + 3 sơ đồ (ảnh Client ở ../minh-chung/)
 └── cong-cu/                               # build-a (làm mới ảnh) + build-d (dựng docx/pdf)

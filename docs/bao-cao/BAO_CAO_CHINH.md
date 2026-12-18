@@ -12,7 +12,7 @@ Một hệ thống di động gồm **app cho chủ trọ**, **app cho người 
 
 | Mục tiêu | Cách thực hiện |
 |---|---|
-| Số hóa nghiệp vụ quản lý nhà trọ | CSDL PostgreSQL 11 bảng: khu trọ, phòng, biểu giá, hợp đồng, chỉ số, hóa đơn, thanh toán, sự cố, lịch xem, người dùng |
+| Số hóa nghiệp vụ quản lý nhà trọ | CSDL PostgreSQL 11 bảng: khu trọ, phòng, biểu giá, hợp đồng, chỉ số, hóa đơn, chi tiết hóa đơn, thanh toán, sự cố, lịch xem, người dùng |
 | Chủ trọ/quản lý thao tác trên điện thoại | App **555Rental Admin** (Android, Java + XML + Retrofit) |
 | Người thuê tự tra cứu, thanh toán, báo sự cố | App **555Rental Khách** (Flutter) |
 | Dùng chung một nguồn dữ liệu | REST API Node.js + Express + JWT, deploy Render, CSDL Supabase |

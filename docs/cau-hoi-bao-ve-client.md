@@ -43,7 +43,7 @@
 **Trả lời:**
 
 - Backend deploy trên **Render Free**, gói này ngủ sau 15 phút không có request. Lần gọi đầu phải chờ Render khởi động, có thể 30–60 giây. Đặt timeout 90 giây để không báo lỗi oan.
-- Mọi hàm `get/post/postMultipart/delete` đều `.timeout(ApiService.thoiGianCho)`.
+- Mọi hàm `get/post/patch/delete/postMultipart` đều `.timeout(ApiService.thoiGianCho)`.
 - `_goi()` bắt riêng `TimeoutException`, `SocketException`, `http.ClientException` và đổi thành `ApiException` với thông điệp tiếng Việt thân thiện.
 - UI luôn có trạng thái đang tải (vòng xoay + khóa nút) và trạng thái lỗi có nút **Thử lại**, nên người dùng biết app đang chờ chứ không tưởng bị treo.
 
