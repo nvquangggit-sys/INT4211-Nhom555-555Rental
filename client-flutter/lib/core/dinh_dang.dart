@@ -14,7 +14,7 @@ class DinhDang {
     return '${_tien.format(giaTri.round())} đ';
   }
 
-  /// 3809600 -> "3,8 triệu" (dùng cho thẻ tóm tắt).
+  /// 3809600 -> "3.8 triệu" (dùng cho thẻ tóm tắt).
   static String tienNgan(num? giaTri) {
     final so = (giaTri ?? 0).toDouble();
     if (so >= 1000000000) {
