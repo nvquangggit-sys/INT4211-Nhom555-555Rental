@@ -495,6 +495,22 @@ Chi tiết lỗi thường gặp (IPv6, SSL, 502, Render ngủ) xem mục 6 củ
 | [`client-flutter/README.md`](client-flutter/README.md) | Cấu trúc, API sử dụng, test, build APK Client |
 | [`backend/README.md`](backend/README.md) | Cài đặt backend, endpoint phía khách, mã lỗi |
 
+## Lab A15 — Sprint review & làm việc chung trên Git
+
+Bài lab nhóm A15 (sprint cuối, 12/12 – 18/12/2026) được lưu đầy đủ trong repo:
+
+| Tài liệu / minh chứng | Nội dung |
+|---|---|
+| [`docs/BienBanSprint.md`](docs/BienBanSprint.md) | Biên bản sprint review theo mẫu bảng 23: cam kết → kết quả, demo, số liệu sprint, việc chưa xong & lý do, cam kết sprint tới, rút kinh nghiệm |
+| [`docs/KichBanDemo.md`](docs/KichBanDemo.md) | Kịch bản demo bảo vệ 12 phút theo mẫu bảng 30: 9 việc chuẩn bị, dàn bài từng phút, quy tắc demo, Q&A, chấm thử 2 lượt |
+| [`docs/PhanCong.md`](docs/PhanCong.md) | Phân công kèm số commit thật từng người (trước A15: Quang 29 / Vinh 31 / ChiThanh 29 — ≥15 commit/người) |
+| [`docs/minh-chung-a15/`](docs/minh-chung-a15/README.md) | Đếm dữ liệu thật qua API (1 008 dòng / 10 bảng), cài 2 APK release lên 2 emulator, ảnh chụp đăng nhập thật |
+
+Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng → Pull Request → merge vào `main`
+(không đẩy thẳng). Commit theo quy ước `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `test:`, `chore:`,
+câu lệnh dạng mệnh lệnh, dưới 60 ký tự, không dấu tiếng Việt.
+PR đầu tiên đã merge: **#1** `docs/a15-sprint-review` → `main` (`2df6e97`, 18/12/2026).
+
 ## Bảo mật
 
 - Mật khẩu băm bằng `bcrypt` (10 vòng), không bao giờ trả về client.
