@@ -94,7 +94,7 @@ nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hìn
 ## 4. Trạng thái và việc còn lại
 
 1. Ảnh Admin đã đủ 17 file trong thư mục này; khi gộp báo cáo thì chèn đúng mục 5 tương ứng (bảng trên).
-2. Bản PDF/DOCX hiện tại do A gộp ngày 17/12/2026 mới có 12 ảnh Admin ở phụ lục, chưa có `12b-bao-cao-cong-no.png` và chưa theo các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md` – A cần regenerate khi nộp.
+2. Bản PDF/DOCX đã regenerate ngày 18/12/2026: phụ lục có `admin-bao-cao-cong-no.png` (từ `12b-bao-cao-cong-no.png`), cập nhật ảnh đăng nhập mới và theo các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
 3. Checklist `docs/checklist-18-muc.md`: B đã tick mục 7, 9, 10, 11, 17; mục 18 ghi lần gọi thử API 17/12/2026 và nhắc A gọi lại `/health` 3 phút trước giờ demo.
 4. `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: đã cập nhật 17 ảnh Admin, 31 commit của tài khoản `Vinh` (sau commit rà soát) và ghi nhận việc thay khóa ký/ký lại APK.
 5. Video: để kèm file `admin-demo.mp4` (và `client-demo.mp4`); nếu báo cáo cần khung hình minh chứng video thì trích 3–4 khung đại diện từ hai file này.

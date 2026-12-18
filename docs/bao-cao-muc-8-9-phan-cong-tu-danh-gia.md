@@ -85,7 +85,7 @@
 - ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026, bổ sung 18/12/2026**: 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png` cho TC-A23).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
 - ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
-- ~~Nhúng ảnh + khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục)~~ → **A đã gộp ảnh tiêu biểu ngày 17/12/2026**: bản chính 12 ảnh (3 sơ đồ + 6 Admin + 3 Client), phụ lục 20 ảnh (3 sơ đồ + 12 Admin + 5 Client); thư mục `docs/minh-chung/` có đủ 17 ảnh Admin + 14 ảnh Client và 2 video. Bản PDF/DOCX chưa có `12b-bao-cao-cong-no.png` và chưa theo các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md` – A cần regenerate khi nộp.
+- ~~Nhúng ảnh + khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục)~~ → **A đã gộp ảnh tiêu biểu ngày 17/12/2026 và regenerate PDF/DOCX ngày 18/12/2026**: bản chính 33 trang, 12 ảnh (3 sơ đồ + 6 Admin + 3 Client); phụ lục 95 trang, 21 ảnh (3 sơ đồ + 13 Admin + 5 Client), đã có `admin-bao-cao-cong-no.png` (từ `12b-bao-cao-cong-no.png`), ảnh đăng nhập mới và các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md`; thư mục `docs/minh-chung/` có đủ 17 ảnh Admin + 14 ảnh Client và 2 video.
 - Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; mục 17 đã tick vì C đã quay `client-demo.mp4` (5:41) cùng `admin-demo.mp4` (2:25); mục 18 đã tick sau lần gọi thử API thật ngày 17/12/2026 (A gọi lại `/health` 3 phút trước giờ demo). Video tổng 5–8 phút của nhóm chỉ ghép thêm nếu cần.
 
 ---
@@ -213,10 +213,10 @@
 ## 8.C.4. Commit cá nhân
 
 - Tài khoản Git: `ChiThanh` – `nguyenphamchithanh2005@gmail.com`.
-- 29 commit có ý nghĩa (27 + 2 alias, tính đến 17/12/2026; cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
+- 30 commit có ý nghĩa (27 `ChiThanh` + 2 `nguyenphamchithanh2005-pixel` + 1 `Nguyen Pham Chi Thanh`, tính đến 18/12/2026, không tính commit merge; cộng thêm các commit rà soát, sửa tài liệu, minh chứng), chia theo từng lớp: tầng API → model → theme → từng màn hình → cấu hình Android → test → APK → tài liệu → README.
 - Kiểm tra: `git log --oneline --author=ChiThanh` hoặc GitHub → **Insights → Contributors**.
 
-> Đối chiếu: `git shortlog -sne origin/main` (dòng `ChiThanh` + `nguyenphamchithanh2005-pixel`) hoặc GitHub → repo → **Insights → Contributors** (biểu đồ đóng góp của Nguyễn Phạm Chí Thành).
+> Đối chiếu: `git shortlog -sne --no-merges origin/main` (dòng `ChiThanh` + `nguyenphamchithanh2005-pixel` + `Nguyen Pham Chi Thanh`) hoặc GitHub → repo → **Insights → Contributors** (biểu đồ đóng góp của Nguyễn Phạm Chí Thành).
 
 ## 8.C.5. Khó khăn và cách xử lý
 

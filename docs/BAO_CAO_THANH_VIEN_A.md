@@ -681,7 +681,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 | 12 | Ghi chỉ số, chặn cuối < đầu, cảnh báo tăng vọt | Điểm nhấn 1 |
 | 13 | Phát hành hóa đơn hàng loạt, xác nhận thanh toán | Điểm nhấn 2 |
 | 14 | Báo cáo, `api.md`, Postman, kiểm thử 88 ca | Tài liệu + kết quả test |
-| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 32 trang + phụ lục 92 trang | Sẵn sàng nộp |
+| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 33 trang + phụ lục 95 trang | Sẵn sàng nộp |
 
 ### 8.3. Đóng góp GitHub
 
@@ -691,7 +691,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit tính đến 17/12/2026: **87** — A 29 (`Quang` + `nvquangggit-sys`), B 29 (`Vinh` + `tranphuocvinh205-bit`), C 29 (`ChiThanh` + `nguyenphamchithanh2005-pixel`); tính cả commit cập nhật báo cáo này.
+- Số commit tính đến 18/12/2026 (`origin/main` `994cf73`, `git shortlog -sne --no-merges origin/main`): **97** — A 36 (`Quang` 34 + `nvquangggit-sys` 2), B 31 (`Vinh` 30 + `tranphuocvinh205-bit` 1), C 30 (`ChiThanh` 27 + `nguyenphamchithanh2005-pixel` 2 + `Nguyen Pham Chi Thanh` 1); không tính 6 commit merge của các pull request (103 nếu tính cả merge), trước commit cập nhật tài liệu này.
 - Bảng đóng góp lấy từ `git shortlog -sne origin/main` ngày 17/12/2026 (A 29, B 29, C 29); đối chiếu thêm GitHub → **Insights → Contributors**.
 
 ---

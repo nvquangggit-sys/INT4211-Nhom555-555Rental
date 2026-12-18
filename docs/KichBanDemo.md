@@ -38,7 +38,7 @@
 | 2–6 | **Demo app Admin**: đăng nhập `chutro@555rental.vn` → Tổng quan (60 phòng / 45 đã thuê / 9 trống / 6 đang sửa) → tạo một phòng mới `P999` (Khu trọ 555 Bình Thạnh, 25 m², 3.000.000 đ) → thấy `P999` xuất hiện trong danh sách phòng. | Trần Phước Vinh | Máy 1 — emulator Pixel 6 |
 | 6–9 | **Demo app Client**: đăng nhập `nguoithue01@555rental.vn` → Trang chủ (2 việc cần xử lý, hóa đơn 10/2026 quá hạn 38 ngày còn nợ 1 904 800 đ) → Tìm phòng → thấy đúng phòng `P999` vừa tạo → mở chi tiết → đặt lịch xem phòng; sau đó mở Hóa đơn → chi tiết → màn thanh toán kèm ảnh biên lai. | Nguyễn Phạm Chí Thành | Máy 2 — emulator Pixel Tablet |
 | 9–10 | Điểm nhấn kỹ thuật (gộp cả hai phía): **App Admin** — ghi chỉ số điện nước thông minh (tự lấy chỉ số đầu kỳ từ tháng gần nhất, chặn chỉ số nghịch bằng lỗi 400 đúng ô nhập, cảnh báo tăng vọt khi tiêu thụ > 150% trung bình 3 tháng trước) và phát hành hóa đơn hàng loạt trong một transaction (bỏ qua hợp đồng đã có hóa đơn tháng đó, đưa phòng thiếu chỉ số vào `thieu_chi_so` thay vì làm hỏng cả lô); **App Client** — đặt lịch xem phòng theo quy trình trạng thái, hủy lịch của tôi kèm Hoàn tác (SnackBar), hóa đơn hiển thị đủ 5 khoản + chỉ số, thanh toán kèm ảnh biên lai và chặn gửi trùng bằng cả cờ `_dangGui` ở app lẫn lỗi 409 ở backend | Nguyễn Việt Quang (Admin), Nguyễn Phạm Chí Thành (Client) | Mã nguồn `ChiSoFragment`, `HoaDonFragment`, `backend/src/routes/chu_tro.js`, `client-flutter/lib/ui/screens/booking_screen.dart`, `my_bookings_screen.dart`, `payment_screen.dart`; ảnh `docs/minh-chung/06-loi-400-dien-cuoi.png`, `07-canh-bao-tang-vot.png`, `08-phat-hanh-hoa-don.png`, `client-05b-dat-lich.png`, `client-06-hoan-tac.png`, `client-08-thanh-toan.png` |
-| 10–11 | Phân công và số commit từng người: chiếu `git shortlog -sne --no-merges --all` và bảng chuẩn hoá 29 / 31 / 29 commit trước A15 (sau A15 cập nhật theo `docs/PhanCong.md`) | Nguyễn Việt Quang | Slide / terminal `git shortlog -sne --no-merges --all` |
+| 10–11 | Phân công và số commit từng người: chiếu `git shortlog -sne --no-merges origin/main` và bảng chuẩn hoá 36 / 31 / 30 commit (tổng 97 commit không tính merge, snapshot 18/12/2026; cập nhật theo `docs/PhanCong.md`) | Nguyễn Việt Quang | Slide / terminal `git shortlog -sne --no-merges origin/main` |
 | 11–12 | Hạn chế còn lại và hướng phát triển — nói thật: chỉ Android (Client không build web vì upload ảnh dùng `MultipartFile.fromPath`), demo trên emulator do nhóm không có điện thoại thật, Render Free ngủ 15 phút, chưa tích hợp cổng thanh toán tự động (xác nhận biên lai thủ công). Hướng phát triển: VNPay/MoMo, thông báo push, xuất hóa đơn PDF. | Nguyễn Phạm Chí Thành | Slide cuối |
 
 ## Quy tắc demo
@@ -100,11 +100,11 @@
 
 ### Phút 10–11 — Phân công & số commit (Nguyễn Việt Quang)
 
-- Chạy hoặc chiếu kết quả `git shortlog -sne --no-merges --all` + bảng chuẩn hoá trong `docs/PhanCong.md`:
-  - Nguyễn Việt Quang — 29 commit trước A15 (+ commit A15 trong `docs/PhanCong.md`)
-  - Trần Phước Vinh — 31 commit
-  - Nguyễn Phạm Chí Thành — 29 commit
-- Nói: mỗi người đều vượt mốc ≥ 15 commit; ba người phụ trách ba phần (`backend/`, `admin-android/`, `client-flutter/`); các thay đổi A15 đi qua nhánh + Pull Request; bước bật bảo vệ nhánh `main` nằm trong kế hoạch A15 (cập nhật khi hoàn tất).
+- Chạy hoặc chiếu kết quả `git shortlog -sne --no-merges origin/main` + bảng chuẩn hoá trong `docs/PhanCong.md` (snapshot 18/12/2026, `994cf73`, tổng 97 commit không tính 6 commit merge):
+  - Nguyễn Việt Quang — 36 commit (34 `Quang` + 2 `nvquangggit-sys`)
+  - Trần Phước Vinh — 31 commit (30 `Vinh` + 1 `tranphuocvinh205-bit`)
+  - Nguyễn Phạm Chí Thành — 30 commit (27 `ChiThanh` + 2 `nguyenphamchithanh2005-pixel` + 1 `Nguyen Pham Chi Thanh`)
+- Nói: mỗi người đều vượt mốc ≥ 15 commit; ba người phụ trách ba phần (`backend/`, `admin-android/`, `client-flutter/`); các thay đổi A15 đi qua nhánh + Pull Request; nhánh `main` đã bật bảo vệ (cần review + merge PR).
 
 ### Phút 11–12 — Hạn chế & hướng phát triển (Nguyễn Phạm Chí Thành)
 

@@ -25,22 +25,22 @@ Ba nhánh công việc tách theo thư mục repo: `backend/` + `database/` (A),
 
 ## 8.3. Đóng góp mã nguồn
 
-Thống kê bằng `git shortlog -sn origin/main` ngày 17/12/2026 — **87 commit**:
+Thống kê bằng `git shortlog -sne --no-merges origin/main` ngày 18/12/2026 (không tính 6 commit merge của các pull request) — **97 commit**:
 
 | Thành viên | Tài khoản Git | Số commit | Phạm vi |
 |---|---|---:|---|
-| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 29 | `backend/`, `database/`, `docs/` |
-| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 29 | `admin-android/` |
-| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel` | 29 | `client-flutter/`, `khach.js` |
+| A – Nguyễn Việt Quang | `Quang`, `nvquangggit-sys` | 36 | `backend/`, `database/`, `docs/` |
+| B – Trần Phước Vinh | `Vinh`, `tranphuocvinh205-bit` | 31 | `admin-android/` |
+| C – Nguyễn Phạm Chí Thành | `ChiThanh`, `nguyenphamchithanh2005-pixel`, `Nguyen Pham Chi Thanh` | 30 | `client-flutter/`, `khach.js` |
 
 Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, không gộp một commit lớn, để lịch sử phản ánh đúng tiến độ.
 
 ## 8.4. Việc còn lại trước khi nộp
 
-- Đã chụp ảnh minh chứng trên emulator cho hai bộ ca kiểm thử: 16 ảnh Admin + 14 ảnh Client trong `docs/minh-chung/`.
+- Đã chụp ảnh minh chứng trên emulator cho hai bộ ca kiểm thử: 17 ảnh Admin + 14 ảnh Client trong `docs/minh-chung/` (bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` bằng ảnh đăng nhập thật ngày 18/12/2026).
 - Đã quay 2 video demo: `admin-demo.mp4` (2:25) và `client-demo.mp4` (5:41), đều có thuyết minh tiếng Việt.
-- Đã thay APK Admin bằng bản đã vá lỗi trắng màn hình (`trang_thai.xml`), ký lại ngày 14/12/2026 (commit `879de6f`).
-- Đã rà lại bảng tự kiểm 18 mục và bảng phân công ngày 17/12/2026 (chỉ còn mục 18 – gọi thử API ngay trước giờ demo).
+- Đã thay khóa ký Admin sau sự cố lộ khóa cũ (purge lịch sử Git, tạo khóa mới), ký lại APK ngày 17/12/2026 và build lại ngày 18/12/2026 sau khi bỏ 2 dependency `lifecycle-viewmodel`/`lifecycle-livedata` không dùng (6.068.453 bytes).
+- Đã rà lại bảng tự kiểm 18 mục và bảng phân công ngày 17–18/12/2026 (mục 18 – gọi thử API ngay trước giờ demo).
 
 # 9. Tự đánh giá
 
@@ -79,5 +79,5 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 | Thành viên | Điểm tự chấm | Căn cứ |
 |---|---:|---|
 | A – Nguyễn Việt Quang | 9,0 | Backend, CSDL, triển khai và kiểm thử hoàn chỉnh; tài liệu API đầy đủ |
-| B – Trần Phước Vinh | 8,8 | Đủ 12 màn hình, 26 ca kiểm thử, 16 ảnh + video 2:25 (emulator Pixel 6 – API 35) |
+| B – Trần Phước Vinh | 8,8 | Đủ 12 màn hình, 26 ca kiểm thử, 17 ảnh + video 2:25 (emulator Pixel 6 – API 35) |
 | C – Nguyễn Phạm Chí Thành | 8,6 | Đủ 18 màn hình, 21 test, 10 ca thủ công, route khách, 14 ảnh và video 5:41 (emulator Small Phone – API 37) |

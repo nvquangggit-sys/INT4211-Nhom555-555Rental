@@ -46,7 +46,7 @@ $can = @(
     'admin-dang-nhap.png', 'admin-tong-quan.png', 'admin-khu-tro.png',
     'admin-phong.png', 'admin-ghi-chi-so.png', 'admin-dialog-ghi-chi-so.png',
     'admin-hoa-don.png', 'admin-thanh-toan.png', 'admin-su-co.png',
-    'admin-bao-cao.png', 'admin-drawer.png', 'admin-drawer-quanly.png',
+    'admin-bao-cao.png', 'admin-bao-cao-cong-no.png', 'admin-drawer.png', 'admin-drawer-quanly.png',
     'client-trang-chu.png', 'client-tim-phong.png', 'client-hoa-don.png',
     'client-su-co.png', 'client-tai-khoan.png'
 )
