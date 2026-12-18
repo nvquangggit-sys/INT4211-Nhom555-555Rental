@@ -23,7 +23,7 @@
 | 5 | Cả hai app cài bản **release**, không phải bản chạy từ Android Studio | Trần Phước Vinh, Nguyễn Phạm Chí Thành | ☑ `dumpsys package`: `versionName=1.0.0`, `versionCode=1`, chữ ký v2; APK Admin 6 068 453 B (ký lại bằng khóa mới), APK Client 58 012 863 B; xem `docs/minh-chung-a15/release-install.txt` |
 | 6 | Tài khoản đăng nhập đã gõ sẵn hoặc lưu sẵn — không gõ mật khẩu 20 ký tự trước lớp | Cả nhóm | ☑ App Admin có nút điền nhanh `Chủ trọ · chutro@555rental.vn`; App Client có nút `Điền` tài khoản thử `nguoithue01@555rental.vn`; đã bấm thử thành công cả hai app |
 | 7 | Mạng dự phòng: phát 4G từ điện thoại, đã thử kết nối trước | Cả nhóm | ☐ Chưa thử 4G (máy demo là emulator trên laptop); sẽ thử phát 4G từ điện thoại thành viên trước buổi bảo vệ |
-| 8 | Slide mở sẵn, repo GitHub mở sẵn một tab, Supabase mở sẵn một tab | Nguyễn Việt Quang | ☐ Repo GitHub + báo cáo PDF `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` đã sẵn sàng; slide đang hoàn thiện, chốt trước 20/12/2026 |
+| 8 | Slide mở sẵn, repo GitHub mở sẵn một tab, Supabase mở sẵn một tab | Nguyễn Việt Quang | ☐ Repo GitHub, báo cáo đồ án `docs/bao-cao/BaoCao-INT4211-Nhom555.pdf` và báo cáo A15 `docs/bao-cao/BaoCao_LabA15-Nhom555.pdf` đã sẵn sàng; slide đang hoàn thiện, chốt trước 20/12/2026 |
 | 9 | Tắt thông báo trên máy chiếu (Do Not Disturb) | Người trình bày | ☐ Bật Do Not Disturb / tắt thông báo Windows ngay trước khi vào phòng |
 
 > Ghi chú trung thực: các mục đánh dấu ☐ là việc **chưa thực hiện** tại thời điểm chốt kịch bản
@@ -38,7 +38,7 @@
 | 2–6 | **Demo app Admin**: đăng nhập `chutro@555rental.vn` → Tổng quan (60 phòng / 45 đã thuê / 9 trống / 6 đang sửa) → tạo một phòng mới `P999` (Khu trọ 555 Bình Thạnh, 25 m², 3.000.000 đ) → thấy `P999` xuất hiện trong danh sách phòng. | Trần Phước Vinh | Máy 1 — emulator Pixel 6 |
 | 6–9 | **Demo app Client**: đăng nhập `nguoithue01@555rental.vn` → Trang chủ (2 việc cần xử lý, hóa đơn 10/2026 quá hạn 38 ngày còn nợ 1 904 800 đ) → Tìm phòng → thấy đúng phòng `P999` vừa tạo → mở chi tiết → đặt lịch xem phòng; sau đó mở Hóa đơn → chi tiết → màn thanh toán kèm ảnh biên lai. | Nguyễn Phạm Chí Thành | Máy 2 — emulator Pixel Tablet |
 | 9–10 | Điểm nhấn kỹ thuật (gộp cả hai phía): **App Admin** — ghi chỉ số điện nước thông minh (tự lấy chỉ số đầu kỳ từ tháng gần nhất, chặn chỉ số nghịch bằng lỗi 400 đúng ô nhập, cảnh báo tăng vọt khi tiêu thụ > 150% trung bình 3 tháng trước) và phát hành hóa đơn hàng loạt trong một transaction (bỏ qua hợp đồng đã có hóa đơn tháng đó, đưa phòng thiếu chỉ số vào `thieu_chi_so` thay vì làm hỏng cả lô); **App Client** — đặt lịch xem phòng theo quy trình trạng thái, hủy lịch của tôi kèm Hoàn tác (SnackBar), hóa đơn hiển thị đủ 5 khoản + chỉ số, thanh toán kèm ảnh biên lai và chặn gửi trùng bằng cả cờ `_dangGui` ở app lẫn lỗi 409 ở backend | Nguyễn Việt Quang (Admin), Nguyễn Phạm Chí Thành (Client) | Mã nguồn `ChiSoFragment`, `HoaDonFragment`, `backend/src/routes/chu_tro.js`, `client-flutter/lib/ui/screens/booking_screen.dart`, `my_bookings_screen.dart`, `payment_screen.dart`; ảnh `docs/minh-chung/06-loi-400-dien-cuoi.png`, `07-canh-bao-tang-vot.png`, `08-phat-hanh-hoa-don.png`, `client-05b-dat-lich.png`, `client-06-hoan-tac.png`, `client-08-thanh-toan.png` |
-| 10–11 | Phân công và số commit từng người: chiếu `git shortlog -sne --no-merges origin/main` và bảng chuẩn hoá 36 / 31 / 30 commit (tổng 97 commit không tính merge, snapshot 18/12/2026; cập nhật theo `docs/PhanCong.md`) | Nguyễn Việt Quang | Slide / terminal `git shortlog -sne --no-merges origin/main` |
+| 10–11 | Phân công và số commit từng người: chiếu `git shortlog -sne --no-merges origin/main` và bảng chuẩn hoá sau A15: **Quang 40 / Vinh 31 / ChiThanh 32** (103 commit tác giả + 9 commit merge = 112; trước A15 là 29 / 31 / 29) | Nguyễn Việt Quang | Slide / terminal `git shortlog -sne --no-merges origin/main` |
 | 11–12 | Hạn chế còn lại và hướng phát triển — nói thật: chỉ Android (Client không build web vì upload ảnh dùng `MultipartFile.fromPath`), demo trên emulator do nhóm không có điện thoại thật, Render Free ngủ 15 phút, chưa tích hợp cổng thanh toán tự động (xác nhận biên lai thủ công). Hướng phát triển: VNPay/MoMo, thông báo push, xuất hóa đơn PDF. | Nguyễn Phạm Chí Thành | Slide cuối |
 
 ## Quy tắc demo
@@ -100,11 +100,11 @@
 
 ### Phút 10–11 — Phân công & số commit (Nguyễn Việt Quang)
 
-- Chạy hoặc chiếu kết quả `git shortlog -sne --no-merges origin/main` + bảng chuẩn hoá trong `docs/PhanCong.md` (snapshot 18/12/2026, `994cf73`, tổng 97 commit không tính 6 commit merge):
-  - Nguyễn Việt Quang — 36 commit (34 `Quang` + 2 `nvquangggit-sys`)
-  - Trần Phước Vinh — 31 commit (30 `Vinh` + 1 `tranphuocvinh205-bit`)
-  - Nguyễn Phạm Chí Thành — 30 commit (27 `ChiThanh` + 2 `nguyenphamchithanh2005-pixel` + 1 `Nguyen Pham Chi Thanh`)
-- Nói: mỗi người đều vượt mốc ≥ 15 commit; ba người phụ trách ba phần (`backend/`, `admin-android/`, `client-flutter/`); các thay đổi A15 đi qua nhánh + Pull Request; nhánh `main` đã bật bảo vệ (cần review + merge PR).
+- Chạy hoặc chiếu kết quả `git shortlog -sne --no-merges origin/main` + bảng chuẩn hoá trong `docs/PhanCong.md` (số sau A15, sau PR #8):
+  - Nguyễn Việt Quang — **40** commit tác giả (29 trước A15 + 11 A15 thuộc PR #1–#4 và #8; 49 nếu tính cả 9 commit merge)
+  - Trần Phước Vinh — **31** commit
+  - Nguyễn Phạm Chí Thành — **32** commit (29 trước A15 + 3 commit thuộc PR #5–#7)
+- Nói: tổng 103 commit tác giả + 9 commit merge = 112 commit trên `origin/main`; mỗi người đều vượt mốc ≥ 15 commit; ba người phụ trách ba phần (`backend/`, `admin-android/`, `client-flutter/`); các thay đổi A15 đi qua 8 nhánh + Pull Request (#1–#8; PR #5–#7 phía App Client, PR #8 chốt báo cáo A15), đã bật branch protection cho `main` (yêu cầu PR + 1 phê duyệt, chặn force-push/xóa nhánh — `docs/minh-chung-a15/branch-protection.json`), và đã gỡ một xung đột thật ở `docs/KichBanDemo.md` (PR #3/#4 — `xung-dot-*.txt`).
 
 ### Phút 11–12 — Hạn chế & hướng phát triển (Nguyễn Phạm Chí Thành)
 
@@ -124,7 +124,8 @@
 | Ai được gọi API xóa? | Kiểm tra vai trò ở **backend**: middleware `xacThuc` + `choPhep('CHU_TRO')` trên route `DELETE`; `QUAN_LY`/`NGUOI_THUE` nhận **403**. Ẩn nút ở app chỉ là lớp giao diện. | Mở `backend/src/middleware/auth.js` và `backend/src/routes/chu_tro.js` dòng `router.delete('/khu-tro/:id', xacThuc, choPhep('CHU_TRO'), …)`; gọi thử bằng token `quanly`. |
 | Dữ liệu tiếng Việt có dấu hiển thị thế nào? | Toàn bộ dùng UTF-8 từ PostgreSQL → JSON → app; dữ liệu thật có dấu "Khu trọ 555 Bình Thạnh", "Nguyễn Văn Chủ", "Hóa đơn tháng 10/2026". | Mở danh sách khu trọ / hóa đơn trên app hoặc gọi `GET /khu-tro`; xem `docs/minh-chung-a15/api-data-counts.txt`. |
 | Người nào làm phần nào? | Quang: backend + CSDL + triển khai; Vinh: App Admin Android; Thành: App Client Flutter. | Chạy `git shortlog -sne --no-merges --all` hoặc mở GitHub → Insights → Contributors; `docs/PhanCong.md`. |
-| Ba người sửa chung một tệp thì xử lý xung đột ra sao? | **Kế hoạch xung đột thật ở A15** (minh chứng sẽ chốt sau khi thực hiện): nhánh `docs/a15-kich-ban-vinh` và `docs/a15-kich-ban-thanh` cùng sửa dòng "Điểm nhấn kỹ thuật" của `docs/KichBanDemo.md`; nhánh Vinh merge trước, nhánh Thành `git pull origin main` → xung đột; nhóm **gộp cả hai ý** (không chọn một bên), chạy lại, commit merge và mở PR. | `docs/minh-chung-a15/xung-dot-*.txt`, `git-history-graph.png`; các PR xung đột trên GitHub (bổ sung sau khi thực hiện) |
+| Ba người sửa chung một tệp thì xử lý xung đột ra sao? | **Đã xảy ra thật ở A15**: nhánh `docs/a15-kich-ban-vinh` và `docs/a15-kich-ban-thanh` cùng sửa dòng 9–10 "Điểm nhấn kỹ thuật" của `docs/KichBanDemo.md`. PR #3 (phía Admin) merge trước `5060d75`; nhánh Thành chạy `git pull --no-rebase origin main` lúc 12:55:35 ngày 18/12/2026 → Git báo `CONFLICT (content)` đúng dòng 40–44; nhóm **gộp cả hai ý** (không chọn một bên), kiểm tra `git diff --check` rỗng, commit merge `134b0e9` có 2 nhánh cha (`ca4f4b6` + `5060d75`), rồi merge PR #4 `8c7a7a2`. | `docs/minh-chung-a15/xung-dot-01-dau-xung-dot.txt`, `xung-dot-02-da-go.txt`, `xung-dot-03-lich-su-sau-khi-go.txt`, `git-history-graph.png`; PR #3 và #4 trên GitHub. |
+| Nhóm có ai push thẳng vào `main` được không? | Đã bật **branch protection** cho `main`: bắt buộc Pull Request + 1 phê duyệt, bắt buộc giải quyết hội thoại, cấm force-push và xóa nhánh. `enforce_admins: false` để nhóm trưởng vẫn merge được PR cuối bằng quyền admin khi nhóm chỉ có một tài khoản GitHub thao tác thật; mọi thay đổi A15 đều đi qua PR #1–#8 (PR #5–#7 do tài khoản đồng đội Nguyễn Phạm Chí Thành thực hiện). | `docs/minh-chung-a15/branch-protection.json` (phản hồi GET thật từ GitHub API), `git-history.txt`. |
 | App mất mạng thì sao? | Hiện trạng thái lỗi có nút **Thử lại**, không văng app; dữ liệu đã tải vẫn giữ. | Bật chế độ máy bay trên emulator rồi kéo tải lại; ảnh `docs/minh-chung/13-mat-mang.png` (Admin), `docs/minh-chung/client-11-mat-mang.png` (Client). |
 | Render ngủ 15 phút thì sao? | Gọi `/health` trước 5 phút để đánh thức; app đặt timeout 90 giây và báo "máy chủ đang khởi động" + nút Thử lại. | Mở `backend/src/index.js` + `ApiClient` (timeout 90s) hoặc `docs/minh-chung/13-mat-mang.png`. |
 | Dữ liệu mẫu bao nhiêu bản ghi? Có phải dữ liệu thật? | 1 008 dòng trong 10 bảng trên Supabase production (48 người dùng, 60 phòng, 45 hợp đồng, 318 chỉ số, 270 hóa đơn, 236 thanh toán, 15 sự cố, 10 lịch xem); có dấu tiếng Việt đầy đủ. | `docs/minh-chung-a15/api-data-counts.txt` và `GET /bao-cao/tong-quan`. |
@@ -157,3 +158,7 @@ Cho một thành viên **không viết phần đó** đóng vai hội đồng v�
 | Điểm nhấn ghi chỉ số / cảnh báo | `docs/minh-chung/06-loi-400-dien-cuoi.png`, `07-canh-bao-tang-vot.png`, `08-phat-hanh-hoa-don.png`; `admin-demo.mp4` cảnh 3–5 (0:24–1:00) |
 | Mất mạng | `docs/minh-chung/13-mat-mang.png`, `docs/minh-chung/client-11-mat-mang.png` |
 | Video toàn phần | `docs/minh-chung/admin-demo.mp4` (2:25), `docs/minh-chung/client-demo.mp4` (5:41) |
+| Lịch sử Git có nhánh merge | `docs/minh-chung-a15/git-history-graph.png`, `docs/minh-chung-a15/git-history.txt` |
+| Xung đột thật đã gỡ | `docs/minh-chung-a15/xung-dot-01-dau-xung-dot.txt`, `xung-dot-02-da-go.txt`, `xung-dot-03-lich-su-sau-khi-go.txt` |
+| Bảo vệ nhánh `main` | `docs/minh-chung-a15/branch-protection.json` |
+| Báo cáo Lab A15 | `docs/bao-cao/BaoCao_LabA15-Nhom555.pdf` / `.docx` |

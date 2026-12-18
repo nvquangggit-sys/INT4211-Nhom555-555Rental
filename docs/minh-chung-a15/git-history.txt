@@ -1,0 +1,61 @@
+MINH CHUNG A15 - LICH SU GIT THAT (chup ngay 18/12/2026)
+Lenh: git log --oneline --graph --all --decorate -30
+==============================================================================
+*   8c7a7a2 (HEAD -> main, origin/main, origin/HEAD) Merge pull request #4 from nvquangggit-sys/docs/a15-kich-ban-thanh
+|\  
+| * 9f1ff37 (origin/docs/a15-kich-ban-thanh, docs/a15-kich-ban-thanh) docs: them minh chung lich su sau khi go xung dot
+| *   134b0e9 docs: gop diem nhan Admin va Client trong kich ban
+| |\  
+| |/  
+|/|   
+* |   5060d75 Merge pull request #3 from nvquangggit-sys/docs/a15-kich-ban-vinh
+|\ \  
+| * | 7c0ee4a (origin/docs/a15-kich-ban-vinh, docs/a15-kich-ban-vinh) docs: bo sung diem nhan Admin vao kich ban demo
+|/ /  
+| * ca4f4b6 docs: bo sung diem nhan Client vao kich ban demo
+|/  
+*   a053e89 Merge pull request #2 from nvquangggit-sys/docs/a15-readme
+|\  
+| * 6a22fca (origin/docs/a15-readme, docs/a15-readme) docs: bo sung muc Lab A15 vao README
+|/  
+*   2df6e97 Merge pull request #1 from nvquangggit-sys/docs/a15-sprint-review
+|\  
+| * d6b7b88 (origin/docs/a15-sprint-review, docs/a15-sprint-review) docs: them minh chung API va cai dat ban release A15
+| * 624aa75 docs: them kich ban demo 12 phut cho nhom 555
+| * 19f32d7 docs: them bien ban sprint review va bang phan cong A15
+|/  
+* 98d85bb docs: ra soat phan B, bo dependency thua, ky lai APK, bo sung minh chung 17 anh
+* 49fc274 Thay khoa ky Admin sau khi lo khoa cu, ky lai APK va cap nhat huong dan
+* 3d03073 docs: ra soat cuoi, chot so commit 87 va sua minh chung
+* 9e25b6e docs: dong bo bao cao voi minh chung Admin/Client tren emulator
+* ff8fbba docs: cap nhat so commit 84 tren origin/main
+* b907d85 fix(client): sua nhan ngay hop dong, chup lai anh 09, dong bo tai lieu minh chung
+* ba27031 feat(client): hoan thien C1-C6, anh minh chung va video demo
+* 3885fc0 Thoat ky tu pipe trong regex de bang kiem thu khong bi vo
+* ad52bff Sua lai muc luc anh minh chung cho dung so hieu muc 5
+* d751c40 Ra soat phan B: sua so lieu kiem thu, anh minh chung va checklist
+* e081080 Sua ghi chu video Client trong README minh chung
+* 5556a74 Hoan thien video demo Admin va minh chung Client
+* 86e06d3 Vá lỗi trắng màn hình, ký lại APK và bổ sung minh chứng Admin
+* 1162d70 Chot ty le cong viec mac dinh 34/33/33
+* b9efd5e Cap nhat phan cong va tien do dong gop theo git that
+* 9c6e7cf Hoan thien phan A: chot quyen lich xem, dong bo bao cao va phu luc
+* 6ff63ae Hoan thien bao cao 9 muc, phu luc day du va phan viec thanh vien A
+* e1e618f docs(client): doi chieu lai API that, sua so lieu kiem thu va bo sung minh chung
+
+Tong so commit tren origin/main: 101
+
+Cac commit merge (git log --merges --oneline --decorate):
+8c7a7a2 (HEAD -> main, origin/main, origin/HEAD) Merge pull request #4 from nvquangggit-sys/docs/a15-kich-ban-thanh
+134b0e9 docs: gop diem nhan Admin va Client trong kich ban
+5060d75 Merge pull request #3 from nvquangggit-sys/docs/a15-kich-ban-vinh
+a053e89 Merge pull request #2 from nvquangggit-sys/docs/a15-readme
+2df6e97 Merge pull request #1 from nvquangggit-sys/docs/a15-sprint-review
+
+git shortlog -sne --no-merges --all:
+    34	Quang <nvquang.ggit@gmail.com>
+    30	Vinh <tranphuocvinh205@gmail.com>
+    27	ChiThanh <nguyenphamchithanh2005@gmail.com>
+     2	nguyenphamchithanh2005-pixel <nguyenphamchithanh2005@gmail.com>
+     2	nvquangggit-sys <nvquang.ggit@gmail.com>
+     1	tranphuocvinh205-bit <tranphuocvinh205@gmail.com>

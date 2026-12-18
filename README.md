@@ -492,24 +492,39 @@ Chi tiết lỗi thường gặp (IPv6, SSL, 502, Render ngủ) xem mục 6 củ
 | [`docs/cau-hoi-bao-ve-admin.md`](docs/cau-hoi-bao-ve-admin.md) | 6 câu hỏi bảo vệ phần Admin |
 | [`docs/cau-hoi-bao-ve-client.md`](docs/cau-hoi-bao-ve-client.md) | 10 câu hỏi bảo vệ phần Client |
 | [`docs/checklist-18-muc.md`](docs/checklist-18-muc.md) | Checklist 18 mục trước khi nộp |
+[`docs/bao-cao/README.md`](docs/bao-cao/README.md) | Chỉ mục các bản báo cáo đồ án và báo cáo Lab A15 |
+[`docs/bao-cao/BaoCao_LabA15-Nhom555.pdf`](docs/bao-cao/BaoCao_LabA15-Nhom555.pdf) / `.docx` | Báo cáo Lab A15 (51 trang): sprint review, Git, dữ liệu thật, bản release, kịch bản bảo vệ |
 | [`client-flutter/README.md`](client-flutter/README.md) | Cấu trúc, API sử dụng, test, build APK Client |
 | [`backend/README.md`](backend/README.md) | Cài đặt backend, endpoint phía khách, mã lỗi |
 
 ## Lab A15 — Sprint review & làm việc chung trên Git
 
-Bài lab nhóm A15 (sprint cuối, 12/12 – 18/12/2026) được lưu đầy đủ trong repo:
+Bài lab nhóm A15 (sprint cuối 12/12 – 18/12/2026, họp sprint review lúc 11h00 ngày 18/12/2026) được lưu đầy đủ trong repo:
 
 | Tài liệu / minh chứng | Nội dung |
 |---|---|
-| [`docs/BienBanSprint.md`](docs/BienBanSprint.md) | Biên bản sprint review theo mẫu bảng 23: cam kết → kết quả, demo, số liệu sprint, việc chưa xong & lý do, cam kết sprint tới, rút kinh nghiệm |
-| [`docs/KichBanDemo.md`](docs/KichBanDemo.md) | Kịch bản demo bảo vệ 12 phút theo mẫu bảng 30: 9 việc chuẩn bị, dàn bài từng phút, quy tắc demo, Q&A, chấm thử 2 lượt |
-| [`docs/PhanCong.md`](docs/PhanCong.md) | Phân công kèm số commit thật từng người (trước A15: Quang 29 / Vinh 31 / ChiThanh 29 — ≥15 commit/người) |
-| [`docs/minh-chung-a15/`](docs/minh-chung-a15/README.md) | Đếm dữ liệu thật qua API (1 008 dòng / 10 bảng), cài 2 APK release lên 2 emulator, ảnh chụp đăng nhập thật |
+| [`docs/BienBanSprint.md`](docs/BienBanSprint.md) | Biên bản sprint review theo mẫu bảng 23: cam kết → kết quả, demo, số liệu sprint, việc chưa xong & lý do thật, cam kết sprint tới, rút kinh nghiệm |
+| [`docs/KichBanDemo.md`](docs/KichBanDemo.md) | Kịch bản demo bảo vệ 12 phút theo mẫu bảng 30: 9 việc chuẩn bị, dàn bài từng phút, 5 quy tắc demo, 14 câu Q&A, kế hoạch 2 lượt tập (ghi rõ chưa thực hiện tại 18/12/2026) và phương án dự phòng |
+| [`docs/PhanCong.md`](docs/PhanCong.md) | Phân công kèm số commit thật từng người: **40 / 31 / 32** commit tác giả (Quang / Vinh / ChiThanh), đều vượt mốc ≥ 15 commit/người; 9 commit merge báo cáo riêng; tổng 103 tác giả + 9 merge = 112 commit |
+| [`docs/minh-chung-a15/`](docs/minh-chung-a15/README.md) | 15 tệp minh chứng: `api-data-counts.txt` (1 008 dòng / 10 bảng), `release-install.txt` + 6 ảnh cài bản release trên Pixel 6 và Pixel Tablet, `git-history-graph.png` + `git-history.txt`, `branch-protection.json`, `xung-dot-01/02/03.txt` |
+| [`docs/bao-cao/BaoCao_LabA15-Nhom555.pdf`](docs/bao-cao/BaoCao_LabA15-Nhom555.pdf) / `.docx` | Báo cáo Lab A15 (51 trang, 35 bảng, 13 hình): toàn bộ nội dung A15, số liệu thật và 4 phụ lục minh chứng |
 
-Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng → Pull Request → merge vào `main`
-(không đẩy thẳng). Commit theo quy ước `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `test:`, `chore:`,
-câu lệnh dạng mệnh lệnh, dưới 60 ký tự, không dấu tiếng Việt.
-PR đầu tiên đã merge: **#1** `docs/a15-sprint-review` → `main` (`2df6e97`, 18/12/2026).
+Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng → Pull Request → merge vào `main` (không đẩy thẳng). Commit theo quy ước `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `test:`, `chore:`, câu lệnh dạng mệnh lệnh, dưới 60 ký tự, không dấu tiếng Việt. Đã merge 8 Pull Request vào `main`:
+
+| PR | Nhánh | Nội dung chính | Merge |
+|---|---|---|---|
+| #1 | `docs/a15-sprint-review` | Biên bản sprint, bảng phân công, kịch bản demo 12 phút, dữ liệu thật, cài bản release | `2df6e97` |
+| #2 | `docs/a15-readme` | Mục Lab A15 trong README.md | `a053e89` |
+| #3 | `docs/a15-kich-ban-vinh` | Điểm nhấn phía Admin trong dòng 9–10 `docs/KichBanDemo.md` | `5060d75` |
+| #4 | `docs/a15-kich-ban-thanh` | Điểm nhấn phía Client; xung đột Git thật lúc 12:55:35 18/12/2026 ở dòng 9–10 `docs/KichBanDemo.md`, gộp cả hai phía tại merge commit `134b0e9` (hai nhánh cha `ca4f4b6` + `5060d75`) | `8c7a7a2` |
+| #5 | `docs/c-bo-mat-khau-keystore-client` | Bỏ mật khẩu demo khóa ký, xác nhận keystore Client ngoài lịch sử (tác giả `Nguyen Pham Chi Thanh`) | `994cf73` |
+| #6 | `docs/dong-bo-bao-cao-18-12` | Đồng bộ báo cáo 18/12 (97 commit, 17 ảnh Admin, TC-A18/A23), regenerate PDF/DOCX (tác giả `ChiThanh`) | `0f6521f` |
+| #7 | `docs/c-loc-san-tai-lieu-18-12` | Lọc sàn tài liệu Client, sửa comment định dạng, regenerate báo cáo 18/12 (tác giả `ChiThanh`) | `b9b9056` |
+| #8 | `docs/a15-minh-chung-bao-cao` | Chốt biên bản/phân công/kịch bản; thêm lịch sử Git, phản hồi branch protection, báo cáo A15 DOCX/PDF; cập nhật README và chỉ mục báo cáo | PR #8 (4 commit `docs:` của Quang) |
+
+- **Bảo vệ nhánh `main`:** bật branch protection — bắt buộc Pull Request + 1 phê duyệt, tự hủy phê duyệt cũ khi có commit mới (`dismiss_stale_reviews`), bắt buộc giải quyết hội thoại, cấm force-push và xóa nhánh. Phản hồi GET thật lưu tại `docs/minh-chung-a15/branch-protection.json`. `enforce_admins: false` là lựa chọn có chủ đích vì nhóm chỉ có một tài khoản GitHub thao tác thật; mọi thay đổi vẫn đi qua PR #1–#8 (PR #5–#7 do tài khoản đồng đội Nguyễn Phạm Chí Thành thực hiện).
+- **Lịch sử Git cuối trên `origin/main`:** **112 commit** = 103 commit tác giả (Nguyễn Việt Quang 40, Trần Phước Vinh 31, Nguyễn Phạm Chí Thành 32) + 9 commit merge (8 merge PR #1–#8 + 1 merge gỡ xung đột `134b0e9`); tổng gồm merge: 49 / 31 / 32. Ảnh `docs/minh-chung-a15/git-history-graph.png` và `git-history.txt` được chụp lúc 12h58 ngày 18/12/2026 (sau PR #4, trước PR #5–#8: 101 commit, 4 nhánh đã merge) — giữ nguyên mốc thật, không chỉnh sửa lại.
+- **Việc chưa làm tại 18/12/2026:** tập trọn vẹn kịch bản demo 2 lượt có bấm đồng hồ, chốt slide bảo vệ và thử mạng 4G dự phòng; kế hoạch 20–21/12/2026 và người phụ trách được ghi rõ trong `docs/BienBanSprint.md`, `docs/KichBanDemo.md` và mục 6.6 của báo cáo A15.
 
 ## Bảo mật
 

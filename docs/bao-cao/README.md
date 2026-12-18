@@ -1,6 +1,6 @@
 # Báo cáo đồ án INT4211 – Nhóm 555
 
-Thư mục này chứa báo cáo cuối kỳ của nhóm, xuất thành hai bản từ cùng một bộ nguồn markdown.
+Thư mục này chứa báo cáo cuối kỳ của nhóm (hai bản xuất từ cùng một bộ nguồn markdown) và báo cáo thực hành Lab A15.
 
 ## Hai bản báo cáo
 
@@ -13,12 +13,23 @@ Cả hai bản dùng chung một chuẩn trình bày: Times New Roman 13 pt, gi�
 
 Bản chính lược bớt các mục chi tiết (mô tả từng màn hình, từng nhóm test, nhật ký commit) và tăng mật độ trình bày để nằm trong giới hạn trang; bản phụ lục giữ nguyên nội dung gốc để tra cứu khi bảo vệ.
 
+## Báo cáo Lab A15
+
+| Tệp | Số trang | Dùng để |
+|---|---:|---|
+| `BaoCao_LabA15-Nhom555.pdf` / `.docx` | 51 | Báo cáo thực hành Lab A15: sprint review theo mẫu bảng 23, quy trình Git và 8 Pull Request (#1–#8), xung đột Git thật, branch protection, tiến độ tuần 13, dữ liệu thật 1 008 dòng, cài bản release, kịch bản bảo vệ 12 phút |
+
+Báo cáo Lab A15 dùng cùng chuẩn trình bày với hai bản đồ án (A4, Times New Roman 13 pt, giãn dòng 1,5, lề 3 / 2 / 2,5 / 2,5 cm, bảng 10 pt, khối mã Consolas 9,5 pt) và gồm: bìa, mục lục 2 trang, 9 mục nội dung, tài liệu tham khảo, 4 phụ lục A–D, 35 bảng và 13 hình. Nguồn số liệu là lịch sử Git thật của repo (sau PR #8: 112 commit = 103 commit tác giả + 9 commit merge), thư mục [`docs/minh-chung-a15/`](../minh-chung-a15/README.md) và API production ngày 18/12/2026; các việc chưa làm tại 18/12/2026 (tập demo 2 lượt, chốt slide, thử 4G) được ghi rõ là chưa xong kèm kế hoạch 20–21/12/2026.
+
+Tệp DOCX được dựng bằng python-docx (bìa, mục lục tự động cập nhật, bảng, khối mã, ảnh); mục lục và số trang được cập nhật bằng Microsoft Word 16 qua COM rồi xuất PDF (A4) — kiểm tra lại bằng PyMuPDF: 51 trang, 13 hình, 35 bảng đánh số, khớp số trang mục lục.
+
 ## Cấu trúc
 
 ```text
 docs/bao-cao/
 ├── BaoCao-INT4211-Nhom555.docx / .pdf      # bản chính 33 trang
 ├── PhuLuc-BaoCao-INT4211-Nhom555.docx/.pdf # bản đầy đủ 95 trang
+├── BaoCao_LabA15-Nhom555.docx / .pdf       # báo cáo thực hành Lab A15, 51 trang
 ├── BAO_CAO_CHINH.md                       # nguồn bản chính (viết tay, ~7.762 từ)
 ├── BAO_CAO_TONG_HOP.md                    # nguồn bản đầy đủ (16 mục, ~23.420 từ)
 ├── nguon-8-9-rut-gon.md                   # bản nháp mục 8–9, giữ để tham khảo
