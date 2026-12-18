@@ -643,7 +643,7 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 
 ## 9.1. Kết quả đạt được
 
-- Hệ thống chạy thật trên Internet: API tại `https://rental-nhom555-api.onrender.com`, CSDL PostgreSQL trên Supabase, hai app Android cài từ APK release và đã chạy trên emulator (Pixel 6 API 35 và Small Phone API 37).
+- Hệ thống chạy thật trên Internet: API tại `https://rental-nhom555-api.onrender.com`, CSDL PostgreSQL trên Supabase, hai app Android cài từ APK release và đã chạy trên emulator (Pixel 6 API 34 và Small Phone API 37).
 - Nghiệp vụ trọn vòng: khu trọ → phòng → hợp đồng → ghi chỉ số → phát hành hóa đơn → thanh toán → báo cáo; phía khách có tìm phòng, đặt lịch, xem hóa đơn, gửi biên lai, báo sự cố.
 - 88 ca kiểm thử backend, 36 ca kiểm thử thủ công trên app (26 Admin + 10 Client), 21 test tự động Flutter, CI chạy `flutter analyze` + `flutter test` mỗi lần push; tài liệu đầy đủ (`README.md`, `backend/api.md` 19 mục, kịch bản video, bộ câu hỏi bảo vệ).
 
