@@ -1467,7 +1467,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 
 > Thời điểm kiểm thử: **13–14/12/2026** (26 ca chạy ngày 13/12; ngày 14/12 quay video và kiểm lại API). Ngày **18/12/2026** cài lại APK ký khóa mới, kiểm tra đăng nhập và đối chiếu lại số liệu API.
 > Môi trường: API Render `https://rental-nhom555-api.onrender.com/`, APK release `555Rental-Admin-v1.0.0.apk` (ký lại 17/12/2026 bằng khóa mới sau khi thu hồi khóa cũ bị lộ, build lại 18/12/2026 sau khi bỏ 2 dependency lifecycle không dùng; mã nguồn không đổi), `minSdk 24`.
-> Thiết bị kiểm thử: **emulator Pixel 6 – Android 15 (API 35), 1080×2400, 420 dpi** (không phải điện thoại thật). Ảnh minh chứng nằm trong `docs/minh-chung/`.
+> Thiết bị kiểm thử: **emulator Pixel 6 – Android 14 (API 34), 1080×2400, 420 dpi** (không phải điện thoại thật). Ảnh minh chứng nằm trong `docs/minh-chung/`.
 > Các mã `400/401/403/404/409` được gọi thật bằng `curl.exe` trên API Render; các ca giao diện được thao tác trực tiếp trên app và chụp màn hình.
 
 ## 9.1. Bảng 26 ca kiểm thử
@@ -1530,7 +1530,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 - TC-A10 ghi `[]` đúng thời điểm 13/12; hiện gọi lại `GET /chi-so-dien-nuoc?thang=2026-12` thấy 3 bản ghi demo nêu trên, không phải lỗi.
 - Số liệu TC-A22/TC-A23 đã kiểm lại ngày 14/12/2026 khớp API: `/bao-cao/doanh-thu?tuThang=2026-07&denThang=2026-12` trả `tong` 672.161.600 / 494.408.000 / 177.753.600 / 180 hóa đơn; `/bao-cao/cong-no` (không tham số) trả 216.141.000 đ / 74 hóa đơn. Tham số `thang` của `/bao-cao/doanh-thu` chỉ lọc `theo_thang`, không lọc `tong`/`theo_khu`, nên app dùng `tuThang`/`denThang` cho kỳ báo cáo 6 tháng.
 - Phòng `P999` được thêm rồi xóa ngay trong cùng buổi để chứng minh liên thông Admin → Client, nên số phòng cuối cùng vẫn là 60.
-- Toàn bộ thao tác giao diện chạy trên **emulator Pixel 6 – Android 15 (API 35)**; không có điện thoại thật trong nhóm. Các mã lỗi API được kiểm tra độc lập bằng `curl.exe`.
+- Toàn bộ thao tác giao diện chạy trên **emulator Pixel 6 – Android 14 (API 34)**; không có điện thoại thật trong nhóm. Các mã lỗi API được kiểm tra độc lập bằng `curl.exe`.
 - **Thay khóa ký APK (17/12/2026):** khóa ký cũ từng bị commit nhầm vào lịch sử Git nên đã bị thu hồi: purge toàn bộ lịch sử, thêm đúng `.gitignore` (`admin-android/keystore/`, `admin-android/keystore.properties`), tạo khóa mới (mật khẩu ngẫu nhiên chỉ lưu ngoài repo trong `keystore.properties`), rồi build lại và ký lại APK. Ngày 18/12/2026 build lại lần nữa sau khi bỏ 2 dependency `lifecycle-viewmodel`/`lifecycle-livedata` không dùng (mã nguồn không đổi), gỡ bản cũ và cài lại trên emulator, đăng nhập `chutro` thành công, không còn trắng màn hình. Máy/emulator nào đã cài bản ký khóa cũ phải `adb uninstall com.nhom555.rentaladmin` trước khi cài bản mới.
 - **Chụp bổ sung 18/12/2026:** thay `02-dang-nhap.png` (ảnh cũ là màn hình chờ của launcher) bằng ảnh đăng nhập thật đã nhập `chutro@555rental.vn`; bổ sung `12b-bao-cao-cong-no.png` cho TC-A23. Ảnh `05-ghi-chi-so.png` giữ trạng thái đã nhập 2100/190 như mô tả TC-A11/TC-A25; ảnh `09-chi-tiet-hoa-don.png` là hóa đơn id 91 Thủ Đức khớp TC-A18.
 - **Đối chiếu API ngày 17/12/2026:** `/health` → `200` (`"db":"ok"`); đăng nhập `chutro` → token 243 ký tự; `/bao-cao/tong-quan` → phòng 60/45/9/6, sự cố mới 8, đang xử lý 4; `/bao-cao/doanh-thu?tuThang=2026-07&denThang=2026-12` → 672.161.600 / 494.408.000 / 177.753.600 / 180; `/bao-cao/cong-no` → 216.141.000 đ / 74 hóa đơn (25 + 27 + 22); `/bao-cao/tieu-thu-bat-thuong?thang=2026-10` → đúng 5 phòng 110, 108, 106, 115, 101; token `quanly` gọi `/bao-cao/doanh-thu` → `403`. Sự cố mới tăng từ 5 (13/12) lên 8 (17/12) do dữ liệu phát sinh trong các lần kiểm thử sau; ảnh `03-tong-quan.png` vẫn là ảnh chụp ngày 13/12.
@@ -1732,7 +1732,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 | 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu | ✅ |
 | 18 | APK release | Ký keystore, `app-release.apk` 6.1 MB | ✅ |
 | 19 | Tài liệu báo cáo | Mục 2, 5, 9, 12, 15 + README + Q&A | ✅ |
-| 20 | Ảnh chụp màn hình minh chứng | Đã chụp 17 ảnh Admin trên emulator Pixel 6 – API 35 (bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` ngày 18/12/2026) và quay video `admin-demo.mp4` (2:25, 14 cảnh) | ✅ |
+| 20 | Ảnh chụp màn hình minh chứng | Đã chụp 17 ảnh Admin trên emulator Pixel 6 – API 34 (bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` ngày 18/12/2026) và quay video `admin-demo.mp4` (2:25, 14 cảnh) | ✅ |
 
 ## 12.4. Commit cá nhân
 
@@ -1753,13 +1753,13 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 | Ảnh biên lai có URL tương đối | Môi trường local không có `PUBLIC_BASE_URL` | `Anh.duongDan()` ghép `BASE_URL` nếu URL bắt đầu bằng `/` |
 | Xoay màn hình mất bộ lọc | Activity/Fragment bị tạo lại | `android:configChanges` để không tạo lại Activity; kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi |
 | Token hết hạn giữa chừng | JWT 7 ngày | `ApiCallback` bắt `401` → xóa phiên → về Login |
-| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi** để cài APK, chạy 26 ca và chụp ảnh; báo cáo ghi rõ là emulator |
+| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 14 (API 34), 1080×2400 @420dpi** để cài APK, chạy 26 ca và chụp ảnh; báo cáo ghi rõ là emulator |
 
 ## 12.6. Việc còn lại trước khi nộp
 
-- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 9~~ → **đã xong**: 17 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; bổ sung 18/12/2026: thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png`).
+- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 9~~ → **đã xong**: 17 ảnh trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 34; bổ sung 18/12/2026: thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png`).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong bảng 9.1.
-- ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
+- ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 34, có cảnh liên thông Admin thêm `P999` → Client thấy).
 - Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md` (phần B đã xong mục 7, 9, 10, 11).
 
 # 13. Phân công và tiến độ (phần Thành viên C)
@@ -1919,7 +1919,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 | Không mất dữ liệu khi xoay | Đạt | `configChanges` ở 3 Activity + `onSaveInstanceState` ở login, main, hóa đơn, chỉ số |
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
-| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – Android 15 (API 35), đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
+| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – Android 14 (API 34), đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk`; `apksigner verify` đạt, chữ ký v2 |
 
 ## 15.2. Điểm làm tốt
 
@@ -1931,7 +1931,7 @@ Ngoài ảnh, `docs/minh-chung/client-demo.mp4` (5:41, 1080×1920, 30 fps, thuy�
 
 ## 15.3. Hạn chế
 
-1. **Ảnh minh chứng chụp trên emulator**: nhóm không có điện thoại thật nên ảnh và video được chụp/quay trên **emulator Pixel 6 – Android 15 (API 35)**, 1080×2400 @420dpi; báo cáo ghi rõ thiết bị là emulator.
+1. **Ảnh minh chứng chụp trên emulator**: nhóm không có điện thoại thật nên ảnh và video được chụp/quay trên **emulator Pixel 6 – Android 14 (API 34)**, 1080×2400 @420dpi; báo cáo ghi rõ thiết bị là emulator.
 2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + Postman.
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.

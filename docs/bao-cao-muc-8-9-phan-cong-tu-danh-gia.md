@@ -52,8 +52,8 @@
 | 17 | Xoay màn hình | `configChanges` giữ nguyên Activity/form/dialog; `onSaveInstanceState` lưu bộ lọc, email, mục menu; dialog Ghi chỉ số có `layout-land` riêng và khôi phục chỉ số sau khi xoay | ✅ |
 | 18 | APK release | Ký keystore riêng (alias `nhom555`), `app-release.apk` 6.068.453 bytes; ký lại 17/12/2026 bằng khóa mới sau khi thu hồi khóa cũ bị lộ, build lại 18/12/2026 (bỏ 2 dependency lifecycle không dùng); `apksigner verify` v2 đạt, cert SHA-256 `50:A8:F1:…:8F:3C` | ✅ |
 | 19 | Tài liệu báo cáo | Mục 2, 5, 7 (26 ca), 8, 9 + README + Q&A | ✅ |
-| 20 | Ảnh chụp màn hình minh chứng | 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` ngày 18/12/2026) | ✅ |
-| 21 | Video demo phần B | `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 | ✅ |
+| 20 | Ảnh chụp màn hình minh chứng | 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 34; bổ sung `12b-bao-cao-cong-no.png` và thay `02-dang-nhap.png` ngày 18/12/2026) | ✅ |
+| 21 | Video demo phần B | `docs/minh-chung/admin-demo.mp4` 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 34 | ✅ |
 
 ## 8.4. Commit cá nhân
 
@@ -75,16 +75,16 @@
 | APK cài xong mở ra trắng màn hình | Layout gốc `trang_thai.xml` đặt nền đè lên nội dung; thanh công cụ vẽ sau `setContentView` | Bỏ `android:background` ở root, cho khối tải/lỗi/rỗng `wrap_content` + căn giữa; vá edge-to-edge bằng `Insets` (`GiaoDien.neThanhCongCu`) |
 | Xoay ngang, dialog Ghi chỉ số bị cắt cụt | Activity không tạo lại (`configChanges`) nên cửa sổ giữ kích thước dọc; bàn phím ảo làm cửa sổ đo lại | Lưu tạm phòng/tháng/4 chỉ số → đóng hộp thoại → mở lại theo hướng mới, dùng `layout-land/dialog_chi_so.xml` dồn 4 ô vào một hàng |
 | Token hết hạn giữa chừng | JWT 7 ngày | `ApiCallback` bắt `401` → xóa phiên → về Login |
-| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi** để cài APK và chụp ảnh; báo cáo ghi rõ là emulator, không nhận là máy thật |
+| Không có điện thoại thật | Nhóm chỉ có laptop | Dùng **emulator Pixel 6 – Android 14 (API 34), 1080×2400 @420dpi** để cài APK và chụp ảnh; báo cáo ghi rõ là emulator, không nhận là máy thật |
 | Quay video xoay ngang bị méo/sai chiều | `screenrecord --size 1600×720` xoay khung hình sai khi emulator đổi hướng | Quay cảnh ngang ở độ phân giải gốc 2400×1080 rồi thu nhỏ vào khung dọc (viền đen trên/dưới), phần dọc quay riêng rồi ghép |
 | Không có micro thu lời thoại | Chỉ quay màn hình bằng `adb` | Thu lời thoại bằng **TTS tiếng Việt (Microsoft An – vi-VN)**, ghép với hình bằng ffmpeg; ghi chú rõ trong báo cáo |
 | Khóa ký APK cũ bị lộ trong lịch sử Git | Commit nhầm `keystore.properties` và file `.jks` | Đã purge toàn bộ lịch sử (`git filter-branch`), sửa `.gitignore` thành `admin-android/keystore/` + `admin-android/keystore.properties`, thu hồi khóa cũ, tạo khóa mới (mật khẩu ngẫu nhiên chỉ lưu ngoài repo), ký lại APK 17/12/2026 và force-push `main`; máy đã cài bản cũ phải `adb uninstall com.nhom555.rentaladmin` trước khi cài bản mới |
 
 ## 8.6. Việc còn lại trước khi nộp
 
-- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026, bổ sung 18/12/2026**: 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 35; thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png` cho TC-A23).
+- ~~Chụp đủ ảnh màn hình theo danh sách trong mục 5.10 và mục 7~~ → **đã xong 13/12/2026, bổ sung 18/12/2026**: 17 ảnh Admin trong `docs/minh-chung/` (chụp trên emulator Pixel 6 – API 34; thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và thêm `12b-bao-cao-cong-no.png` cho TC-A23).
 - ~~Cài APK release, kiểm tra lại các ca~~ → **đã cài và chạy trên emulator**, đối chiếu 26 ca trong `docs/bao-cao-muc-7-kiem-thu-admin.md`.
-- ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35, có cảnh liên thông Admin thêm `P999` → Client thấy).
+- ~~Quay đoạn video phần Admin theo `docs/kich-ban-video-admin.md`~~ → **đã xong 14/12/2026**: `docs/minh-chung/admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 34, có cảnh liên thông Admin thêm `P999` → Client thấy).
 - ~~Nhúng ảnh + khung hình video vào báo cáo PDF (mục 5.4, mục 7 và phụ lục)~~ → **A đã gộp ảnh tiêu biểu ngày 17/12/2026 và regenerate PDF/DOCX ngày 18/12/2026**: bản chính 33 trang, 12 ảnh (3 sơ đồ + 6 Admin + 3 Client); phụ lục 94 trang, 21 ảnh (3 sơ đồ + 13 Admin + 5 Client), đã có `admin-bao-cao-cong-no.png` (từ `12b-bao-cao-cong-no.png`), ảnh đăng nhập mới và các sửa đổi TC-A18/TC-A23 trong `docs/bao-cao-muc-7-kiem-thu-admin.md`; thư mục `docs/minh-chung/` có đủ 17 ảnh Admin + 14 ảnh Client và 2 video.
 - Đối chiếu 18 mục tự kiểm trong `docs/checklist-18-muc.md`: phần B đã xong mục 7, 9, 10, 11; mục 17 đã tick vì C đã quay `client-demo.mp4` (5:41) cùng `admin-demo.mp4` (2:25); mục 18 đã tick sau lần gọi thử API thật ngày 17/12/2026 (A gọi lại `/health` 3 phút trước giờ demo). Video tổng 5–8 phút của nhóm chỉ ghép thêm nếu cần.
 
@@ -107,9 +107,9 @@
 | Không mất dữ liệu khi xoay | Đạt | `configChanges` ở 3 Activity + `onSaveInstanceState` ở login, main, hóa đơn, chỉ số |
 | Tên app + TAG log chứa mã nhóm | Đạt | `555Rental Admin`; `555Rental-*` |
 | ≥ 6 màn hình | Đạt (12) | Mục 5.3 |
-| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – API 35, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk` (6.068.453 bytes, SHA-256 `3E6796…E11B`); `apksigner verify` đạt, chữ ký v2 |
+| APK release cài và chạy được | Đã cài và chạy trên emulator Pixel 6 – API 34, đăng nhập được; ảnh trong `docs/minh-chung/` | `admin-android/releases/555Rental-Admin-v1.0.0.apk` (6.068.453 bytes, SHA-256 `3E6796…E11B`); `apksigner verify` đạt, chữ ký v2 |
 | Khóa ký & bảo mật | Đạt sau xử lý sự cố | Khóa cũ bị lộ đã purge khỏi lịch sử, thu hồi; khóa mới + mật khẩu chỉ lưu ngoài repo (`keystore.properties` đã gitignore); APK ký lại 17/12/2026 |
-| Video demo phần B | Đạt | `docs/minh-chung/admin-demo.mp4` – 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 35 |
+| Video demo phần B | Đạt | `docs/minh-chung/admin-demo.mp4` – 2:25, 14 cảnh, thuyết minh TTS tiếng Việt, quay trên emulator Pixel 6 – API 34 |
 
 ## 9.2. Điểm làm tốt
 
@@ -121,7 +121,7 @@
 
 ## 9.3. Hạn chế
 
-1. **Màn hình trắng khi mở APK (đã khắc phục)**: layout trạng thái đặt nền đè nội dung; đã bỏ nền ở root, thêm nền cho khối tải/lỗi/rỗng và vá edge-to-edge. Ảnh minh chứng chụp trên **emulator Pixel 6 – API 35**, nhóm không có điện thoại thật.
+1. **Màn hình trắng khi mở APK (đã khắc phục)**: layout trạng thái đặt nền đè nội dung; đã bỏ nền ở root, thêm nền cho khối tải/lỗi/rỗng và vá edge-to-edge. Ảnh minh chứng chụp trên **emulator Pixel 6 – API 34**, nhóm không có điện thoại thật.
 2. **Chưa kiểm thử tự động**: chưa viết unit test/Espresso; kiểm thử hiện là thủ công + `curl.exe`/Postman.
 3. **Chưa có chế độ offline thật**: khi mất mạng chỉ hiện lỗi và cho thử lại, chưa cache dữ liệu để xem lại.
 4. **Một số trường hợp backend chưa trả đủ dữ liệu** (ví dụ `chi_so` trong chi tiết hóa đơn bị `null`), app chỉ hiển thị thông báo thay thế.

@@ -69,8 +69,8 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 - Form validate bằng `setError`, dialog xác nhận trước khi xóa, Snackbar phản hồi.
 - 3 trạng thái: đang tải / thành công (kể cả rỗng) / lỗi mạng có nút Thử lại.
 - Báo cáo có biểu đồ cột doanh thu và biểu đồ tròn tỷ lệ lấp đầy (MPAndroidChart).
-- Không mất dữ liệu khi xoay màn hình: `configChanges` giữ nguyên Activity/form/dialog, kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi; APK release đã ký, cài được trên thiết bị Android 7.0+ (nhóm kiểm thử trên emulator Pixel 6 – API 35, xem `docs/huong-dan-build-apk.md`).
-- Minh chứng: 17 ảnh trong `docs/minh-chung/` (bổ sung `12b-bao-cao-cong-no.png` ngày 18/12/2026) và video `admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt) quay trên emulator Pixel 6 – Android 15 (API 35) – nhóm không có điện thoại thật.
+- Không mất dữ liệu khi xoay màn hình: `configChanges` giữ nguyên Activity/form/dialog, kèm `onSaveInstanceState` cho bộ lọc khi tiến trình bị thu hồi; APK release đã ký, cài được trên thiết bị Android 7.0+ (nhóm kiểm thử trên emulator Pixel 6 – API 34, xem `docs/huong-dan-build-apk.md`).
+- Minh chứng: 17 ảnh trong `docs/minh-chung/` (bổ sung `12b-bao-cao-cong-no.png` ngày 18/12/2026) và video `admin-demo.mp4` (2:25, 14 cảnh, thuyết minh TTS tiếng Việt) quay trên emulator Pixel 6 – Android 14 (API 34) – nhóm không có điện thoại thật.
 
 ### App Client (Flutter)
 

@@ -5,7 +5,7 @@ Với App Admin, **17 ảnh** và `admin-demo.mp4` (2:25) đã xong (thay `02-da
 Với App Client, 14 ảnh và `client-demo.mp4` (5:41) là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`, nên checklist mục 17 đã tick.
 Hai video demo (Admin 2:25 và Client 5:41) là minh chứng chính; nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay hai file này.
 
-> Ảnh Admin được chụp trên **emulator Pixel 6 – Android 15 (API 35), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
+> Ảnh Admin được chụp trên **emulator Pixel 6 – Android 14 (API 34), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
 > Ảnh hiện có vẫn hiện thanh trạng thái của emulator (giờ, pin, Wi-Fi), không chứa thông tin cá nhân.
 > Cách chụp nhanh: dùng `admin-android/tools/minh-chung.ps1 -Chup <tên>` hoặc `adb shell screencap -p /sdcard/...` rồi `adb pull` (không dùng `>` của PowerShell cho file PNG).
 
@@ -57,7 +57,7 @@ Video đã quay và ghép xong ngày **14/12/2026**, đặt tại `docs/minh-chu
 
 Ghi chú trung thực khi báo cáo:
 
-- Hình quay bằng `adb shell screenrecord` trên **emulator Pixel 6 – Android 15 (API 35)**;
+- Hình quay bằng `adb shell screenrecord` trên **emulator Pixel 6 – Android 14 (API 34)**;
   không dùng điện thoại thật.
 - Tiếng thuyết minh là **giọng đọc TTS tiếng Việt** (Microsoft An – vi-VN) ghép với hình,
   không phải giọng người thật.

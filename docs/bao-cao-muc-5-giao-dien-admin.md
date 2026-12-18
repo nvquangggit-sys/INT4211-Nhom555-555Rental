@@ -278,7 +278,7 @@ nội dung đang nhập được giữ nguyên. Bên cạnh đó, các bộ lọ
 
 ## 5.10. Ảnh minh chứng tương ứng
 
-Ảnh nằm trong `docs/minh-chung/`, chụp trên **emulator Pixel 6 – Android 15 (API 35)**. Khi gộp PDF, chèn đúng file dưới đây:
+Ảnh nằm trong `docs/minh-chung/`, chụp trên **emulator Pixel 6 – Android 14 (API 34)**. Khi gộp PDF, chèn đúng file dưới đây:
 
 | Nội dung | File |
 |---|---|

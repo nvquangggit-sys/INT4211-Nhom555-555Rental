@@ -79,5 +79,5 @@ Mỗi thành viên commit theo từng màn hình hoặc từng nhóm endpoint, k
 | Thành viên | Điểm tự chấm | Căn cứ |
 |---|---:|---|
 | A – Nguyễn Việt Quang | 9,0 | Backend, CSDL, triển khai và kiểm thử hoàn chỉnh; tài liệu API đầy đủ |
-| B – Trần Phước Vinh | 8,8 | Đủ 12 màn hình, 26 ca kiểm thử, 17 ảnh + video 2:25 (emulator Pixel 6 – API 35) |
+| B – Trần Phước Vinh | 8,8 | Đủ 12 màn hình, 26 ca kiểm thử, 17 ảnh + video 2:25 (emulator Pixel 6 – API 34) |
 | C – Nguyễn Phạm Chí Thành | 8,6 | Đủ 18 màn hình, 21 test, 10 ca thủ công, route khách, 14 ảnh và video 5:41 (emulator Small Phone – API 37) |
