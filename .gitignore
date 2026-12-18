@@ -4,3 +4,6 @@ node_modules/
 # Khoá ký APK: không đưa lên repo
 admin-android/keystore.properties
 admin-android/keystore/
+client-flutter/android/key.properties
+client-flutter/android/**/*.jks
+client-flutter/android/**/*.keystore

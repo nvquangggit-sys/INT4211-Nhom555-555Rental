@@ -114,7 +114,7 @@ Copy-Item build\app\outputs\flutter-apk\app-release.apk `
 
 - `applicationId`: `vn.nhom555.rental_client`
 - `versionName`: `1.0.0` (`versionCode 1`)
-- Ký bằng `android/app/555rental-release.jks` + `android/key.properties` (cả hai **không commit**). Nếu thiếu, Gradle tự dùng debug key.
+- Ký bằng `android/app/555rental-release.jks` + `android/key.properties` (cả hai **không commit**, mật khẩu không lưu trong repo). Nếu thiếu, Gradle tự dùng debug key.
 - Chi tiết keystore, lỗi thường gặp: [`../docs/huong-dan-build-apk-client.md`](../docs/huong-dan-build-apk-client.md).
 
 ## Ghi chú kỹ thuật
