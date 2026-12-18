@@ -74,10 +74,12 @@ Copy-Item build\app\outputs\flutter-apk\app-release.apk `
 
 Project đã cấu hình sẵn trong `client-flutter/android/app/build.gradle.kts`:
 
-- Keystore: `client-flutter/android/app/555rental-release.jks` (**không commit**)
+- Keystore: `client-flutter/android/app/555rental-release.jks` (**không commit**; đã gitignore ở `.gitignore` gốc và `client-flutter/android/.gitignore`)
 - Cấu hình: `client-flutter/android/key.properties` (**không commit**)
 - Alias: `555rental`
-- Mật khẩu demo: `555rental`
+- Mật khẩu: **không lưu trong repo** – tự đặt và ghi vào `client-flutter/android/key.properties` (cũng **không commit**; tạo theo mẫu bên dưới).
+
+> Khóa ký và mật khẩu của Client **không nằm trong lịch sử Git** (đã kiểm tra toàn bộ commit/branch trên `origin`: không có tệp `.jks`, `key.properties` hay blob JKS nào). Mỗi người tự tạo khóa riêng theo hướng dẫn dưới đây; khi triển khai thật, dùng biến môi trường hoặc `~/.gradle/gradle.properties`.
 
 `gradle.properties`/`build.gradle.kts` đọc `key.properties`; nếu file không tồn tại, bản release tự ký bằng debug key để người khác vẫn build được.
 
@@ -85,20 +87,24 @@ Project đã cấu hình sẵn trong `client-flutter/android/app/build.gradle.kt
 
 ```powershell
 cd client-flutter\android
+$pw = Read-Host "Nhập mật khẩu keystore mới" -AsSecureString
+$pwPlain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pw))
 & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v `
   -keystore app\555rental-release.jks -keyalg RSA -keysize 2048 -validity 10000 `
-  -alias 555rental -storepass 555rental -keypass 555rental `
+  -alias 555rental -storepass $pwPlain -keypass $pwPlain `
   -dname "CN=Nguyen Pham Chi Thanh, OU=INT4211 Nhom 555, O=555Rental, L=TP.HCM, C=VN"
 ```
 
-Tạo `android/key.properties`:
+Tạo `android/key.properties` (không commit):
 
 ```properties
-storePassword=555rental
-keyPassword=555rental
-keyAlias=555rental
 storeFile=555rental-release.jks
+storePassword=<mật khẩu vừa nhập>
+keyAlias=555rental
+keyPassword=<mật khẩu vừa nhập>
 ```
+
+> Nếu tạo khóa mới khác khóa đã ký APK trong `releases/`, máy đã cài bản cũ phải gỡ trước khi cài bản mới (`adb uninstall vn.nhom555.rental_client`) — xem mục 6.
 
 ### Kiểm tra chữ ký
 

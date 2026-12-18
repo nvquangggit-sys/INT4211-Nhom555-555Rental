@@ -323,7 +323,7 @@ Chi tiết keystore, lỗi cài đặt và cách đổi địa chỉ API: [`docs
 
 Chi tiết keystore, ký APK và lỗi thường gặp: [`docs/huong-dan-build-apk-client.md`](docs/huong-dan-build-apk-client.md).
 
-> Bản release ký bằng `client-flutter/android/app/555rental-release.jks` + `android/key.properties` (**không commit**). Nếu thiếu `key.properties`, Gradle tự ký bằng debug key để người khác vẫn build được.
+> Bản release ký bằng `client-flutter/android/app/555rental-release.jks` + `android/key.properties` (cả hai **không commit**, mật khẩu không lưu trong repo). Nếu thiếu `key.properties`, Gradle tự ký bằng debug key để người khác vẫn build được.
 
 ### Đổi địa chỉ API (App Client)
 
