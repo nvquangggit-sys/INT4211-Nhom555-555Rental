@@ -33,7 +33,7 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 - **Báo cáo phần App Admin:** [`docs/bao-cao-muc-2-phan-tich-yeu-cau.md`](docs/bao-cao-muc-2-phan-tich-yeu-cau.md), [`docs/bao-cao-muc-5-giao-dien-admin.md`](docs/bao-cao-muc-5-giao-dien-admin.md), [`docs/bao-cao-muc-7-kiem-thu-admin.md`](docs/bao-cao-muc-7-kiem-thu-admin.md)
 - **Báo cáo phần App Client:** [`docs/bao-cao-muc-1-gioi-thieu.md`](docs/bao-cao-muc-1-gioi-thieu.md), [`docs/bao-cao-muc-5-giao-dien-client.md`](docs/bao-cao-muc-5-giao-dien-client.md), [`docs/bao-cao-muc-7-kiem-thu-client.md`](docs/bao-cao-muc-7-kiem-thu-client.md)
 - **Báo cáo tổng hợp (bản nộp chính):** [`docs/bao-cao/BaoCao-INT4211-Nhom555.pdf`](docs/bao-cao/BaoCao-INT4211-Nhom555.pdf) – 33 trang, đủ 9 mục
-- **Phụ lục báo cáo (bản đầy đủ):** [`docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf`](docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf) – 95 trang, 16 mục, giữ toàn bộ chi tiết
+- **Phụ lục báo cáo (bản đầy đủ):** [`docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf`](docs/bao-cao/PhuLuc-BaoCao-INT4211-Nhom555.pdf) – 94 trang, 16 mục, giữ toàn bộ chi tiết
 - **Bảng tự kiểm 18 mục:** [`docs/checklist-18-muc.md`](docs/checklist-18-muc.md)
 
 > Render Free ngủ sau 15 phút không có request. Trước khi demo nên gọi

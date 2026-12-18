@@ -681,7 +681,7 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 | 12 | Ghi chỉ số, chặn cuối < đầu, cảnh báo tăng vọt | Điểm nhấn 1 |
 | 13 | Phát hành hóa đơn hàng loạt, xác nhận thanh toán | Điểm nhấn 2 |
 | 14 | Báo cáo, `api.md`, Postman, kiểm thử 88 ca | Tài liệu + kết quả test |
-| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 33 trang + phụ lục 95 trang | Sẵn sàng nộp |
+| 15 | Rà soát, README, checklist bảo vệ; chốt quyền lịch xem (chỉ chủ trọ), rà lại báo cáo 33 trang + phụ lục 94 trang | Sẵn sàng nộp |
 
 ### 8.3. Đóng góp GitHub
 
@@ -691,8 +691,8 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
   - `backend: them API ghi chi so dien nuoc va canh bao tang vot`
   - `backend: phat hanh hoa don hang loat trong mot transaction`
   - `backend: them api.md va Postman collection`
-- Số commit tính đến 18/12/2026 (`origin/main` `994cf73`, `git shortlog -sne --no-merges origin/main`): **97** — A 36 (`Quang` 34 + `nvquangggit-sys` 2), B 31 (`Vinh` 30 + `tranphuocvinh205-bit` 1), C 30 (`ChiThanh` 27 + `nguyenphamchithanh2005-pixel` 2 + `Nguyen Pham Chi Thanh` 1); không tính 6 commit merge của các pull request (103 nếu tính cả merge), trước commit cập nhật tài liệu này.
-- Bảng đóng góp lấy từ `git shortlog -sne origin/main` ngày 17/12/2026 (A 29, B 29, C 29); đối chiếu thêm GitHub → **Insights → Contributors**.
+- Số commit tính đến 18/12/2026 (sau PR #8, `origin/main` `b88f030`, `git shortlog -sne --no-merges origin/main`): **103 commit tác giả** — A 40 (`Quang` 38 + `nvquangggit-sys` 2), B 31 (`Vinh` 30 + `tranphuocvinh205-bit` 1), C 32 (`ChiThanh` 29 + `nguyenphamchithanh2005-pixel` 2 + `Nguyen Pham Chi Thanh` 1); cộng **9 commit merge** = **112 commit** trên `origin/main`.
+- Bảng đóng góp lấy từ `git shortlog -sne --no-merges origin/main` ngày 18/12/2026 (trước A15: A 29, B 31, C 29; sau A15: 40 / 31 / 32); đối chiếu thêm GitHub → **Insights → Contributors**.
 
 ---
 
@@ -735,16 +735,19 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 
 ### 9.4. Checklist trước khi nộp
 
-- [ ] `/health` trả `200` và `"db": "ok"` từ máy khác.
-- [ ] Không token → `401`; token sai vai trò → `403`.
-- [ ] `schema.sql` + `seed.sql` chạy trên CSDL trống, đủ số lượng.
-- [ ] Đăng nhập được cả 3 vai trò bằng tài khoản trong README.
-- [ ] Phát hành hóa đơn cả khu tạo đúng số lượng, không nhân đôi khi bấm lại.
-- [ ] Ghi chỉ số cuối < đầu bị chặn; trùng tháng bị chặn; có cảnh báo tăng vọt.
-- [ ] Xác nhận thanh toán cộng đúng tiền; xác nhận lần 2 bị chặn.
-- [ ] `QUAN_LY` không xem được doanh thu, không sửa được biểu giá.
-- [ ] `.env` không có trong repo và lịch sử commit.
-- [ ] README có link API, tài khoản thử, hướng dẫn chạy.
-- [ ] Báo cáo đủ 9 mục, có 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test tự động và ảnh minh chứng.
-- [ ] Video demo 5–8 phút (Client 5:41 + Admin 2:25), quay trên emulator.
-- [ ] Gọi `/health` trước buổi bảo vệ 3 phút.
+- [x] `/health` trả `200` và `"db": "ok"` từ máy khác (đã kiểm 29/11/2026; gọi lại trước giờ bảo vệ — xem mục cuối).
+- [x] Không token → `401`; token sai vai trò → `403`.
+- [x] `schema.sql` + `seed.sql` chạy trên CSDL trống, đủ số lượng.
+- [x] Đăng nhập được cả 3 vai trò bằng tài khoản trong README.
+- [x] Phát hành hóa đơn cả khu tạo đúng số lượng, không nhân đôi khi bấm lại.
+- [x] Ghi chỉ số cuối < đầu bị chặn; trùng tháng bị chặn; có cảnh báo tăng vọt.
+- [x] Xác nhận thanh toán cộng đúng tiền; xác nhận lần 2 bị chặn.
+- [x] `QUAN_LY` không xem được doanh thu, không sửa được biểu giá.
+- [x] `.env` không có trong repo và lịch sử commit.
+- [x] README có link API, tài khoản thử, hướng dẫn chạy.
+- [x] Báo cáo đủ 9 mục, có 88 ca backend + 36 ca app (26 Admin + 10 Client) + 21 test tự động và ảnh minh chứng.
+- [x] Video demo: đã có 2 video riêng quay trên emulator — `client-demo.mp4` (5:41) và `admin-demo.mp4` (2:25), tổng 8:06; phương án nộp 2 video riêng theo `BienBanSprint.md` mục 4.
+- [ ] Gọi `/health` + đăng nhập sẵn 2 tài khoản trước buổi bảo vệ 3–5 phút — thao tác vận hành, sẽ thực hiện trước giờ demo.
+
+> Ghi chú: 12/13 mục đã có minh chứng và được tick; mục cuối là thao tác vận hành
+> trước giờ bảo vệ nên giữ `[ ]` cho đến khi thực hiện thật.
