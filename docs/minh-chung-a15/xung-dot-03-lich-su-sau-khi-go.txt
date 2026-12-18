@@ -1,0 +1,47 @@
+MINH CHUNG A15 - LICH SU GIT SAU KHI GO XUNG DOT
+Thoi diem (gio may): 2026-12-18 12:57:28
+Nhanh: docs/a15-kich-ban-thanh (da merge origin/main va commit merge gop 2 ben)
+==============================================================================
+
+[1] Commit merge gop xung dot (git show --stat --oneline -1)
+134b0e9 docs: gop diem nhan Admin va Client trong kich ban
+
+ docs/KichBanDemo.md                              |  2 +-
+ docs/minh-chung-a15/xung-dot-01-dau-xung-dot.txt | 48 ++++++++++++++++++++++++
+ docs/minh-chung-a15/xung-dot-02-da-go.txt        | 31 +++++++++++++++
+ 3 files changed, 80 insertions(+), 1 deletion(-)
+
+[2] Hai nhanh cha cua commit merge (git rev-list --parents -n 1 HEAD)
+134b0e95dea1cf7e7a07633690dd27e2baa43896 ca4f4b6e17a0dce8a1555fc80e25eac0636f7aaf 5060d75f086b6310a63bbec1c6715da03ca402b2
+
+[3] Lich su Git sau khi go (git log --oneline --graph --all --decorate -16)
+*   134b0e9 (HEAD -> docs/a15-kich-ban-thanh) docs: gop diem nhan Admin va Client trong kich ban
+|\  
+| *   5060d75 (origin/main, origin/HEAD) Merge pull request #3 from nvquangggit-sys/docs/a15-kich-ban-vinh
+| |\  
+| | * 7c0ee4a (origin/docs/a15-kich-ban-vinh, docs/a15-kich-ban-vinh) docs: bo sung diem nhan Admin vao kich ban demo
+| |/  
+* / ca4f4b6 (origin/docs/a15-kich-ban-thanh) docs: bo sung diem nhan Client vao kich ban demo
+|/  
+*   a053e89 (main) Merge pull request #2 from nvquangggit-sys/docs/a15-readme
+|\  
+| * 6a22fca (origin/docs/a15-readme, docs/a15-readme) docs: bo sung muc Lab A15 vao README
+|/  
+*   2df6e97 Merge pull request #1 from nvquangggit-sys/docs/a15-sprint-review
+|\  
+| * d6b7b88 (origin/docs/a15-sprint-review, docs/a15-sprint-review) docs: them minh chung API va cai dat ban release A15
+| * 624aa75 docs: them kich ban demo 12 phut cho nhom 555
+| * 19f32d7 docs: them bien ban sprint review va bang phan cong A15
+|/  
+* 98d85bb docs: ra soat phan B, bo dependency thua, ky lai APK, bo sung minh chung 17 anh
+* 49fc274 Thay khoa ky Admin sau khi lo khoa cu, ky lai APK va cap nhat huong dan
+* 3d03073 docs: ra soat cuoi, chot so commit 87 va sua minh chung
+* 9e25b6e docs: dong bo bao cao voi minh chung Admin/Client tren emulator
+* ff8fbba docs: cap nhat so commit 84 tren origin/main
+* b907d85 fix(client): sua nhan ngay hop dong, chup lai anh 09, dong bo tai lieu minh chung
+
+[4] Kiem tra dong 9-10 sau commit merge (gop du ca Admin + Client)
+| 9–10 | Điểm nhấn kỹ thuật (gộp cả hai phía): **App Admin** — ghi chỉ số điện nước thông minh (tự lấy chỉ số đầu kỳ từ tháng gần nhất, chặn chỉ số nghịch bằng lỗi 400 đúng ô nhập, cảnh báo tăng vọt khi tiêu thụ > 150% trung bình 3 tháng trước) và phát hành hóa đơn hàng loạt trong một transaction (bỏ qua hợp đồng đã có hóa đơn tháng đó, đưa phòng thiếu chỉ số vào `thieu_chi_so` thay vì làm hỏng cả lô); **App Client** — đặt lịch xem phòng theo quy trình trạng thái, hủy lịch của tôi kèm Hoàn tác (SnackBar), hóa đơn hiển thị đủ 5 khoản + chỉ số, thanh toán kèm ảnh biên lai và chặn gửi trùng bằng cả cờ `_dangGui` ở app lẫn lỗi 409 ở backend | Nguyễn Việt Quang (Admin), Nguyễn Phạm Chí Thành (Client) | Mã nguồn `ChiSoFragment`, `HoaDonFragment`, `backend/src/routes/chu_tro.js`, `client-flutter/lib/ui/screens/booking_screen.dart`, `my_bookings_screen.dart`, `payment_screen.dart`; ảnh `docs/minh-chung/06-loi-400-dien-cuoi.png`, `07-canh-bao-tang-vot.png`, `08-phat-hanh-hoa-don.png`, `client-05b-dat-lich.png`, `client-06-hoan-tac.png`, `client-08-thanh-toan.png` |
+
+Ket luan: xung dot that giua nhanh docs/a15-kich-ban-thanh va main (sau PR #3)
+da duoc giai quyet bang cach gop ca hai y, khong chon mot ben; commit merge giu 2 nhanh cha.
