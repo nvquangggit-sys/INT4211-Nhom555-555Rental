@@ -1,0 +1,46 @@
+MINH CHUNG A15 - DEM DU LIEU THAT QUA API PRODUCTION
+Thoi diem chay (gio may): 2026-12-18 12:43:21
+Backend: https://rental-nhom555-api.onrender.com
+Tai khoan kiem tra: chutro@555rental.vn (vai tro CHU_TRO)
+======================================================================
+
+[1] GET /health
+HTTP 200
+{"ok":true,"ten":"555Rental API - Nhóm 555","phien_ban":"1.0.0","thoi_gian":"2026-12-18T05:43:24.076Z","db":"ok"}
+
+[2] POST /auth/dang-nhap
+HTTP 200
+nguoiDung = {"id": 1, "email": "chutro@555rental.vn", "ho_ten": "Nguyễn Văn Chủ", "sdt": "0901000001", "cccd": "079001000001", "vai_tro": "CHU_TRO"}
+
+[3] Dem ban ghi tung bang (GET, Authorization: Bearer <token>)
+GET /nguoi-dung            -> HTTP 200 | bang nguoi_dung      |   48 dong
+GET /khu-tro               -> HTTP 200 | bang khu_tro         |    3 dong
+GET /bieu-gia              -> HTTP 200 | bang bieu_gia        |    3 dong
+GET /hop-dong              -> HTTP 200 | bang hop_dong        |   45 dong
+GET /chi-so-dien-nuoc      -> HTTP 200 | bang chi_so_dien_nuoc |  318 dong
+GET /hoa-don               -> HTTP 200 | bang hoa_don         |  270 dong
+GET /thanh-toan            -> HTTP 200 | bang thanh_toan      |  236 dong
+GET /bao-su-co             -> HTTP 200 | bang bao_su_co       |   15 dong
+GET /lich-xem-phong        -> HTTP 200 | bang lich_xem_phong  |   10 dong
+GET /bao-cao/tong-quan   -> HTTP 200 | phong.tong_phong = 60 ({"phong":{"tong_phong":60,"da_thue":45,"trong":9,"dang_sua":6},"su_co":{"moi":8,"dang_xu_ly":4},"hoa_don_thang_nay":{"phai_thu":0,"da_thu":0,"con_no":0}})
+GET /phong (cong khai)   -> HTTP 200 | tra ve 9 phong TRONG (route khach.js chi tra trang thai TRONG)
+
+[4] Tong so dong tren 10 bang CSDL
+nguoi_dung       :   48
+khu_tro          :    3
+phong            :   60
+bieu_gia         :    3
+hop_dong         :   45
+chi_so_dien_nuoc :  318
+hoa_don          :  270
+thanh_toan       :  236
+bao_su_co        :   15
+lich_xem_phong   :   10
+TONG CONG        : 1008 dong
+
+Yeu cau A15: >= 20 ban ghi that co dau tieng Viet -> DAT (1008 dong).
+
+[5] Vi du du lieu co dau tieng Viet (trich tu ket qua API)
+khu_tro: ten=Khu trọ 555 Bình Thạnh | dia_chi=12/5 Nguyễn Xí | phuong_xa=Phường 26, Bình Thạnh, TP.HCM
+khu_tro: ten=Khu trọ 555 Thủ Đức | dia_chi=48 Đỗ Xuân Hợp | phuong_xa=Phước Long B, Thủ Đức, TP.HCM
+hoa_don: thang=2026-10 | tong_tien=3317000 | trang_thai=QUA_HAN

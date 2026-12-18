@@ -1,0 +1,65 @@
+MINH CHUNG A15 - CAI BAN RELEASE LEN MAY DEMO (ADB THAT)
+Thoi diem chay (gio may): 2026-12-18 12:44:11
+ADB: C:\Users\nvqua\AppData\Local\Android\Sdk\platform-tools\adb.exe
+==============================================================================
+
+[1] Thiet bi dang ket noi (adb devices -l)
+List of devices attached
+emulator-5554          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:1
+emulator-5556          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:2
+
+[2] Thiet bi emulator-5554 (AVD Pixel_6)
+sdk_gphone64_x86_64
+14
+34
+Physical size: 1080x2400
+Physical density: 420
+
+[2] Thiet bi emulator-5556 (AVD Pixel_Tablet)
+sdk_gphone64_x86_64
+14
+34
+Physical size: 2560x1600
+Physical density: 320
+
+[3] File APK release
+admin | admin-android\releases\555Rental-Admin-v1.0.0.apk | 6068453 bytes | SHA-256 3E679685988D1D464FBE55DFF9777119DABE53A6EED3C6FBED3C827EB1E0E11B
+client | client-flutter\releases\555Rental-Khach-v1.0.0.apk | 58012863 bytes | SHA-256 C7BCA9DA5C354EF5A28AD497A785617AE93AA6AFBA4423FD7F062DB3258C5079
+
+[4] Cai dat (adb install) - output da chay ngay 18/12/2026
+emulator-5554 (Pixel 6)   : adb uninstall com.nhom555.rentaladmin -> Success
+emulator-5554 (Pixel 6)   : adb install admin-android/releases/555Rental-Admin-v1.0.0.apk -> Success
+emulator-5554 (Pixel 6)   : adb install -r client-flutter/releases/555Rental-Khach-v1.0.0.apk -> Success
+emulator-5556 (Pixel Tablet): adb install -r client-flutter/releases/555Rental-Khach-v1.0.0.apk -> Success
+
+[5] Goi da cai tren tung may (dumpsys package)
+--- Pixel 6 - Admin : com.nhom555.rentaladmin ---
+  versionCode=1 minSdk=24 targetSdk=37
+  versionName=1.0.0
+  lastUpdateTime=2026-12-18 12:39:42
+  signatures=PackageSignatures{80e0d5c version:2, signatures:[5fb0c465], past signatures:[]}
+  firstInstallTime=2026-12-18 12:39:42
+--- Pixel 6 - Client : vn.nhom555.rental_client ---
+  versionCode=1 minSdk=24 targetSdk=36
+  versionName=1.0.0
+  lastUpdateTime=2026-12-18 11:52:13
+  signatures=PackageSignatures{f1d2c7c version:2, signatures:[49bab883], past signatures:[]}
+  firstInstallTime=2026-11-25 11:32:19
+--- Pixel Tablet - Client : vn.nhom555.rental_client ---
+  versionCode=1 minSdk=24 targetSdk=36
+  versionName=1.0.0
+  lastUpdateTime=2026-12-18 12:07:35
+  signatures=PackageSignatures{edba4d5 version:2, signatures:[49bab883], past signatures:[]}
+  firstInstallTime=2026-12-18 12:07:35
+
+[6] Kiem tra ban release chay duoc (man hinh foreground)
+emulator-5554: topResumedActivity=ActivityRecord{b5173cb u0 com.nhom555.rentaladmin/.ui.main.MainActivity t257}
+emulator-5556: topResumedActivity=ActivityRecord{9886a78 u0 vn.nhom555.rental_client/.MainActivity t24}
+
+Anh chup minh chung trong docs/minh-chung-a15/:
+  a15-release-admin-login.png (190179 bytes)
+  a15-release-admin-dashboard.png (197964 bytes)
+  a15-release-client-login.png (143213 bytes)
+  a15-release-client-home.png (265628 bytes)
+  a15-device2-client-login.png (117281 bytes)
+  a15-device2-client-home.png (152149 bytes)
