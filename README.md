@@ -14,9 +14,9 @@ Repo gồm 3 phần dùng chung một cơ sở dữ liệu PostgreSQL:
 
 **Thành viên nhóm 555**
 
-- Nguyễn Việt Quang - 231A290134 (Thành viên A: Backend + CSDL + triển khai)
-- Trần Phước Vinh - 231A290104 (Thành viên B: App Admin - Android)
-- Nguyễn Phạm Chí Thành - 231A010308 (Thành viên C: App Client + route khách)
+- **Nguyễn Việt Quang – 231A290134** (Thành viên A, nhóm trưởng, thư ký): backend Node.js/Express + CSDL PostgreSQL (Supabase) + triển khai Render — thiết kế `schema.sql`/`seed.sql`, 48 route nghiệp vụ + `/health`, xác thực JWT + bcrypt, phân quyền `CHU_TRO`/`QUAN_LY`/`NGUOI_THUE`, nghiệp vụ ghi chỉ số – phát hành hóa đơn – thanh toán – sự cố – lịch xem – báo cáo; viết `backend/api.md`, Postman, README; 88 ca kiểm thử backend (9 nhóm); báo cáo mục 3, 4, 6, 8–9 phần A + báo cáo Lab A15; tích hợp Git (PR, gỡ xung đột thật, branch protection), biên bản sprint, kịch bản demo, checklist 18 mục.
+- **Trần Phước Vinh – 231A290104** (Thành viên B): App Admin Android native (Java + XML) — 12 màn hình, 8 danh sách RecyclerView, 2 biểu đồ, Retrofit 2 + Gson, token interceptor, phân quyền `CHU_TRO`/`QUAN_LY`, xử lý 3 trạng thái, xoay màn hình không mất dữ liệu, ký APK release; 26 ca kiểm thử App Admin, 17 ảnh minh chứng + video `admin-demo.mp4` (2:25); báo cáo mục 2, 5, 7 (Admin), 8–9 phần B, hướng dẫn build APK, kịch bản video, Q&A.
+- **Nguyễn Phạm Chí Thành – 231A010308** (Thành viên C): App Client Flutter (Dart) + route API phía khách (`backend/src/routes/khach.js`, 13 endpoint) — 18 màn hình, 5 tab `NavigationBar` + `Drawer`, tìm phòng, đặt/hủy lịch kèm Hoàn tác, hợp đồng, hóa đơn, gửi biên lai thanh toán (chống gửi trùng), sự cố + timeline, nhắc hạn, tài khoản; `flutter analyze` sạch, 21 test tự động, 10 ca kiểm thử Client, ký APK release; 14 ảnh minh chứng + video `client-demo.mp4` (5:41); báo cáo mục 1, 5, 7 (Client), 8–9 phần C, README Client, kịch bản video, Q&A.
 
 ## Liên kết
 
@@ -550,9 +550,9 @@ Quy trình Git áp dụng cho A15: mỗi thay đổi đi trên nhánh riêng →
 
 | Thành viên | Phần trăm | Phần phụ trách |
 |---|---|---|
-| Nguyễn Việt Quang | 34% | Backend, CSDL, triển khai |
-| Trần Phước Vinh | 33% | App Admin (Android), báo cáo mục 2, 5, 7, 8, 9 |
-| Nguyễn Phạm Chí Thành | 33% | App Client (Flutter), route API phía khách, báo cáo mục 1, 5, 7 phần Client |
+| Nguyễn Việt Quang | 34% | Node.js/Express + PostgreSQL (Supabase) + Render: `schema.sql`/`seed.sql`, 48 route + `/health`, JWT/bcrypt, phân quyền, nghiệp vụ ghi chỉ số – hóa đơn – thanh toán – sự cố – lịch xem – báo cáo; `api.md`, Postman, README; 88 ca kiểm thử backend (9 nhóm); báo cáo mục 3, 4, 6, 8–9 phần A, báo cáo A15; biên bản sprint, kịch bản demo, checklist 18 mục; tích hợp Git |
+| Trần Phước Vinh | 33% | App Admin Android (Java + XML): 12 màn hình, 8 RecyclerView, 2 biểu đồ, Retrofit 2 + Gson, token interceptor, phân quyền `CHU_TRO`/`QUAN_LY`, 3 trạng thái, xoay màn hình, ký APK release; 26 ca kiểm thử, 17 ảnh + video 2:25; báo cáo mục 2, 5, 7 (Admin), 8–9 phần B, README, kịch bản video, Q&A |
+| Nguyễn Phạm Chí Thành | 33% | App Client Flutter (Dart) + `backend/src/routes/khach.js` (13 endpoint): 18 màn hình, 5 tab `NavigationBar` + `Drawer`, tìm phòng, đặt/hủy lịch kèm Hoàn tác, hợp đồng, hóa đơn, thanh toán kèm biên lai, sự cố + timeline, nhắc hạn, tài khoản; `flutter analyze` sạch, 21 test tự động, 10 ca kiểm thử, ký APK release; 14 ảnh + video 5:41; báo cáo mục 1, 5, 7 (Client), 8–9 phần C, README Client, kịch bản video, Q&A |
 
 ## Giấy phép
 

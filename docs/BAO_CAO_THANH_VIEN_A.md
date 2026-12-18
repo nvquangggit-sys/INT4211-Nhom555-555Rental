@@ -666,9 +666,9 @@ rồi khởi động backend trỏ vào CSDL thật (SSL, Session pooler). Smoke
 
 | Thành viên | Phần việc | Tỷ lệ |
 |---|---|---:|
-| A - Nguyễn Việt Quang | Backend + CSDL + deploy + README + 88 ca kiểm thử backend (9 nhóm) + mục 3, 4, 6 báo cáo | 34% |
-| B - Trần Phước Vinh | App Admin Android + 26 ca kiểm thử + mục 2, 5 (Admin) | 33% |
-| C - Nguyễn Phạm Chí Thành | App Client Flutter + route `khach.js` + 10 ca kiểm thử + 21 test tự động + mục 1, 5 (Client) | 33% |
+| A - Nguyễn Việt Quang | Nhóm trưởng, thư ký: backend Node.js/Express (48 route + `/health`, JWT/bcrypt, phân quyền), CSDL PostgreSQL `schema.sql`/`seed.sql`, triển khai Render + Supabase, `api.md` + Postman + README, 88 ca kiểm thử backend (9 nhóm), báo cáo mục 3, 4, 6 và báo cáo A15, biên bản sprint/kịch bản demo/checklist 18 mục, tích hợp Git (PR, gỡ xung đột thật, branch protection) | 34% |
+| B - Trần Phước Vinh | App Admin Android (Java + XML): 12 màn hình, 8 RecyclerView, 2 biểu đồ, Retrofit 2 + token interceptor, phân quyền `CHU_TRO`/`QUAN_LY`, xoay màn hình, ký APK release; 26 ca kiểm thử App Admin, 17 ảnh + video 2:25; báo cáo mục 2, 5, 7 (Admin), 8–9 phần B | 33% |
+| C - Nguyễn Phạm Chí Thành | App Client Flutter (Dart) + `backend/src/routes/khach.js` (13 endpoint); 18 màn hình, tìm phòng, lịch xem kèm Hoàn tác, thanh toán kèm biên lai, sự cố, nhắc hạn; `flutter analyze` sạch, 21 test tự động, 10 ca kiểm thử Client, ký APK release; 14 ảnh + video 5:41; báo cáo mục 1, 5, 7 (Client), 8–9 phần C | 33% |
 
 ### 8.2. Tiến độ phần A
 

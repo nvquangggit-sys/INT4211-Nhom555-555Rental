@@ -6,9 +6,9 @@
 > Nhóm nào demo vấp gần như luôn là nhóm chưa từng chạy thử trọn vẹn một lượt.
 >
 > **Thành viên & vai trò:**
-> - Nguyễn Việt Quang — 231A290134 — Backend + CSDL + triển khai (nhóm trưởng, thư ký)
-> - Trần Phước Vinh — 231A290104 — App Admin (Android, Java + XML)
-> - Nguyễn Phạm Chí Thành — 231A010308 — App Client (Flutter, Dart)
+> - Nguyễn Việt Quang — 231A290134 — nhóm trưởng, thư ký; backend Node.js/Express + CSDL PostgreSQL (Supabase) + triển khai Render (48 route + `/health`, JWT/bcrypt, 88 ca kiểm thử backend), tích hợp Git
+> - Trần Phước Vinh — 231A290104 — App Admin (Android native, Java + XML): 12 màn hình, 8 RecyclerView, 2 biểu đồ, Retrofit 2 + Gson, 26 ca kiểm thử, APK release, 17 ảnh + video phần Admin
+> - Nguyễn Phạm Chí Thành — 231A010308 — App Client (Flutter, Dart) + route API phía khách (`khach.js`, 13 endpoint): 18 màn hình, 21 test tự động, 10 ca kiểm thử, APK release, 14 ảnh + video phần Client
 >
 > **Tài khoản demo:** `chutro@555rental.vn` / `123456` (Chủ trọ) — `nguoithue01@555rental.vn` / `123456` (Người thuê)
 
@@ -123,7 +123,7 @@
 | Nếu người dùng gõ dấu nháy đơn vào ô tìm kiếm? | Truy vấn dùng **tham số hoá** (`$1`, mảng `ts`), không nối chuỗi → dấu nháy chỉ là dữ liệu. | Mở `backend/src/routes/khach.js` đoạn `GET /phong` (các dòng `ILIKE $…`, `p.so_phong ILIKE ?`); gõ thử `' OR 1=1 --` trong ô tìm kiếm. |
 | Ai được gọi API xóa? | Kiểm tra vai trò ở **backend**: middleware `xacThuc` + `choPhep('CHU_TRO')` trên route `DELETE`; `QUAN_LY`/`NGUOI_THUE` nhận **403**. Ẩn nút ở app chỉ là lớp giao diện. | Mở `backend/src/middleware/auth.js` và `backend/src/routes/chu_tro.js` dòng `router.delete('/khu-tro/:id', xacThuc, choPhep('CHU_TRO'), …)`; gọi thử bằng token `quanly`. |
 | Dữ liệu tiếng Việt có dấu hiển thị thế nào? | Toàn bộ dùng UTF-8 từ PostgreSQL → JSON → app; dữ liệu thật có dấu "Khu trọ 555 Bình Thạnh", "Nguyễn Văn Chủ", "Hóa đơn tháng 10/2026". | Mở danh sách khu trọ / hóa đơn trên app hoặc gọi `GET /khu-tro`; xem `docs/minh-chung-a15/api-data-counts.txt`. |
-| Người nào làm phần nào? | Quang: backend + CSDL + triển khai; Vinh: App Admin Android; Thành: App Client Flutter. | Chạy `git shortlog -sne --no-merges --all` hoặc mở GitHub → Insights → Contributors; `docs/PhanCong.md`. |
+| Người nào làm phần nào? | Quang: backend Node.js/Express + CSDL PostgreSQL + triển khai Render + 88 ca kiểm thử + báo cáo A15; Vinh: App Admin Android (12 màn hình, 26 ca kiểm thử, APK release); Thành: App Client Flutter + `khach.js` (18 màn hình, 21 test tự động, 10 ca kiểm thử, APK release). | Chạy `git shortlog -sne --no-merges --all` hoặc mở GitHub → Insights → Contributors; `docs/PhanCong.md` (mục 1.1 phân công chi tiết). |
 | Ba người sửa chung một tệp thì xử lý xung đột ra sao? | **Đã xảy ra thật ở A15**: nhánh `docs/a15-kich-ban-vinh` và `docs/a15-kich-ban-thanh` cùng sửa dòng 9–10 "Điểm nhấn kỹ thuật" của `docs/KichBanDemo.md`. PR #3 (phía Admin) merge trước `5060d75`; nhánh Thành chạy `git pull --no-rebase origin main` lúc 12:55:35 ngày 18/12/2026 → Git báo `CONFLICT (content)` đúng dòng 40–44; nhóm **gộp cả hai ý** (không chọn một bên), kiểm tra `git diff --check` rỗng, commit merge `134b0e9` có 2 nhánh cha (`ca4f4b6` + `5060d75`), rồi merge PR #4 `8c7a7a2`. | `docs/minh-chung-a15/xung-dot-01-dau-xung-dot.txt`, `xung-dot-02-da-go.txt`, `xung-dot-03-lich-su-sau-khi-go.txt`, `git-history-graph.png`; PR #3 và #4 trên GitHub. |
 | Nhóm có ai push thẳng vào `main` được không? | Đã bật **branch protection** cho `main`: bắt buộc Pull Request + 1 phê duyệt, bắt buộc giải quyết hội thoại, cấm force-push và xóa nhánh. `enforce_admins: false` để nhóm trưởng vẫn merge được PR cuối bằng quyền admin khi nhóm chỉ có một tài khoản GitHub thao tác thật; mọi thay đổi A15 đều đi qua PR #1–#8 (PR #5–#7 do tài khoản đồng đội Nguyễn Phạm Chí Thành thực hiện). | `docs/minh-chung-a15/branch-protection.json` (phản hồi GET thật từ GitHub API), `git-history.txt`. |
 | App mất mạng thì sao? | Hiện trạng thái lỗi có nút **Thử lại**, không văng app; dữ liệu đã tải vẫn giữ. | Bật chế độ máy bay trên emulator rồi kéo tải lại; ảnh `docs/minh-chung/13-mat-mang.png` (Admin), `docs/minh-chung/client-11-mat-mang.png` (Client). |
