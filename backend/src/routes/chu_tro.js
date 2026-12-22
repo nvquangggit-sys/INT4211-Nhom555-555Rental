@@ -4,6 +4,8 @@ const { xacThuc, choPhep } = require('../middleware/auth');
 const { asyncHandler } = require('../utils/async');
 const { LoiApi } = require('../utils/loi');
 const { layKhu, layPhong, layHopDong } = require('../utils/quyen');
+const { uploadAnhPhong, luuAnh } = require('../utils/upload');
+const { taoThongBao, taoThongBaoNhieu } = require('../utils/thong-bao');
 const {
   laNgay, laThang, soNguyen, soThuc, chuoi, chuoiTuyChon, thangTruoc,
 } = require('../utils/kiem-tra');
@@ -31,6 +33,23 @@ function maTrangThai(v, ten, ds) {
   const s = chuoi(v, { ten, max: 20 });
   if (!ds.includes(s)) throw new LoiApi(400, `${ten} không hợp lệ (chỉ nhận ${ds.join(', ')})`);
   return s;
+}
+
+// Khóa dòng phòng (FOR UPDATE) và kiểm tra quyền sở hữu trong giao dịch.
+async function khoaPhongChuTro(q, phongId, nguoiDung) {
+  const r = await q(
+    `SELECT p.*, k.chu_tro_id, k.ten AS ten_khu
+       FROM phong p JOIN khu_tro k ON k.id = p.khu_tro_id
+      WHERE p.id = $1
+      FOR UPDATE OF p`,
+    [phongId]
+  );
+  const phong = r.rows[0];
+  if (!phong) throw new LoiApi(404, 'Không tìm thấy phòng');
+  if (nguoiDung && nguoiDung.vaiTro === 'CHU_TRO' && phong.chu_tro_id !== nguoiDung.id) {
+    throw new LoiApi(403, 'Bạn không quản lý phòng này');
+  }
+  return phong;
 }
 
 // ---------------------------------------------------------------------
@@ -73,6 +92,7 @@ router.post('/khu-tro', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, re
   const ten = chuoi(chon(b, 'ten'), { ten: 'Tên khu trọ', max: 100 });
   const diaChi = chuoi(chon(b, 'dia_chi', 'diaChi'), { ten: 'Địa chỉ', max: 200 });
   const phuongXa = chuoi(chon(b, 'phuong_xa', 'phuongXa'), { ten: 'Phường/xã', max: 80 });
+  const khuVuc = chuoi(chon(b, 'khu_vuc', 'khuVuc'), { ten: 'Khu vực', max: 80 });
   const tienIch = chuoiTuyChon(chon(b, 'tien_ich', 'tienIch'), { ten: 'Tiện ích', max: 1000 });
   const bgBody = chon(b, 'bieu_gia', 'bieuGia') || {};
 
@@ -83,9 +103,9 @@ router.post('/khu-tro', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, re
 
   const ketQua = await trongGiaoDich(async (c) => {
     const kq = await c.query(
-      `INSERT INTO khu_tro (ten, dia_chi, phuong_xa, chu_tro_id, tien_ich)
-       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [ten, diaChi, phuongXa, req.nguoiDung.id, tienIch]
+      `INSERT INTO khu_tro (ten, dia_chi, phuong_xa, khu_vuc, chu_tro_id, tien_ich)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [ten, diaChi, phuongXa, khuVuc, req.nguoiDung.id, tienIch]
     );
     const khu = kq.rows[0];
     const bg = await c.query(
@@ -106,6 +126,7 @@ router.patch('/khu-tro/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (re
   const ten = chon(b, 'ten');
   const diaChi = chon(b, 'dia_chi', 'diaChi');
   const phuongXa = chon(b, 'phuong_xa', 'phuongXa');
+  const khuVuc = chon(b, 'khu_vuc', 'khuVuc');
   const tienIch = chon(b, 'tien_ich', 'tienIch');
 
   const r = await truyVan(
@@ -113,12 +134,14 @@ router.patch('/khu-tro/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (re
        ten = COALESCE($1, ten),
        dia_chi = COALESCE($2, dia_chi),
        phuong_xa = COALESCE($3, phuong_xa),
-       tien_ich = COALESCE($4, tien_ich)
-     WHERE id = $5 RETURNING *`,
+       khu_vuc = COALESCE($4, khu_vuc),
+       tien_ich = COALESCE($5, tien_ich)
+     WHERE id = $6 RETURNING *`,
     [
       ten === undefined ? null : chuoi(ten, { ten: 'Tên khu trọ', max: 100 }),
       diaChi === undefined ? null : chuoi(diaChi, { ten: 'Địa chỉ', max: 200 }),
       phuongXa === undefined ? null : chuoi(phuongXa, { ten: 'Phường/xã', max: 80 }),
+      khuVuc === undefined ? null : chuoi(khuVuc, { ten: 'Khu vực', max: 80 }),
       tienIch === undefined ? null : chuoiTuyChon(tienIch, { ten: 'Tiện ích', max: 1000 }),
       id,
     ]
@@ -154,14 +177,26 @@ router.post('/phong', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res)
   const tt = trangThai === undefined ? 'TRONG' : maTrangThai(trangThai, 'Trạng thái phòng', ['TRONG', 'DA_THUE', 'DANG_SUA']);
   const anhUrl = chon(b, 'anh_url', 'anhUrl');
 
+  const anhUrlSach = chuoiTuyChon(anhUrl, { ten: 'Ảnh phòng', max: 1000 });
   try {
-    const r = await truyVan(
-      `INSERT INTO phong (khu_tro_id, so_phong, dien_tich, gia_thue, suc_chua, trang_thai, anh_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-      [khuTroId, soPhong, dienTich, giaThue, sucChua, tt,
-        chuoiTuyChon(anhUrl, { ten: 'Ảnh phòng', max: 1000 })]
-    );
-    res.status(201).json(r.rows[0]);
+    const taoPhong = await trongGiaoDich(async (c) => {
+      const r = await c.query(
+        `INSERT INTO phong (khu_tro_id, so_phong, dien_tich, gia_thue, suc_chua, trang_thai, anh_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+        [khuTroId, soPhong, dienTich, giaThue, sucChua, tt, anhUrlSach]
+      );
+      const phongMoi = r.rows[0];
+      // Đồng bộ ảnh đại diện sang bảng anh_phong nếu tạo phòng kèm anh_url.
+      if (phongMoi.anh_url) {
+        await c.query(
+          `INSERT INTO anh_phong (phong_id, url, la_dai_dien, thu_tu)
+           VALUES ($1, $2, TRUE, 1)`,
+          [phongMoi.id, phongMoi.anh_url]
+        );
+      }
+      return phongMoi;
+    });
+    res.status(201).json(taoPhong);
   } catch (e) {
     if (e.code === '23505') throw new LoiApi(409, 'Số phòng đã tồn tại trong khu này');
     throw e;
@@ -184,27 +219,93 @@ router.patch('/phong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req,
   const trangThai = chon(b, 'trang_thai', 'trangThai');
   const anhUrl = chon(b, 'anh_url', 'anhUrl');
 
+  const thamSo = [
+    soPhong === undefined ? null : chuoi(soPhong, { ten: 'Số phòng', max: 10 }),
+    dienTich === undefined ? null : soThuc(dienTich, { min: 0.1, ten: 'Diện tích' }),
+    giaThue === undefined ? null : soNguyen(giaThue, { min: 0, ten: 'Giá thuê' }),
+    sucChua === undefined ? null : soNguyen(sucChua, { min: 1, ten: 'Sức chứa' }),
+    trangThai === undefined ? null : maTrangThai(trangThai, 'Trạng thái phòng', ['TRONG', 'DA_THUE', 'DANG_SUA']),
+    id,
+  ];
+
   try {
-    const r = await truyVan(
-      `UPDATE phong SET
-         so_phong = COALESCE($1, so_phong),
-         dien_tich = COALESCE($2, dien_tich),
-         gia_thue = COALESCE($3, gia_thue),
-         suc_chua = COALESCE($4, suc_chua),
-         trang_thai = COALESCE($5, trang_thai),
-         anh_url = COALESCE($6, anh_url)
-       WHERE id = $7 RETURNING *`,
-      [
-        soPhong === undefined ? null : chuoi(soPhong, { ten: 'Số phòng', max: 10 }),
-        dienTich === undefined ? null : soThuc(dienTich, { min: 0.1, ten: 'Diện tích' }),
-        giaThue === undefined ? null : soNguyen(giaThue, { min: 0, ten: 'Giá thuê' }),
-        sucChua === undefined ? null : soNguyen(sucChua, { min: 1, ten: 'Sức chứa' }),
-        trangThai === undefined ? null : maTrangThai(trangThai, 'Trạng thái phòng', ['TRONG', 'DA_THUE', 'DANG_SUA']),
-        anhUrl === undefined ? null : chuoiTuyChon(anhUrl, { ten: 'Ảnh phòng', max: 1000 }),
-        id,
-      ]
-    );
-    res.json(r.rows[0]);
+    // Không gửi anh_url: giữ nguyên hành vi cũ, không đụng bảng anh_phong.
+    if (anhUrl === undefined) {
+      const r = await truyVan(
+        `UPDATE phong SET
+           so_phong = COALESCE($1, so_phong),
+           dien_tich = COALESCE($2, dien_tich),
+           gia_thue = COALESCE($3, gia_thue),
+           suc_chua = COALESCE($4, suc_chua),
+           trang_thai = COALESCE($5, trang_thai),
+           anh_url = COALESCE($6, anh_url)
+         WHERE id = $7 RETURNING *`,
+        [...thamSo.slice(0, 5), null, id]
+      );
+      return res.json(r.rows[0]);
+    }
+
+    // Gửi anh_url: đồng bộ ảnh đại diện trong anh_phong để giữ bất biến
+    // phong.anh_url = url của ảnh đại diện (rỗng/null thì bỏ ảnh đại diện).
+    const anhUrlSach = chuoiTuyChon(anhUrl, { ten: 'Ảnh phòng', max: 1000 });
+    const ketQua = await trongGiaoDich(async (c) => {
+      const q = (sql, p) => c.query(sql, p);
+      await khoaPhongChuTro(q, id, req.nguoiDung);
+      const r = await q(
+        `UPDATE phong SET
+           so_phong = COALESCE($1, so_phong),
+           dien_tich = COALESCE($2, dien_tich),
+           gia_thue = COALESCE($3, gia_thue),
+           suc_chua = COALESCE($4, suc_chua),
+           trang_thai = COALESCE($5, trang_thai),
+           anh_url = $6
+         WHERE id = $7 RETURNING *`,
+        [...thamSo.slice(0, 5), anhUrlSach, id]
+      );
+      if (!anhUrlSach) {
+        await q(
+          `UPDATE anh_phong SET la_dai_dien = FALSE
+            WHERE phong_id = $1 AND la_dai_dien = TRUE`,
+          [id]
+        );
+        return r.rows[0];
+      }
+
+      const trung = await q(
+        `SELECT id FROM anh_phong
+          WHERE phong_id = $1 AND url = $2
+          ORDER BY id LIMIT 1 FOR UPDATE`,
+        [id, anhUrlSach]
+      );
+      if (trung.rows[0]) {
+        await q(
+          `UPDATE anh_phong SET la_dai_dien = FALSE
+            WHERE phong_id = $1 AND la_dai_dien = TRUE AND id <> $2`,
+          [id, trung.rows[0].id]
+        );
+        await q(`UPDATE anh_phong SET la_dai_dien = TRUE WHERE id = $1`, [trung.rows[0].id]);
+        return r.rows[0];
+      }
+
+      const dem = await q(
+        `SELECT count(*)::int AS n, COALESCE(max(thu_tu), 0)::int AS thu_tu_max
+           FROM anh_phong WHERE phong_id = $1`,
+        [id]
+      );
+      if (dem.rows[0].n >= 8) throw new LoiApi(400, 'Mỗi phòng tối đa 8 ảnh');
+      await q(
+        `UPDATE anh_phong SET la_dai_dien = FALSE
+          WHERE phong_id = $1 AND la_dai_dien = TRUE`,
+        [id]
+      );
+      await q(
+        `INSERT INTO anh_phong (phong_id, url, la_dai_dien, thu_tu)
+         VALUES ($1, $2, TRUE, $3)`,
+        [id, anhUrlSach, dem.rows[0].thu_tu_max + 1]
+      );
+      return r.rows[0];
+    });
+    res.json(ketQua);
   } catch (e) {
     if (e.code === '23505') throw new LoiApi(409, 'Số phòng đã tồn tại trong khu này');
     throw e;
@@ -225,6 +326,121 @@ router.delete('/phong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req
 }));
 
 // ---------------------------------------------------------------------
+// ẢNH PHÒNG (tối đa 8 ảnh/phòng; ảnh đầu tiên tự là đại diện)
+// ---------------------------------------------------------------------
+// POST /phong/:id/anh - multipart/form-data, field "anh" (JPG/PNG/WEBP <= 5 MB)
+router.post('/phong/:id/anh', xacThuc, choPhep('CHU_TRO'), uploadAnhPhong.single('anh'), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã phòng' });
+  if (!req.file) throw new LoiApi(400, 'Thiếu tệp ảnh (field anh)');
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const phong = await khoaPhongChuTro(q, id, req.nguoiDung);
+    const dem = await q(
+      `SELECT count(*)::int AS n, COALESCE(max(thu_tu), 0)::int AS thu_tu_max
+         FROM anh_phong WHERE phong_id = $1`,
+      [id]
+    );
+    if (dem.rows[0].n >= 8) throw new LoiApi(400, 'Mỗi phòng tối đa 8 ảnh');
+
+    const coDaiDien = await q(
+      `SELECT id FROM anh_phong WHERE phong_id = $1 AND la_dai_dien LIMIT 1`,
+      [id]
+    );
+    const laDaiDien = !coDaiDien.rows[0];
+    const anh = await luuAnh(req.file, 'phong');
+    const thuTu = dem.rows[0].thu_tu_max + 1;
+
+    const r = await q(
+      `INSERT INTO anh_phong (phong_id, url, la_dai_dien, thu_tu)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [id, anh.url, laDaiDien, thuTu]
+    );
+    if (laDaiDien) {
+      await q(`UPDATE phong SET anh_url = $1 WHERE id = $2`, [anh.url, id]);
+    }
+    return {
+      ...r.rows[0],
+      anh_url: laDaiDien ? anh.url : phong.anh_url,
+      so_anh: dem.rows[0].n + 1,
+    };
+  });
+  res.status(201).json(ketQua);
+}));
+
+// PATCH /phong/:id/anh/:anhId/dai-dien - đặt ảnh làm đại diện, đồng bộ phong.anh_url
+router.patch('/phong/:id/anh/:anhId/dai-dien', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã phòng' });
+  const anhId = soNguyen(req.params.anhId, { min: 1, ten: 'Mã ảnh' });
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    await khoaPhongChuTro(q, id, req.nguoiDung);
+    const a = await q(`SELECT * FROM anh_phong WHERE id = $1 AND phong_id = $2`, [anhId, id]);
+    if (!a.rows[0]) throw new LoiApi(404, 'Không tìm thấy ảnh của phòng');
+
+    // Bỏ đại diện cũ trước để không vi phạm unique index ảnh đại diện.
+    await q(
+      `UPDATE anh_phong SET la_dai_dien = FALSE
+        WHERE phong_id = $1 AND la_dai_dien = TRUE AND id <> $2`,
+      [id, anhId]
+    );
+    const r = await q(
+      `UPDATE anh_phong SET la_dai_dien = TRUE WHERE id = $1 RETURNING *`,
+      [anhId]
+    );
+    await q(`UPDATE phong SET anh_url = $1 WHERE id = $2`, [r.rows[0].url, id]);
+    return { ...r.rows[0], anh_url: r.rows[0].url };
+  });
+  res.json(ketQua);
+}));
+
+// DELETE /phong/:id/anh/:anhId - xóa ảnh; nếu xóa ảnh đại diện thì chọn ảnh kế tiếp
+router.delete('/phong/:id/anh/:anhId', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã phòng' });
+  const anhId = soNguyen(req.params.anhId, { min: 1, ten: 'Mã ảnh' });
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const phong = await khoaPhongChuTro(q, id, req.nguoiDung);
+    const a = await q(
+      `SELECT * FROM anh_phong WHERE id = $1 AND phong_id = $2 FOR UPDATE`,
+      [anhId, id]
+    );
+    const anh = a.rows[0];
+    if (!anh) throw new LoiApi(404, 'Không tìm thấy ảnh của phòng');
+
+    await q(`DELETE FROM anh_phong WHERE id = $1`, [anhId]);
+
+    let anhDaiDien = null;
+    let anhUrl = phong.anh_url;
+    if (anh.la_dai_dien) {
+      const ke = await q(
+        `SELECT * FROM anh_phong
+          WHERE phong_id = $1
+          ORDER BY thu_tu, id
+          LIMIT 1
+          FOR UPDATE`,
+        [id]
+      );
+      if (ke.rows[0]) {
+        const r = await q(
+          `UPDATE anh_phong SET la_dai_dien = TRUE WHERE id = $1 RETURNING *`,
+          [ke.rows[0].id]
+        );
+        anhDaiDien = r.rows[0];
+        anhUrl = r.rows[0].url;
+      } else {
+        anhUrl = null;
+      }
+      await q(`UPDATE phong SET anh_url = $1 WHERE id = $2`, [anhUrl, id]);
+    }
+    return { da_xoa: true, id: anhId, anh_dai_dien: anhDaiDien, anh_url: anhUrl };
+  });
+  res.json(ketQua);
+}));
+
+// ---------------------------------------------------------------------
 // HỢP ĐỒNG
 // ---------------------------------------------------------------------
 router.get('/hop-dong', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
@@ -232,13 +448,14 @@ router.get('/hop-dong', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, r
   const ts = [];
   if (req.nguoiDung.vaiTro === 'CHU_TRO') { ts.push(req.nguoiDung.id); dk.push(`k.chu_tro_id = $${ts.length}`); }
   if (req.query.khuTro) { ts.push(soNguyen(req.query.khuTro, { min: 1, ten: 'Mã khu trọ' })); dk.push(`p.khu_tro_id = $${ts.length}`); }
-  if (req.query.trangThai) { ts.push(maTrangThai(req.query.trangThai, 'Trạng thái hợp đồng', ['HIEU_LUC', 'HET_HAN', 'DA_HUY'])); dk.push(`h.trang_thai = $${ts.length}`); }
+  if (req.query.trangThai) { ts.push(maTrangThai(req.query.trangThai, 'Trạng thái hợp đồng', ['HIEU_LUC', 'HET_HAN', 'DA_HUY', 'CHO_CHAM_DUT', 'DA_CHAM_DUT'])); dk.push(`h.trang_thai = $${ts.length}`); }
   if (req.query.q) { ts.push(`%${String(req.query.q).trim()}%`); dk.push(`(p.so_phong ILIKE $${ts.length} OR nd.ho_ten ILIKE $${ts.length})`); }
 
   const r = await truyVan(
     `SELECT h.*, p.so_phong, p.khu_tro_id, p.gia_thue, k.ten AS ten_khu,
             nd.ho_ten AS ten_nguoi_thue, nd.sdt AS sdt_nguoi_thue,
-            (h.ket_thuc - CURRENT_DATE)::int AS so_ngay_con_lai
+            (h.ket_thuc - CURRENT_DATE)::int AS so_ngay_con_lai,
+            (h.ngay_mong_ket_thuc - CURRENT_DATE)::int AS so_ngay_toi_mong_ket_thuc
        FROM hop_dong h
        JOIN phong p ON p.id = h.phong_id
        JOIN khu_tro k ON k.id = p.khu_tro_id
@@ -325,6 +542,12 @@ router.patch('/hop-dong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (r
     const hienTai = cur.rows[0];
     if (!hienTai) throw new LoiApi(404, 'Không tìm thấy hợp đồng');
 
+    // Hợp đồng đang chờ chấm dứt / đã chấm dứt thì không được sửa nữa:
+    // phải bàn giao (POST /hop-dong/:id/ban-giao) để đóng hợp đồng.
+    if (hienTai.trang_thai === 'CHO_CHAM_DUT' || hienTai.trang_thai === 'DA_CHAM_DUT') {
+      throw new LoiApi(409, 'Hợp đồng đang chờ chấm dứt hoặc đã chấm dứt, không thể chỉnh sửa');
+    }
+
     // Không cho "hồi sinh" hợp đồng đã kết thúc/đã hủy: phải tạo hợp đồng mới
     // để lịch sử và trạng thái phòng không bị sai.
     if (trangThaiMoi === 'HIEU_LUC' && hienTai.trang_thai !== 'HIEU_LUC') {
@@ -351,7 +574,7 @@ router.patch('/hop-dong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (r
     } else {
       const conHd = await c.query(
         `SELECT count(*)::int AS n FROM hop_dong
-          WHERE phong_id = $1 AND trang_thai = 'HIEU_LUC' AND id <> $2`,
+          WHERE phong_id = $1 AND trang_thai IN ('HIEU_LUC', 'CHO_CHAM_DUT') AND id <> $2`,
         [moi.phong_id, id]
       );
       if (conHd.rows[0].n === 0) {
@@ -359,6 +582,137 @@ router.patch('/hop-dong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (r
       }
     }
     return moi;
+  });
+  res.json(ketQua);
+}));
+
+// POST /hop-dong/:id/cham-dut - báo chấm dứt hợp đồng trước ít nhất 7 ngày.
+// Phòng giữ nguyên DA_THUE cho tới khi bàn giao.
+router.post('/hop-dong/:id/cham-dut', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã hợp đồng' });
+  const b = req.body || {};
+  const ngayMong = chon(b, 'ngay_mong_ket_thuc', 'ngayMongKetThuc');
+  if (!laNgay(ngayMong)) {
+    throw new LoiApi(400, 'Ngày mong kết thúc không hợp lệ (YYYY-MM-DD)');
+  }
+  const lyDo = chuoi(
+    chon(b, 'ly_do', 'lyDo', 'ly_do_cham_dut', 'lyDoChamDut'),
+    { ten: 'Lý do chấm dứt', max: 500 }
+  );
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const cur = await q(
+      `SELECT h.*, p.so_phong, k.chu_tro_id, k.ten AS ten_khu
+         FROM hop_dong h
+         JOIN phong p ON p.id = h.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE h.id = $1
+        FOR UPDATE OF h`,
+      [id]
+    );
+    const hd = cur.rows[0];
+    if (!hd) throw new LoiApi(404, 'Không tìm thấy hợp đồng');
+    if (hd.chu_tro_id !== req.nguoiDung.id) throw new LoiApi(403, 'Bạn không quản lý hợp đồng này');
+    if (hd.trang_thai === 'CHO_CHAM_DUT' || hd.trang_thai === 'DA_CHAM_DUT') {
+      throw new LoiApi(409, 'Hợp đồng đã được báo chấm dứt trước đó');
+    }
+    if (hd.trang_thai !== 'HIEU_LUC') {
+      throw new LoiApi(409, 'Chỉ hợp đồng đang hiệu lực mới được báo chấm dứt');
+    }
+
+    // So sánh ngày trong SQL để không lệch múi giờ giữa JS và PostgreSQL.
+    const duNgay = await q('SELECT ($1::date >= CURRENT_DATE + 7) AS du', [ngayMong]);
+    if (!duNgay.rows[0].du) {
+      throw new LoiApi(400, 'Ngày mong kết thúc phải cách hôm nay ít nhất 7 ngày');
+    }
+
+    const upd = await q(
+      `UPDATE hop_dong SET
+         trang_thai = 'CHO_CHAM_DUT',
+         ngay_bao_cham_dut = CURRENT_DATE,
+         ngay_mong_ket_thuc = $1::date,
+         ly_do_cham_dut = $2,
+         nguoi_yeu_cau_id = $3
+       WHERE id = $4 AND trang_thai = 'HIEU_LUC'
+       RETURNING id`,
+      [ngayMong, lyDo, req.nguoiDung.id, id]
+    );
+    if (!upd.rows[0]) throw new LoiApi(409, 'Trạng thái hợp đồng đã thay đổi, vui lòng thử lại');
+
+    await taoThongBao(q, {
+      nguoiNhanId: hd.nguoi_thue_id,
+      loai: 'HOP_DONG',
+      tieuDe: 'Thông báo chấm dứt hợp đồng',
+      noiDung: `Hợp đồng thuê phòng ${hd.so_phong} (${hd.ten_khu}) sẽ chấm dứt từ ngày ${ngayMong}. Lý do: ${lyDo}`,
+      doiTuongId: id,
+    });
+
+    return layHopDong(q, id, req.nguoiDung);
+  });
+  res.json(ketQua);
+}));
+
+// POST /hop-dong/:id/ban-giao - bàn giao phòng: CHO_CHAM_DUT -> DA_CHAM_DUT,
+// ghi vết bàn giao và đưa phòng về TRONG nếu không còn hợp đồng hiệu lực.
+router.post('/hop-dong/:id/ban-giao', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã hợp đồng' });
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const cur = await q(
+      `SELECT h.*, p.so_phong, k.chu_tro_id, k.ten AS ten_khu,
+              to_char(h.ngay_mong_ket_thuc, 'YYYY-MM-DD') AS ngay_mong_text
+         FROM hop_dong h
+         JOIN phong p ON p.id = h.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE h.id = $1
+        FOR UPDATE OF h`,
+      [id]
+    );
+    const hd = cur.rows[0];
+    if (!hd) throw new LoiApi(404, 'Không tìm thấy hợp đồng');
+    if (hd.chu_tro_id !== req.nguoiDung.id) throw new LoiApi(403, 'Bạn không quản lý hợp đồng này');
+    if (hd.trang_thai !== 'CHO_CHAM_DUT') {
+      throw new LoiApi(409, 'Chỉ hợp đồng đang chờ chấm dứt mới được bàn giao');
+    }
+
+    const denNgay = await q('SELECT (CURRENT_DATE >= $1::date) AS den', [hd.ngay_mong_text]);
+    if (!denNgay.rows[0].den) {
+      throw new LoiApi(409, `Chưa đến ngày mong kết thúc (${hd.ngay_mong_text}), chưa thể bàn giao`);
+    }
+
+    const upd = await q(
+      `UPDATE hop_dong SET
+         trang_thai = 'DA_CHAM_DUT',
+         da_ban_giao = TRUE,
+         ban_giao_luc = now(),
+         ban_giao_boi = $1
+       WHERE id = $2 AND trang_thai = 'CHO_CHAM_DUT'
+       RETURNING id`,
+      [req.nguoiDung.id, id]
+    );
+    if (!upd.rows[0]) throw new LoiApi(409, 'Trạng thái hợp đồng đã thay đổi, vui lòng thử lại');
+
+    const conHd = await q(
+      `SELECT count(*)::int AS n FROM hop_dong
+        WHERE phong_id = $1 AND id <> $2
+          AND trang_thai IN ('HIEU_LUC', 'CHO_CHAM_DUT')`,
+      [hd.phong_id, id]
+    );
+    if (conHd.rows[0].n === 0) {
+      await q(`UPDATE phong SET trang_thai = 'TRONG' WHERE id = $1`, [hd.phong_id]);
+    }
+
+    await taoThongBao(q, {
+      nguoiNhanId: hd.nguoi_thue_id,
+      loai: 'HOP_DONG',
+      tieuDe: 'Đã bàn giao phòng',
+      noiDung: `Phòng ${hd.so_phong} (${hd.ten_khu}) đã được bàn giao. Hợp đồng thuê chính thức chấm dứt.`,
+      doiTuongId: id,
+    });
+
+    return layHopDong(q, id, req.nguoiDung);
   });
   res.json(ketQua);
 }));
@@ -785,9 +1139,10 @@ router.patch('/thanh-toan/:id/xac-nhan', xacThuc, choPhep('CHU_TRO'), asyncHandl
   const id = soNguyen(req.params.id, { min: 1, ten: 'Mã thanh toán' });
 
   const ketQua = await trongGiaoDich(async (c) => {
-    const q = await c.query(
+    const q = (sql, p) => c.query(sql, p);
+    const r = await q(
       `SELECT tt.*, hd.tong_tien, hd.da_thu, hd.trang_thai AS trang_thai_hoa_don,
-              k.chu_tro_id
+              hd.thang, h.nguoi_thue_id, k.chu_tro_id
          FROM thanh_toan tt
          JOIN hoa_don hd ON hd.id = tt.hoa_don_id
          JOIN hop_dong h ON h.id = hd.hop_dong_id
@@ -797,7 +1152,7 @@ router.patch('/thanh-toan/:id/xac-nhan', xacThuc, choPhep('CHU_TRO'), asyncHandl
         FOR UPDATE OF tt, hd`,
       [id]
     );
-    const tt = q.rows[0];
+    const tt = r.rows[0];
     if (!tt) throw new LoiApi(404, 'Không tìm thấy giao dịch thanh toán');
     if (tt.chu_tro_id !== req.nguoiDung.id) throw new LoiApi(403, 'Bạn không quản lý hóa đơn này');
     if (tt.xac_nhan_boi) throw new LoiApi(409, 'Giao dịch này đã được xác nhận trước đó');
@@ -817,6 +1172,15 @@ router.patch('/thanh-toan/:id/xac-nhan', xacThuc, choPhep('CHU_TRO'), asyncHandl
        WHERE id = $2 RETURNING *`,
       [moiDaThu, tt.hoa_don_id]
     );
+
+    await taoThongBao(q, {
+      nguoiNhanId: tt.nguoi_thue_id,
+      loai: 'THANH_TOAN',
+      tieuDe: 'Đã xác nhận thanh toán',
+      noiDung: `Khoản thanh toán ${tt.so_tien} đồng cho hóa đơn tháng ${tt.thang} đã được xác nhận.`,
+      doiTuongId: tt.hoa_don_id,
+    });
+
     return { thanh_toan: capNhatTt.rows[0], hoa_don: capNhatHd.rows[0] };
   });
 
@@ -824,55 +1188,299 @@ router.patch('/thanh-toan/:id/xac-nhan', xacThuc, choPhep('CHU_TRO'), asyncHandl
 }));
 
 // ---------------------------------------------------------------------
-// LỊCH XEM PHÒNG (Admin xác nhận / từ chối)
+// LỊCH XEM PHÒNG (Admin xác nhận / từ chối / đánh dấu đã xem)
 // ---------------------------------------------------------------------
-router.get('/lich-xem-phong', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
-  const ts = [req.nguoiDung.id];
-  const dk = ['k.chu_tro_id = $1'];
+router.get('/lich-xem-phong', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
+  const ts = [];
+  const dk = [];
+  if (req.nguoiDung.vaiTro === 'CHU_TRO') { ts.push(req.nguoiDung.id); dk.push(`k.chu_tro_id = $${ts.length}`); }
   if (req.query.khuTro) { ts.push(soNguyen(req.query.khuTro, { min: 1, ten: 'Mã khu trọ' })); dk.push(`p.khu_tro_id = $${ts.length}`); }
   if (req.query.trangThai) {
-    ts.push(maTrangThai(req.query.trangThai, 'Trạng thái lịch xem', ['CHO_XAC_NHAN', 'DA_XAC_NHAN', 'TU_CHOI']));
+    ts.push(maTrangThai(req.query.trangThai, 'Trạng thái lịch xem', ['CHO_XAC_NHAN', 'DA_XAC_NHAN', 'TU_CHOI', 'DA_XEM']));
     dk.push(`lx.trang_thai = $${ts.length}`);
   }
 
   const r = await truyVan(
     `SELECT lx.*, p.so_phong, p.khu_tro_id, k.ten AS ten_khu,
-            nd.ho_ten AS ten_khach, nd.sdt AS sdt_khach, nd.email AS email_khach
+            nd.ho_ten AS ten_khach, nd.sdt AS sdt_khach, nd.email AS email_khach,
+            ndd.ho_ten AS ten_nguoi_dan
        FROM lich_xem_phong lx
        JOIN phong p ON p.id = lx.phong_id
        JOIN khu_tro k ON k.id = p.khu_tro_id
        JOIN nguoi_dung nd ON nd.id = lx.khach_id
+       LEFT JOIN nguoi_dung ndd ON ndd.id = lx.nguoi_dan_id
       ${dk.length ? 'WHERE ' + dk.join(' AND ') : ''}
-      ORDER BY lx.trang_thai = 'CHO_XAC_NHAN' DESC, lx.thoi_gian`,
+      ORDER BY lx.trang_thai = 'CHO_XAC_NHAN' DESC,
+               lx.trang_thai = 'DA_XAC_NHAN' DESC,
+               lx.thoi_gian, lx.id`,
     ts
   );
   res.json(r.rows);
 }));
 
-router.patch('/lich-xem-phong/:id', xacThuc, choPhep('CHU_TRO'), asyncHandler(async (req, res) => {
+router.patch('/lich-xem-phong/:id', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
   const id = soNguyen(req.params.id, { min: 1, ten: 'Mã lịch xem' });
-  const trangThai = maTrangThai(chon(req.body || {}, 'trang_thai', 'trangThai'),
-    'Trạng thái lịch xem', ['DA_XAC_NHAN', 'TU_CHOI']);
+  const b = req.body || {};
+  const trangThai = maTrangThai(chon(b, 'trang_thai', 'trangThai'),
+    'Trạng thái lịch xem', ['DA_XAC_NHAN', 'TU_CHOI', 'DA_XEM']);
+  const coGhiChu = Object.prototype.hasOwnProperty.call(b, 'ghi_chu')
+    || Object.prototype.hasOwnProperty.call(b, 'ghiChu');
+  const ghiChuRaw = chon(b, 'ghi_chu', 'ghiChu');
+  const ghiChu = coGhiChu
+    ? chuoiTuyChon(ghiChuRaw === undefined ? null : ghiChuRaw, { ten: 'Ghi chú', max: 500 })
+    : null;
 
-  const q = await truyVan(
-    `SELECT lx.*, p.khu_tro_id, k.chu_tro_id
-       FROM lich_xem_phong lx
-       JOIN phong p ON p.id = lx.phong_id
-       JOIN khu_tro k ON k.id = p.khu_tro_id
-      WHERE lx.id = $1`,
-    [id]
-  );
-  const lich = q.rows[0];
-  if (!lich) throw new LoiApi(404, 'Không tìm thấy lịch xem phòng');
-  if (lich.chu_tro_id !== req.nguoiDung.id) {
-    throw new LoiApi(403, 'Bạn không quản lý lịch xem này');
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const r = await q(
+      `SELECT lx.*, p.khu_tro_id, p.so_phong, k.chu_tro_id, k.ten AS ten_khu
+         FROM lich_xem_phong lx
+         JOIN phong p ON p.id = lx.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE lx.id = $1
+        FOR UPDATE OF lx`,
+      [id]
+    );
+    const lich = r.rows[0];
+    if (!lich) throw new LoiApi(404, 'Không tìm thấy lịch xem phòng');
+    if (req.nguoiDung.vaiTro === 'CHU_TRO' && lich.chu_tro_id !== req.nguoiDung.id) {
+      throw new LoiApi(403, 'Bạn không quản lý lịch xem này');
+    }
+    if (lich.trang_thai === 'DA_XEM' && trangThai !== 'DA_XEM') {
+      throw new LoiApi(409, 'Lịch xem đã ở trạng thái DA_XEM, không thể chuyển lại');
+    }
+    if (trangThai === 'DA_XEM' && lich.trang_thai !== 'DA_XAC_NHAN' && lich.trang_thai !== 'DA_XEM') {
+      throw new LoiApi(409, 'Chỉ lịch đã xác nhận mới được đánh dấu đã xem');
+    }
+
+    const upd = await q(
+      `UPDATE lich_xem_phong SET
+         trang_thai = $1::varchar,
+         nguoi_dan_id = CASE WHEN $1::varchar = 'DA_XEM' THEN $2 ELSE nguoi_dan_id END,
+         ghi_chu = CASE WHEN $3::boolean THEN $4::varchar ELSE ghi_chu END
+       WHERE id = $5 RETURNING *`,
+      [trangThai, req.nguoiDung.id, coGhiChu, ghiChu, id]
+    );
+    const moi = upd.rows[0];
+
+    if (moi.trang_thai !== lich.trang_thai) {
+      let tieuDe;
+      let noiDung;
+      if (moi.trang_thai === 'DA_XAC_NHAN') {
+        tieuDe = 'Lịch xem phòng đã được xác nhận';
+        noiDung = `Lịch xem phòng ${lich.so_phong} (${lich.ten_khu}) của bạn đã được xác nhận.`;
+      } else if (moi.trang_thai === 'TU_CHOI') {
+        tieuDe = 'Lịch xem phòng bị từ chối';
+        noiDung = `Lịch xem phòng ${lich.so_phong} (${lich.ten_khu}) của bạn đã bị từ chối.${moi.ghi_chu ? ` Ghi chú: ${moi.ghi_chu}` : ''}`;
+      } else {
+        tieuDe = 'Đã xem phòng';
+        noiDung = `Lịch xem phòng ${lich.so_phong} (${lich.ten_khu}) đã được đánh dấu là đã xem.${moi.ghi_chu ? ` Ghi chú: ${moi.ghi_chu}` : ''}`;
+      }
+      await taoThongBao(q, {
+        nguoiNhanId: lich.khach_id,
+        loai: 'LICH_XEM',
+        tieuDe,
+        noiDung,
+        doiTuongId: id,
+      });
+    }
+
+    let tenNguoiDan = null;
+    if (moi.nguoi_dan_id) {
+      const nd = await q('SELECT ho_ten FROM nguoi_dung WHERE id = $1', [moi.nguoi_dan_id]);
+      tenNguoiDan = nd.rows[0] ? nd.rows[0].ho_ten : null;
+    }
+    return { ...moi, ten_nguoi_dan: tenNguoiDan };
+  });
+  res.json(ketQua);
+}));
+
+// ---------------------------------------------------------------------
+// KHAI BÁO LƯU TRÚ (admin duyệt / từ chối / ngừng lưu trú)
+// ---------------------------------------------------------------------
+const TRANG_THAI_LUU_TRU = ['CHO_DUYET', 'DA_DUYET', 'TU_CHOI', 'DA_ROI'];
+const HINH_THUC_LUU_TRU = ['GIA_DINH', 'O_GHEP'];
+
+const SELECT_LUU_TRU = `
+  SELECT lt.*, p.so_phong, p.khu_tro_id,
+         k.ten AS ten_khu, k.khu_vuc, k.chu_tro_id,
+         nt.ho_ten AS ten_nguoi_thue, nt.email AS email_nguoi_thue, nt.sdt AS sdt_nguoi_thue,
+         nd.ho_ten AS ten_nguoi_duyet
+    FROM nguoi_luu_tru lt
+    JOIN phong p ON p.id = lt.phong_id
+    JOIN khu_tro k ON k.id = p.khu_tro_id
+    JOIN nguoi_dung nt ON nt.id = lt.nguoi_thue_id
+    LEFT JOIN nguoi_dung nd ON nd.id = lt.nguoi_duyet_id`;
+
+router.get('/luu-tru', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
+  const dk = [];
+  const ts = [];
+  if (req.nguoiDung.vaiTro === 'CHU_TRO') { ts.push(req.nguoiDung.id); dk.push(`k.chu_tro_id = $${ts.length}`); }
+  if (req.query.khuTro) { ts.push(soNguyen(req.query.khuTro, { min: 1, ten: 'Mã khu trọ' })); dk.push(`p.khu_tro_id = $${ts.length}`); }
+  if (req.query.phong) { ts.push(soNguyen(req.query.phong, { min: 1, ten: 'Mã phòng' })); dk.push(`lt.phong_id = $${ts.length}`); }
+  if (req.query.trangThai) {
+    ts.push(maTrangThai(req.query.trangThai, 'Trạng thái lưu trú', TRANG_THAI_LUU_TRU));
+    dk.push(`lt.trang_thai = $${ts.length}`);
+  }
+  if (req.query.hinhThuc) {
+    ts.push(maTrangThai(req.query.hinhThuc, 'Hình thức lưu trú', HINH_THUC_LUU_TRU));
+    dk.push(`lt.hinh_thuc = $${ts.length}`);
+  }
+  if (req.query.nhomKhai) {
+    ts.push(chuoi(req.query.nhomKhai, { ten: 'Nhóm khai', max: 40 }));
+    dk.push(`lt.nhom_khai = $${ts.length}`);
   }
 
   const r = await truyVan(
-    `UPDATE lich_xem_phong SET trang_thai = $1 WHERE id = $2 RETURNING *`,
-    [trangThai, id]
+    `${SELECT_LUU_TRU}
+     ${dk.length ? 'WHERE ' + dk.join(' AND ') : ''}
+     ORDER BY CASE lt.trang_thai
+                WHEN 'CHO_DUYET' THEN 0 WHEN 'DA_DUYET' THEN 1
+                WHEN 'TU_CHOI' THEN 2 ELSE 3 END,
+              lt.id DESC`,
+    ts
   );
-  res.json(r.rows[0]);
+  res.json(r.rows);
+}));
+
+router.get('/luu-tru/:id', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã khai báo lưu trú' });
+  const q = await truyVan(`${SELECT_LUU_TRU} WHERE lt.id = $1`, [id]);
+  const ban = q.rows[0];
+  if (!ban) throw new LoiApi(404, 'Không tìm thấy khai báo lưu trú');
+  if (req.nguoiDung.vaiTro === 'CHU_TRO' && ban.chu_tro_id !== req.nguoiDung.id) {
+    throw new LoiApi(403, 'Bạn không quản lý khai báo lưu trú này');
+  }
+
+  const cungNhom = await truyVan(
+    `SELECT lt.*, nd.ho_ten AS ten_nguoi_duyet
+       FROM nguoi_luu_tru lt
+       LEFT JOIN nguoi_dung nd ON nd.id = lt.nguoi_duyet_id
+      WHERE lt.nhom_khai = $1 AND lt.phong_id = $2
+      ORDER BY lt.id`,
+    [ban.nhom_khai, ban.phong_id]
+  );
+  res.json({ ...ban, cung_nhom: cungNhom.rows });
+}));
+
+// PATCH /luu-tru/:id/duyet - duyệt/từ chối từng người hoặc cả nhóm (ca_nhom=true)
+router.patch('/luu-tru/:id/duyet', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã khai báo lưu trú' });
+  const b = req.body || {};
+  const trangThai = maTrangThai(chon(b, 'trang_thai', 'trangThai'),
+    'Trạng thái duyệt', ['DA_DUYET', 'TU_CHOI']);
+  const caNhomRaw = chon(b, 'ca_nhom', 'caNhom');
+  const caNhom = caNhomRaw === true || caNhomRaw === 1 || caNhomRaw === 'true' || caNhomRaw === '1';
+  const lyDo = trangThai === 'TU_CHOI'
+    ? chuoi(chon(b, 'ly_do', 'lyDo', 'ly_do_tu_choi', 'lyDoTuChoi'),
+      { ten: 'Lý do từ chối', max: 500 })
+    : null;
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const cur = await q(
+      `SELECT lt.*, p.so_phong, p.khu_tro_id, k.chu_tro_id, k.ten AS ten_khu
+         FROM nguoi_luu_tru lt
+         JOIN phong p ON p.id = lt.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE lt.id = $1
+        FOR UPDATE OF lt`,
+      [id]
+    );
+    const ban = cur.rows[0];
+    if (!ban) throw new LoiApi(404, 'Không tìm thấy khai báo lưu trú');
+    if (req.nguoiDung.vaiTro === 'CHU_TRO' && ban.chu_tro_id !== req.nguoiDung.id) {
+      throw new LoiApi(403, 'Bạn không quản lý khai báo lưu trú này');
+    }
+    if (ban.trang_thai !== 'CHO_DUYET') {
+      throw new LoiApi(409, 'Chỉ khai báo đang chờ duyệt mới được duyệt hoặc từ chối');
+    }
+
+    let dsId = [id];
+    if (caNhom) {
+      const nhom = await q(
+        `SELECT lt.id FROM nguoi_luu_tru lt
+          WHERE lt.nhom_khai = $1 AND lt.phong_id = $2
+            AND lt.trang_thai = 'CHO_DUYET'
+          ORDER BY lt.id
+          FOR UPDATE`,
+        [ban.nhom_khai, ban.phong_id]
+      );
+      if (nhom.rows.length) dsId = nhom.rows.map((x) => x.id);
+    }
+
+    const upd = await q(
+      `UPDATE nguoi_luu_tru SET
+         trang_thai = $1,
+         ly_do_tu_choi = $2,
+         nguoi_duyet_id = $3,
+         duyet_luc = now(),
+         cap_nhat_luc = now()
+       WHERE id = ANY($4::int[]) AND trang_thai = 'CHO_DUYET'
+       RETURNING *`,
+      [trangThai, lyDo, req.nguoiDung.id, dsId]
+    );
+    const daCapNhat = upd.rows;
+    const banMoi = daCapNhat.find((x) => x.id === id);
+    if (!banMoi) throw new LoiApi(409, 'Trạng thái khai báo đã thay đổi, vui lòng thử lại');
+
+    // Hook Q2: báo người khai (không trùng); nếu người duyệt là QUAN_LY
+    // thì báo thêm CHU_TRO sở hữu khu.
+    const tenNguoi = daCapNhat.map((x) => x.ho_ten).join(', ');
+    const tieuDe = trangThai === 'DA_DUYET' ? 'Đã duyệt khai báo lưu trú' : 'Khai báo lưu trú bị từ chối';
+    const noiDung = trangThai === 'DA_DUYET'
+      ? `Khai báo lưu trú cho ${tenNguoi} tại phòng ${ban.so_phong} (${ban.ten_khu}) đã được duyệt.`
+      : `Khai báo lưu trú cho ${tenNguoi} tại phòng ${ban.so_phong} (${ban.ten_khu}) bị từ chối. Lý do: ${lyDo}`;
+    const nguoiKhai = [...new Set(daCapNhat.map((x) => x.nguoi_thue_id))];
+    await taoThongBaoNhieu(q, nguoiKhai, {
+      loai: 'LUU_TRU', tieuDe, noiDung, doiTuongId: id,
+    });
+    if (req.nguoiDung.vaiTro === 'QUAN_LY') {
+      await taoThongBao(q, {
+        nguoiNhanId: ban.chu_tro_id,
+        boQuaNguoiDungIds: [...nguoiKhai, req.nguoiDung.id],
+        loai: 'LUU_TRU', tieuDe, noiDung, doiTuongId: id,
+      });
+    }
+
+    return { ...banMoi, so_ban_ghi_cap_nhat: daCapNhat.length, ca_nhom: caNhom };
+  });
+  res.json(ketQua);
+}));
+
+// PATCH /luu-tru/:id/ngung - DA_DUYET -> DA_ROI, giải phóng CCCD
+router.patch('/luu-tru/:id/ngung', xacThuc, choPhep(...QUAN_LY), asyncHandler(async (req, res) => {
+  const id = soNguyen(req.params.id, { min: 1, ten: 'Mã khai báo lưu trú' });
+
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const cur = await q(
+      `SELECT lt.*, p.khu_tro_id, k.chu_tro_id
+         FROM nguoi_luu_tru lt
+         JOIN phong p ON p.id = lt.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE lt.id = $1
+        FOR UPDATE OF lt`,
+      [id]
+    );
+    const ban = cur.rows[0];
+    if (!ban) throw new LoiApi(404, 'Không tìm thấy khai báo lưu trú');
+    if (req.nguoiDung.vaiTro === 'CHU_TRO' && ban.chu_tro_id !== req.nguoiDung.id) {
+      throw new LoiApi(403, 'Bạn không quản lý khai báo lưu trú này');
+    }
+    if (ban.trang_thai !== 'DA_DUYET') {
+      throw new LoiApi(409, 'Chỉ khai báo đã duyệt mới được đánh dấu ngừng lưu trú');
+    }
+
+    const r = await q(
+      `UPDATE nguoi_luu_tru SET trang_thai = 'DA_ROI', cap_nhat_luc = now()
+        WHERE id = $1 AND trang_thai = 'DA_DUYET' RETURNING *`,
+      [id]
+    );
+    if (!r.rows[0]) throw new LoiApi(409, 'Trạng thái khai báo đã thay đổi, vui lòng thử lại');
+    return r.rows[0];
+  });
+  res.json(ketQua);
 }));
 
 // ---------------------------------------------------------------------
@@ -957,28 +1565,44 @@ router.patch('/bao-su-co/:id', xacThuc, choPhep(...QUAN_LY), asyncHandler(async 
   const trangThai = maTrangThai(chon(req.body || {}, 'trang_thai', 'trangThai'),
     'Trạng thái sự cố', ['MOI', 'DANG_XU_LY', 'DA_XU_LY']);
 
-  const q = await truyVan(
-    `SELECT bs.*, p.khu_tro_id, k.chu_tro_id
-       FROM bao_su_co bs
-       JOIN phong p ON p.id = bs.phong_id
-       JOIN khu_tro k ON k.id = p.khu_tro_id
-      WHERE bs.id = $1`,
-    [id]
-  );
-  const suCo = q.rows[0];
-  if (!suCo) throw new LoiApi(404, 'Không tìm thấy sự cố');
-  if (req.nguoiDung.vaiTro === 'CHU_TRO' && suCo.chu_tro_id !== req.nguoiDung.id) {
-    throw new LoiApi(403, 'Bạn không quản lý sự cố này');
-  }
+  const ketQua = await trongGiaoDich(async (c) => {
+    const q = (sql, p) => c.query(sql, p);
+    const qs = await q(
+      `SELECT bs.*, p.khu_tro_id, p.so_phong, k.chu_tro_id, k.ten AS ten_khu
+         FROM bao_su_co bs
+         JOIN phong p ON p.id = bs.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE bs.id = $1
+        FOR UPDATE OF bs`,
+      [id]
+    );
+    const suCo = qs.rows[0];
+    if (!suCo) throw new LoiApi(404, 'Không tìm thấy sự cố');
+    if (req.nguoiDung.vaiTro === 'CHU_TRO' && suCo.chu_tro_id !== req.nguoiDung.id) {
+      throw new LoiApi(403, 'Bạn không quản lý sự cố này');
+    }
 
-  const r = await truyVan(
-    `UPDATE bao_su_co SET
-       trang_thai = $1::varchar,
-       xu_ly_luc = CASE WHEN $1::varchar = 'DA_XU_LY' THEN now() ELSE NULL END
-     WHERE id = $2 RETURNING *`,
-    [trangThai, id]
-  );
-  res.json(r.rows[0]);
+    const r = await q(
+      `UPDATE bao_su_co SET
+         trang_thai = $1::varchar,
+         xu_ly_luc = CASE WHEN $1::varchar = 'DA_XU_LY' THEN now() ELSE NULL END
+       WHERE id = $2 RETURNING *`,
+      [trangThai, id]
+    );
+
+    if (trangThai !== suCo.trang_thai) {
+      const nhan = { MOI: 'Mới', DANG_XU_LY: 'Đang xử lý', DA_XU_LY: 'Đã xử lý' }[trangThai] || trangThai;
+      await taoThongBao(q, {
+        nguoiNhanId: suCo.nguoi_bao_id,
+        loai: 'SU_CO',
+        tieuDe: 'Cập nhật sự cố',
+        noiDung: `Sự cố "${suCo.loai}" tại phòng ${suCo.so_phong} (${suCo.ten_khu}) đã chuyển sang trạng thái: ${nhan}.`,
+        doiTuongId: id,
+      });
+    }
+    return r.rows[0];
+  });
+  res.json(ketQua);
 }));
 
 // ---------------------------------------------------------------------

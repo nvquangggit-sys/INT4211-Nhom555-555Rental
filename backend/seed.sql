@@ -1,9 +1,12 @@
 -- =====================================================================
 -- INT4211 - Nhóm 555 - Đề 12: Hệ thống quản lý nhà trọ - phòng cho thuê
 -- seed.sql - Dữ liệu mẫu tối thiểu theo đề:
---   3 khu trọ, 60 phòng, 45 hợp đồng,
+--   3 khu (có khu_vuc: Bình Thạnh, Thủ Đức, Gò Vấp), 60 phòng, 45 hợp đồng,
 --   chỉ số điện nước 7 tháng (1 tháng gốc + 6 tháng billed),
---   270 hóa đơn (45 hợp đồng x 6 tháng) + chi tiết + thanh toán.
+--   270 hóa đơn (45 hợp đồng x 6 tháng) + chi tiết + thanh toán,
+--   dữ liệu cải tiến: 60 ảnh phòng (từ phong.anh_url), 6 dòng khai báo
+--   lưu trú mẫu (gia đình đã duyệt, gia đình chờ duyệt, ở ghép chờ duyệt);
+--   thong_bao để trống (sinh ra khi thao tác).
 --
 -- Chạy SAU schema.sql trong Supabase SQL Editor.
 -- Dữ liệu dùng mốc CURRENT_DATE nên lúc nào chạy cũng "mới".
@@ -14,6 +17,7 @@
 -- =====================================================================
 
 TRUNCATE TABLE
+    thong_bao, anh_phong, nguoi_luu_tru,
     lich_xem_phong, bao_su_co, thanh_toan, chi_tiet_hoa_don, hoa_don,
     chi_so_dien_nuoc, hop_dong, bieu_gia, phong, khu_tro, nguoi_dung
 RESTART IDENTITY CASCADE;
@@ -44,13 +48,13 @@ FROM generate_series(1, 45) AS g;
 -- ---------------------------------------------------------------------
 -- 2. Khu trọ + biểu giá
 -- ---------------------------------------------------------------------
-INSERT INTO khu_tro (ten, dia_chi, phuong_xa, chu_tro_id, tien_ich)
+INSERT INTO khu_tro (ten, dia_chi, phuong_xa, khu_vuc, chu_tro_id, tien_ich)
 VALUES
-    ('Khu trọ 555 Bình Thạnh', '12/5 Nguyễn Xí', 'Phường 26, Bình Thạnh, TP.HCM', 1,
+    ('Khu trọ 555 Bình Thạnh', '12/5 Nguyễn Xí', 'Phường 26, Bình Thạnh, TP.HCM', 'Bình Thạnh', 1,
      'Wifi, camera 24/7, giữ xe, máy giặt chung, sân phơi'),
-    ('Khu trọ 555 Thủ Đức', '48 Đỗ Xuân Hợp', 'Phước Long B, Thủ Đức, TP.HCM', 1,
+    ('Khu trọ 555 Thủ Đức', '48 Đỗ Xuân Hợp', 'Phước Long B, Thủ Đức, TP.HCM', 'Thủ Đức', 1,
      'Wifi, camera, giữ xe, khu bếp chung, gần ĐH Bách Khoa'),
-    ('Khu trọ 555 Gò Vấp', '231 Phan Huy Ích', 'Phường 15, Gò Vấp, TP.HCM', 1,
+    ('Khu trọ 555 Gò Vấp', '231 Phan Huy Ích', 'Phường 15, Gò Vấp, TP.HCM', 'Gò Vấp', 1,
      'Wifi, camera, giữ xe, thang máy, gần chợ');
 
 INSERT INTO bieu_gia (khu_tro_id, gia_dien, gia_nuoc, phi_rac, phi_gui_xe)
@@ -78,6 +82,13 @@ FROM khu_tro k
 CROSS JOIN generate_series(1, 20) AS n
 ORDER BY k.id, n;
 
+-- Ảnh phòng: mỗi phòng có 1 ảnh đại diện lấy từ phong.anh_url (60 dòng)
+INSERT INTO anh_phong (phong_id, url, la_dai_dien, thu_tu)
+SELECT p.id, p.anh_url, TRUE, 1
+FROM phong p
+WHERE p.anh_url IS NOT NULL
+ORDER BY p.id;
+
 -- ---------------------------------------------------------------------
 -- 4. 45 hợp đồng: mỗi phòng DA_THUE một hợp đồng, mỗi người thuê 1 hợp đồng
 -- ---------------------------------------------------------------------
@@ -103,6 +114,32 @@ SELECT
     'HIEU_LUC'
 FROM phong_thue p
 JOIN nguoi_thue n ON n.rn = p.rn;
+
+-- Khai báo lưu trú mẫu (4 dòng):
+--   - 1 nhóm GIA_DINH 3 người ở phòng 1 (nguoithue01), đã duyệt
+--   - 1 khai báo O_GHEP ở phòng 2 (nguoithue02), đang chờ duyệt
+INSERT INTO nguoi_luu_tru
+    (nguoi_thue_id, phong_id, nhom_khai, hinh_thuc, vai_tro,
+     ho_ten, cccd, ngay_sinh, sdt, quan_he, trang_thai, nguoi_duyet_id, duyet_luc)
+VALUES
+    (3, 1, 'seed-gia-dinh-001', 'GIA_DINH', 'DAI_DIEN',
+     'Nguyễn An', '079090000001', '1998-03-12', '0901000003', 'Bản thân',
+     'DA_DUYET', 2, now() - interval '5 days'),
+    (3, 1, 'seed-gia-dinh-001', 'GIA_DINH', 'THANH_VIEN',
+     'Trần Hà', '079090000002', '1999-07-20', '0901000004', 'Vợ/chồng',
+     'DA_DUYET', 2, now() - interval '5 days'),
+    (3, 1, 'seed-gia-dinh-001', 'GIA_DINH', 'THANH_VIEN',
+     'Nguyễn Bình', '079090000003', '2020-01-05', NULL, 'Con',
+     'DA_DUYET', 2, now() - interval '5 days'),
+    (4, 2, 'seed-o-ghep-001', 'O_GHEP', 'BAN_THAN',
+     'Trần Bình', '079090000004', '2001-11-02', '0901000005', NULL,
+     'CHO_DUYET', NULL, NULL),
+    (5, 3, 'seed-gia-dinh-002', 'GIA_DINH', 'DAI_DIEN',
+     'Lê Minh', '079090000005', '1995-05-15', '0901000006', 'Bản thân',
+     'CHO_DUYET', NULL, NULL),
+    (5, 3, 'seed-gia-dinh-002', 'GIA_DINH', 'THANH_VIEN',
+     'Phạm Lan', '079090000006', '1997-09-08', '0901000007', 'Vợ/chồng',
+     'CHO_DUYET', NULL, NULL);
 
 -- ---------------------------------------------------------------------
 -- 5. Chỉ số điện nước 7 tháng cho 45 phòng có hợp đồng
@@ -358,4 +395,10 @@ UNION ALL SELECT 'chi_tiet_hoa_don', count(*) FROM chi_tiet_hoa_don
 UNION ALL SELECT 'thanh_toan',       count(*) FROM thanh_toan
 UNION ALL SELECT 'bao_su_co',        count(*) FROM bao_su_co
 UNION ALL SELECT 'lich_xem_phong',   count(*) FROM lich_xem_phong
+ORDER BY bang;
+
+-- Đếm riêng 3 bảng cải tiến (ảnh phòng, lưu trú mẫu; thông báo sinh khi thao tác)
+SELECT 'anh_phong' AS bang, count(*) AS so_dong FROM anh_phong
+UNION ALL SELECT 'nguoi_luu_tru', count(*) FROM nguoi_luu_tru
+UNION ALL SELECT 'thong_bao',     count(*) FROM thong_bao
 ORDER BY bang;

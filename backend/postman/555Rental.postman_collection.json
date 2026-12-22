@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "55555555-5555-4555-8555-555555555555",
     "name": "555Rental - INT4211 - Nhóm 555",
-    "description": "Bộ sưu tập API backend Hệ thống quản lý nhà trọ (Đề 12).\n\nCách dùng:\n1. Chạy backend và import file này.\n2. Chạy lần lượt các request trong folder 0. Auth để tự lưu token vào biến collection.\n3. Các request còn lại dùng token tương ứng.\n\nTài khoản seed: chutro@555rental.vn / quanly@555rental.vn / nguoithue01@555rental.vn, mật khẩu 123456.",
+    "description": "Bộ sưu tập API backend Hệ thống quản lý nhà trọ (Đề 12).\n\nCách dùng:\n1. Chạy backend và import file này.\n2. Chạy lần lượt các request trong folder 0. Auth để tự lưu token vào biến collection.\n3. Các request còn lại dùng token tương ứng.\n4. Folder 9. Lưu trú (chạy theo thứ tự) sinh thông báo cho folder 10. Thông báo; các request ảnh phòng cần chọn 1 tệp JPG/PNG/WEBP.\n\nTài khoản seed: chutro@555rental.vn / quanly@555rental.vn / nguoithue01@555rental.vn / nguoithue03@555rental.vn, mật khẩu 123456.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,11 +10,18 @@
     { "key": "tokenChuTro", "value": "" },
     { "key": "tokenQuanLy", "value": "" },
     { "key": "tokenNguoiThue", "value": "" },
+    { "key": "tokenNguoiThue03", "value": "" },
     { "key": "khuTroId", "value": "1" },
     { "key": "phongId", "value": "16" },
     { "key": "hopDongId", "value": "1" },
     { "key": "hoaDonId", "value": "1" },
-    { "key": "thang", "value": "2026-11" }
+    { "key": "thang", "value": "2026-11" },
+    { "key": "luuTruId", "value": "5" },
+    { "key": "luuTruOGhepId", "value": "4" },
+    { "key": "anhPhongId", "value": "16" },
+    { "key": "thongBaoId", "value": "1" },
+    { "key": "ngayMongKetThuc", "value": "" },
+    { "key": "ngayMongKetThuc6", "value": "" }
   ],
   "item": [
     {
@@ -68,6 +75,19 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"email\": \"nguoithue01@555rental.vn\",\n  \"matKhau\": \"123456\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/dang-nhap", "host": ["{{baseUrl}}"], "path": ["auth", "dang-nhap"] }
+          }
+        },
+        {
+          "name": "Đăng nhập người thuê 03 (xem thông báo lưu trú)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "const j = pm.response.json();", "if (j.token) pm.collectionVariables.set('tokenNguoiThue03', j.token);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"nguoithue03@555rental.vn\",\n  \"matKhau\": \"123456\"\n}" },
             "url": { "raw": "{{baseUrl}}/auth/dang-nhap", "host": ["{{baseUrl}}"], "path": ["auth", "dang-nhap"] }
           }
         },
@@ -245,8 +265,20 @@
               { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
-            "body": { "mode": "raw", "raw": "{\n  \"ten\": \"Khu trọ Postman\",\n  \"dia_chi\": \"1 Đường Test\",\n  \"phuong_xa\": \"Phường Test, TP.HCM\",\n  \"tien_ich\": \"Wifi, giữ xe\",\n  \"bieu_gia\": { \"gia_dien\": 3800, \"gia_nuoc\": 18000, \"phi_rac\": 30000, \"phi_gui_xe\": 100000 }\n}" },
+            "body": { "mode": "raw", "raw": "{\n  \"ten\": \"Khu trọ Postman\",\n  \"dia_chi\": \"1 Đường Test\",\n  \"phuong_xa\": \"Phường Test, TP.HCM\",\n  \"khu_vuc\": \"Quận 7\",\n  \"tien_ich\": \"Wifi, giữ xe\",\n  \"bieu_gia\": { \"gia_dien\": 3800, \"gia_nuoc\": 18000, \"phi_rac\": 30000, \"phi_gui_xe\": 100000 }\n}" },
             "url": { "raw": "{{baseUrl}}/khu-tro", "host": ["{{baseUrl}}"], "path": ["khu-tro"] }
+          }
+        },
+        {
+          "name": "Sửa khu vực khu trọ",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"khu_vuc\": \"Bình Thạnh\"\n}" },
+            "url": { "raw": "{{baseUrl}}/khu-tro/{{khuTroId}}", "host": ["{{baseUrl}}"], "path": ["khu-tro", "{{khuTroId}}"] }
           }
         },
         {
@@ -259,6 +291,44 @@
             ],
             "body": { "mode": "raw", "raw": "{\n  \"khu_tro_id\": {{khuTroId}},\n  \"so_phong\": \"P-{{$randomInt}}\",\n  \"dien_tich\": 25,\n  \"gia_thue\": 3200000,\n  \"suc_chua\": 3,\n  \"trang_thai\": \"TRONG\"\n}" },
             "url": { "raw": "{{baseUrl}}/phong", "host": ["{{baseUrl}}"], "path": ["phong"] }
+          }
+        },
+        {
+          "name": "Thêm ảnh phòng (chọn tệp JPG/PNG/WEBP)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('anhPhongId', String(j.id));"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "anh", "type": "file", "src": "" }] },
+            "url": { "raw": "{{baseUrl}}/phong/{{phongId}}/anh", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}", "anh"] }
+          }
+        },
+        {
+          "name": "Thêm ảnh phòng (quản lý - mong đợi 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "anh", "type": "file", "src": "" }] },
+            "url": { "raw": "{{baseUrl}}/phong/{{phongId}}/anh", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}", "anh"] }
+          }
+        },
+        {
+          "name": "Đặt ảnh đại diện phòng",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/phong/{{phongId}}/anh/{{anhPhongId}}/dai-dien", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}", "anh", "{{anhPhongId}}", "dai-dien"] }
+          }
+        },
+        {
+          "name": "Xóa ảnh phòng",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/phong/{{phongId}}/anh/{{anhPhongId}}", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}", "anh", "{{anhPhongId}}"] }
           }
         }
       ]
@@ -296,6 +366,71 @@
             ],
             "body": { "mode": "raw", "raw": "{\n  \"trang_thai\": \"DA_HUY\"\n}" },
             "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}"] }
+          }
+        },
+        {
+          "name": "Báo chấm dứt thiếu 1 ngày (mong đợi 400)",
+          "event": [{
+            "listen": "prerequest",
+            "script": { "exec": ["const d = new Date(); d.setDate(d.getDate() + 6);", "const s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');", "pm.collectionVariables.set('ngayMongKetThuc6', s);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"ngay_mong_ket_thuc\": \"{{ngayMongKetThuc6}}\",\n  \"ly_do\": \"Thiếu 1 ngày\"\n}" },
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "cham-dut"] }
+          }
+        },
+        {
+          "name": "Quản lý báo chấm dứt (mong đợi 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"ngay_mong_ket_thuc\": \"2030-01-01\",\n  \"ly_do\": \"Test quyền\"\n}" },
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "cham-dut"] }
+          }
+        },
+        {
+          "name": "Báo chấm dứt hợp đồng (đủ 7 ngày)",
+          "event": [{
+            "listen": "prerequest",
+            "script": { "exec": ["const d = new Date(); d.setDate(d.getDate() + 7);", "const s = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');", "pm.collectionVariables.set('ngayMongKetThuc', s);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"ngay_mong_ket_thuc\": \"{{ngayMongKetThuc}}\",\n  \"ly_do\": \"Chủ trọ cần lấy lại phòng\"\n}" },
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "cham-dut"] }
+          }
+        },
+        {
+          "name": "Danh sách hợp đồng chờ chấm dứt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/hop-dong?trangThai=CHO_CHAM_DUT",
+              "host": ["{{baseUrl}}"],
+              "path": ["hop-dong"],
+              "query": [{ "key": "trangThai", "value": "CHO_CHAM_DUT" }]
+            }
+          }
+        },
+        {
+          "name": "Bàn giao phòng (đúng ngày mới trả 200)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/ban-giao", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "ban-giao"] }
           }
         }
       ]
@@ -449,6 +584,39 @@
           }
         },
         {
+          "name": "Quản lý xem toàn bộ lịch xem",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" }],
+            "url": { "raw": "{{baseUrl}}/lich-xem-phong", "host": ["{{baseUrl}}"], "path": ["lich-xem-phong"] }
+          }
+        },
+        {
+          "name": "Đánh dấu đã xem phòng (quản lý)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"trang_thai\": \"DA_XEM\",\n  \"ghi_chu\": \"Khách đã đến xem phòng\"\n}" },
+            "url": { "raw": "{{baseUrl}}/lich-xem-phong/1", "host": ["{{baseUrl}}"], "path": ["lich-xem-phong", "1"] }
+          }
+        },
+        {
+          "name": "Lọc lịch đã xem (kèm ten_nguoi_dan)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/lich-xem-phong?trangThai=DA_XEM",
+              "host": ["{{baseUrl}}"],
+              "path": ["lich-xem-phong"],
+              "query": [{ "key": "trangThai", "value": "DA_XEM" }]
+            }
+          }
+        },
+        {
           "name": "Danh sách sự cố",
           "request": {
             "method": "GET",
@@ -532,6 +700,180 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" }],
             "url": { "raw": "{{baseUrl}}/bao-cao/tieu-thu-bat-thuong", "host": ["{{baseUrl}}"], "path": ["bao-cao", "tieu-thu-bat-thuong"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Lưu trú",
+      "description": "Chạy folder 0. Auth trước. Seed: id 1-3 nhóm gia đình đã duyệt, id 4 ở ghép chờ duyệt, id 5-6 nhóm gia đình chờ duyệt. Chạy lần lượt để duyệt cả nhóm, từ chối ở ghép, ngừng lưu trú; thông báo sinh ra xem ở folder 10.",
+      "item": [
+        {
+          "name": "Danh sách khai báo lưu trú",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/luu-tru", "host": ["{{baseUrl}}"], "path": ["luu-tru"] }
+          }
+        },
+        {
+          "name": "Lọc lưu trú chờ duyệt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/luu-tru?trangThai=CHO_DUYET",
+              "host": ["{{baseUrl}}"],
+              "path": ["luu-tru"],
+              "query": [{ "key": "trangThai", "value": "CHO_DUYET" }]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết khai báo kèm cùng nhóm",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/luu-tru/{{luuTruId}}", "host": ["{{baseUrl}}"], "path": ["luu-tru", "{{luuTruId}}"] }
+          }
+        },
+        {
+          "name": "Quản lý duyệt cả nhóm gia đình",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"trang_thai\": \"DA_DUYET\",\n  \"ca_nhom\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/luu-tru/{{luuTruId}}/duyet", "host": ["{{baseUrl}}"], "path": ["luu-tru", "{{luuTruId}}", "duyet"] }
+          }
+        },
+        {
+          "name": "Từ chối lưu trú thiếu lý do (mong đợi 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"trang_thai\": \"TU_CHOI\"\n}" },
+            "url": { "raw": "{{baseUrl}}/luu-tru/{{luuTruOGhepId}}/duyet", "host": ["{{baseUrl}}"], "path": ["luu-tru", "{{luuTruOGhepId}}", "duyet"] }
+          }
+        },
+        {
+          "name": "Chủ trọ từ chối khai báo ở ghép (kèm lý do)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"trang_thai\": \"TU_CHOI\",\n  \"ly_do\": \"CCCD không khớp hộ khẩu\"\n}" },
+            "url": { "raw": "{{baseUrl}}/luu-tru/{{luuTruOGhepId}}/duyet", "host": ["{{baseUrl}}"], "path": ["luu-tru", "{{luuTruOGhepId}}", "duyet"] }
+          }
+        },
+        {
+          "name": "Ngừng lưu trú (giải phóng CCCD)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/luu-tru/1/ngung", "host": ["{{baseUrl}}"], "path": ["luu-tru", "1", "ngung"] }
+          }
+        },
+        {
+          "name": "Người thuê gọi /luu-tru (mong đợi 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
+            "url": { "raw": "{{baseUrl}}/luu-tru", "host": ["{{baseUrl}}"], "path": ["luu-tru"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Thông báo",
+      "description": "Chạy folder 9 trước để có thông báo. Mọi request chỉ trả thông báo của tài khoản đang đăng nhập. GET /thong-bao/khong-doc tự lưu id chưa đọc đầu tiên vào biến thongBaoId.",
+      "item": [
+        {
+          "name": "Thông báo của tôi (chủ trọ)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/thong-bao", "host": ["{{baseUrl}}"], "path": ["thong-bao"] }
+          }
+        },
+        {
+          "name": "Thông báo chưa đọc (chuông + badge)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "const j = pm.response.json();", "if (j.thong_bao && j.thong_bao.length) pm.collectionVariables.set('thongBaoId', String(j.thong_bao[0].id));"] }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/thong-bao/khong-doc", "host": ["{{baseUrl}}"], "path": ["thong-bao", "khong-doc"] }
+          }
+        },
+        {
+          "name": "Lọc thông báo lưu trú chưa đọc",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/thong-bao?loai=LUU_TRU&chuaDoc=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["thong-bao"],
+              "query": [
+                { "key": "loai", "value": "LUU_TRU" },
+                { "key": "chuaDoc", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đánh dấu 1 thông báo đã đọc",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/thong-bao/{{thongBaoId}}/doc", "host": ["{{baseUrl}}"], "path": ["thong-bao", "{{thongBaoId}}", "doc"] }
+          }
+        },
+        {
+          "name": "Đánh dấu đã đọc tất cả",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/thong-bao/doc-tat-ca", "host": ["{{baseUrl}}"], "path": ["thong-bao", "doc-tat-ca"] }
+          }
+        },
+        {
+          "name": "Người thuê 03 xem thông báo lưu trú",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue03}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/thong-bao?loai=LUU_TRU",
+              "host": ["{{baseUrl}}"],
+              "path": ["thong-bao"],
+              "query": [{ "key": "loai", "value": "LUU_TRU" }]
+            }
+          }
+        },
+        {
+          "name": "Người thuê 03 đọc tất cả thông báo",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue03}}" }],
+            "url": { "raw": "{{baseUrl}}/thong-bao/doc-tat-ca", "host": ["{{baseUrl}}"], "path": ["thong-bao", "doc-tat-ca"] }
+          }
+        },
+        {
+          "name": "Đọc thông báo không tồn tại (mong đợi 404)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue03}}" }],
+            "url": { "raw": "{{baseUrl}}/thong-bao/999999/doc", "host": ["{{baseUrl}}"], "path": ["thong-bao", "999999", "doc"] }
           }
         }
       ]

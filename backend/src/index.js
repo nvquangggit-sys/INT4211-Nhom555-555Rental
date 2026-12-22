@@ -48,6 +48,7 @@ app.get('/', (req, res) => {
 // không bị route /:id của admin bắt nhầm.
 app.use('/', require('./routes/khach'));
 app.use('/', require('./routes/chu_tro'));
+app.use('/thong-bao', require('./routes/thong_bao'));
 app.use('/auth', require('./routes/auth'));
 
 app.use((req, res) => {

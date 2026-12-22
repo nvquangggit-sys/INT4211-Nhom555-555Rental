@@ -4,11 +4,12 @@
   "description": "Backend he thong quan ly nha tro - INT4211 de 12 - Nhom 555",
   "main": "src/index.js",
   "scripts": {
-    "test": "npm run test:sql && npm run test:api",
+    "test": "npm run test:sql && npm run test:migration && npm run test:api",
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "check": "node --check src/index.js",
     "test:sql": "node test/schema-seed.test.js",
+    "test:migration": "node test/migration.test.js",
     "test:api": "node test/api.test.js"
   },
   "keywords": [],
