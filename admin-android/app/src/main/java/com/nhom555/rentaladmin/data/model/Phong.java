@@ -1,5 +1,7 @@
 package com.nhom555.rentaladmin.data.model;
 
+import java.util.List;
+
 /** Phòng cho thuê. GET /phong trả kèm thông tin khu và đơn giá. */
 public class Phong {
     public int id;
@@ -10,6 +12,11 @@ public class Phong {
     public int suc_chua;
     public String trang_thai;
     public String anh_url;
+    /**
+     * Danh sách ảnh phòng nếu backend trả kèm (GET /phong/:id).
+     * Hiện backend có thể chưa trả trường này; khi đó app dùng anh_url làm ảnh đại diện dự phòng.
+     */
+    public List<AnhPhong> anh_phong;
 
     // Trường join từ khu_tro / bieu_gia
     public String ten_khu;

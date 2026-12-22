@@ -71,6 +71,27 @@
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
+        <TextView
+            android:id="@+id/txt_nguoi_dan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Người đánh dấu đã xem: Chủ trọ"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txt_ghi_chu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Ghi chú: Khách đã đến xem phòng"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="italic"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -79,21 +100,12 @@
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_tu_choi"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:id="@+id/btn_cap_nhat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Từ chối"
-                android:textColor="@color/danger" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_xac_nhan"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="Xác nhận"
+                android:text="Cập nhật"
                 android:textSize="12sp"
-                app:backgroundTint="@color/success"
+                app:backgroundTint="@color/brand_700"
                 app:cornerRadius="12dp" />
         </LinearLayout>
     </LinearLayout>

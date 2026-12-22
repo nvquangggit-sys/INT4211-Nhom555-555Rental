@@ -6,15 +6,22 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputLayout;
 import com.nhom555.rentaladmin.R;
 import com.nhom555.rentaladmin.data.ApiCallback;
 import com.nhom555.rentaladmin.data.ApiClient;
@@ -22,6 +29,7 @@ import com.nhom555.rentaladmin.data.model.KhuTro;
 import com.nhom555.rentaladmin.data.model.LichXemPhong;
 import com.nhom555.rentaladmin.data.model.YeuCauTrangThai;
 import com.nhom555.rentaladmin.ui.common.TrangThaiManHinh;
+import com.nhom555.rentaladmin.util.DinhDang;
 import com.nhom555.rentaladmin.util.GiaoDien;
 import com.nhom555.rentaladmin.util.TrangThai;
 
@@ -152,17 +160,129 @@ public class LichXemFragment extends Fragment implements LichXemAdapter.ThaoTac 
                 });
     }
 
+    /**
+     * Hộp thoại cập nhật lịch xem: chỉ hiện các trạng thái hợp lệ theo trạng thái hiện tại
+     * (backend không cho hạ từ DA_XEM về trạng thái khác) kèm ô ghi chú.
+     */
     @Override
-    public void capNhat(LichXemPhong lich, String trangThaiMoi, String cauHoi, String nhanNut) {
-        GiaoDien.xacNhan(this, "Cập nhật lịch xem", cauHoi, nhanNut,
-                () -> ApiClient.get(requireContext())
-                        .capNhatLichXem(lich.id, new YeuCauTrangThai(trangThaiMoi))
-                        .enqueue(new ApiCallback<LichXemPhong>(this) {
-                            @Override
-                            public void khiThanhCong(LichXemPhong duLieu) {
-                                GiaoDien.snackThanhCong(requireView(), "Đã cập nhật lịch xem");
-                                taiLich();
-                            }
-                        }));
+    public void capNhat(LichXemPhong lich) {
+        String hienTai = lich.trang_thai == null ? "" : lich.trang_thai;
+        boolean choXacNhan = "CHO_XAC_NHAN".equals(hienTai);
+        boolean daXacNhan = "DA_XAC_NHAN".equals(hienTai);
+        boolean daXem = "DA_XEM".equals(hienTai);
+        if (!choXacNhan && !daXacNhan && !daXem) {
+            // TU_CHOI: không thao tác tiếp.
+            return;
+        }
+
+        View v = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_cap_nhat_lich_xem, null);
+        TextView txtThongTin = v.findViewById(R.id.txt_thong_tin);
+        RadioGroup rgTrangThai = v.findViewById(R.id.rg_trang_thai);
+        RadioButton rbDaXacNhan = v.findViewById(R.id.rb_da_xac_nhan);
+        RadioButton rbDaXem = v.findViewById(R.id.rb_da_xem);
+        RadioButton rbTuChoi = v.findViewById(R.id.rb_tu_choi);
+        TextInputLayout oGhiChu = v.findViewById(R.id.o_ghi_chu);
+        EditText edGhiChu = v.findViewById(R.id.ed_ghi_chu);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
+
+        txtThongTin.setText("Khách: " + (lich.ten_khach == null ? "—" : lich.ten_khach)
+                + "\nPhòng " + lich.so_phong
+                + (lich.ten_khu == null ? "" : " · " + lich.ten_khu)
+                + "\nHẹn xem: " + DinhDang.ngayGio(lich.thoi_gian)
+                + "\nTrạng thái hiện tại: " + TrangThai.lichXem(hienTai).nhan);
+
+        // Chỉ bày các lựa chọn hợp lệ với trạng thái hiện tại.
+        rbDaXacNhan.setVisibility(choXacNhan ? View.VISIBLE : View.GONE);
+        rbDaXem.setVisibility(daXacNhan || daXem ? View.VISIBLE : View.GONE);
+        rbTuChoi.setVisibility(choXacNhan || daXacNhan ? View.VISIBLE : View.GONE);
+
+        if (choXacNhan) {
+            rbDaXacNhan.setChecked(true);
+            rbDaXacNhan.setText("Đã xác nhận lịch hẹn");
+            rbDaXem.setText("Khách đã đến xem phòng (Đã xem)");
+            rbTuChoi.setText("Từ chối lịch hẹn");
+        } else if (daXacNhan) {
+            rbDaXem.setChecked(true);
+            rbDaXem.setText("Khách đã đến xem phòng (Đã xem)");
+            rbTuChoi.setText("Từ chối lịch hẹn");
+        } else {
+            // DA_XEM: giữ nguyên Đã xem, chỉ cập nhật ghi chú.
+            rbDaXem.setChecked(true);
+            rbDaXem.setText("Đã xem (giữ nguyên)");
+        }
+        edGhiChu.setText(lich.ghi_chu == null ? "" : lich.ghi_chu);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Cập nhật lịch xem")
+                .setView(v)
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Lưu", null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(x -> {
+                    oGhiChu.setError(null);
+                    txtLoi.setVisibility(View.GONE);
+
+                    int chon = rgTrangThai.getCheckedRadioButtonId();
+                    String trangThaiMoi;
+                    if (chon == R.id.rb_da_xac_nhan) {
+                        trangThaiMoi = "DA_XAC_NHAN";
+                    } else if (chon == R.id.rb_da_xem) {
+                        trangThaiMoi = "DA_XEM";
+                    } else if (chon == R.id.rb_tu_choi) {
+                        trangThaiMoi = "TU_CHOI";
+                    } else {
+                        txtLoi.setText("Chọn trạng thái mới");
+                        txtLoi.setVisibility(View.VISIBLE);
+                        return;
+                    }
+
+                    String ghiChu = edGhiChu.getText() == null
+                            ? "" : edGhiChu.getText().toString().trim();
+                    if (ghiChu.length() > 500) {
+                        oGhiChu.setError("Ghi chú tối đa 500 ký tự");
+                        return;
+                    }
+
+                    YeuCauTrangThai body = new YeuCauTrangThai(trangThaiMoi);
+                    body.ghi_chu = ghiChu.isEmpty() ? null : ghiChu;
+
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    ApiClient.get(requireContext()).capNhatLichXem(lich.id, body)
+                            .enqueue(new ApiCallback<LichXemPhong>(this) {
+                                @Override
+                                public void khiThanhCong(LichXemPhong duLieu) {
+                                    dialog.dismiss();
+                                    GiaoDien.snackThanhCong(requireView(), "Đã cập nhật lịch xem");
+                                    taiLich();
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp) {
+                                    if (!conSong()) {
+                                        return;
+                                    }
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    txtLoi.setText(thongDiep);
+                                    txtLoi.setVisibility(View.VISIBLE);
+                                    if (maHttp == 409) {
+                                        // Trạng thái đã đổi ở nơi khác: tải lại danh sách phía sau.
+                                        taiLich();
+                                    }
+                                }
+
+                                @Override
+                                public void khiMatKetNoi(String thongDiep) {
+                                    if (!conSong()) {
+                                        return;
+                                    }
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    txtLoi.setText(thongDiep);
+                                    txtLoi.setVisibility(View.VISIBLE);
+                                }
+                            });
+                }));
+        dialog.show();
     }
 }

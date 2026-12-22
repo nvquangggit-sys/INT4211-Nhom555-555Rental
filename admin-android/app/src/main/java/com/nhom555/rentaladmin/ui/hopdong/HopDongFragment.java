@@ -9,9 +9,11 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -28,7 +30,9 @@ import com.nhom555.rentaladmin.data.model.HopDong;
 import com.nhom555.rentaladmin.data.model.KhuTro;
 import com.nhom555.rentaladmin.data.model.NguoiDung;
 import com.nhom555.rentaladmin.data.model.Phong;
+import com.nhom555.rentaladmin.data.model.YeuCauChamDut;
 import com.nhom555.rentaladmin.data.model.YeuCauHopDong;
+import com.nhom555.rentaladmin.data.model.YeuCauRong;
 import com.nhom555.rentaladmin.data.model.YeuCauTrangThai;
 import com.nhom555.rentaladmin.ui.common.TrangThaiManHinh;
 import com.nhom555.rentaladmin.util.DinhDang;
@@ -40,11 +44,10 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/** Danh sách hợp đồng, tạo hợp đồng mới, gia hạn và kết thúc hợp đồng. */
+/** Danh sách hợp đồng: tạo mới, gia hạn, kết thúc, báo chấm dứt và bàn giao phòng. */
 public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac {
 
     public static final String TAG = "555Rental-HopDong";
-    private static final String[] TRANG_THAI = {"Tất cả", "Hiệu lực", "Hết hạn", "Đã hủy"};
 
     private TrangThaiManHinh trangThai;
     private SwipeRefreshLayout keoXuong;
@@ -80,7 +83,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         adapter = new HopDongAdapter(laChuTro, this);
         ds.setAdapter(adapter);
 
-        spTrangThai.setAdapter(mau(TRANG_THAI));
+        spTrangThai.setAdapter(mau(TrangThai.dsTrangThaiHopDong()));
         AdapterView.OnItemSelectedListener chonLoc = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View v, int position, long id) {
@@ -182,16 +185,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         Integer khuId = spKhu.getSelectedItemPosition() > 0
                 ? dsKhu.get(spKhu.getSelectedItemPosition() - 1).id : null;
         String trangThaiChon = String.valueOf(spTrangThai.getSelectedItem());
-        String ma;
-        if ("Hiệu lực".equals(trangThaiChon)) {
-            ma = "HIEU_LUC";
-        } else if ("Hết hạn".equals(trangThaiChon)) {
-            ma = "HET_HAN";
-        } else if ("Đã hủy".equals(trangThaiChon)) {
-            ma = "DA_HUY";
-        } else {
-            ma = null;
-        }
+        String ma = TrangThai.maTrangThaiHopDong(trangThaiChon);
         String q = edTim.getText() == null ? "" : edTim.getText().toString().trim();
 
         ApiClient.get(requireContext()).dsHopDong(khuId, ma, q.isEmpty() ? null : q)
@@ -259,8 +253,8 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         edTienCoc.setText("0");
         edSoNguoi.setText("1");
 
-        edBatDau.setOnClickListener(x -> chonNgay(edBatDau));
-        edKetThuc.setOnClickListener(x -> chonNgay(edKetThuc));
+        edBatDau.setOnClickListener(x -> chonNgay(edBatDau, null));
+        edKetThuc.setOnClickListener(x -> chonNgay(edKetThuc, null));
 
         spPhong.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -275,13 +269,13 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
             }
         });
 
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Tạo hợp đồng thuê")
                 .setView(v)
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Tạo", null)
                 .create();
-        dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(x -> {
                     oBatDau.setError(null);
                     oKetThuc.setError(null);
@@ -331,7 +325,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                     body.tien_coc = tienCoc;
                     body.so_nguoi = soNguoi;
 
-                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
                     ApiClient.get(requireContext()).taoHopDong(body)
                             .enqueue(new ApiCallback<HopDong>(this) {
                                 @Override
@@ -344,7 +338,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
-                                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
                                     oBatDau.setError(thongDiep);
                                 }
@@ -354,29 +348,48 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
     }
 
     private void TextViewGoiY(View root, String noiDung) {
-        android.widget.TextView tv = root.findViewById(R.id.txt_goi_y);
+        TextView tv = root.findViewById(R.id.txt_goi_y);
         tv.setText(noiDung);
     }
 
-    private void chonNgay(EditText ed) {
+    private void chonNgay(EditText ed, @Nullable Calendar min) {
         Calendar c = Calendar.getInstance();
-        try {
-            String[] phan = chuoi(ed).split("-");
-            c.set(Integer.parseInt(phan[0]), Integer.parseInt(phan[1]) - 1,
-                    Integer.parseInt(phan[2]));
-        } catch (RuntimeException ignored) {
-            // dùng ngày hôm nay
+        String hienTai = chuoi(ed);
+        if (hienTai.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            try {
+                String[] phan = hienTai.split("-");
+                c.set(Integer.parseInt(phan[0]), Integer.parseInt(phan[1]) - 1,
+                        Integer.parseInt(phan[2]));
+            } catch (RuntimeException ignored) {
+                // dùng ngày hôm nay
+            }
         }
-        new DatePickerDialog(requireContext(), (view, nam, thang, ngay) -> {
+        if (min != null && c.before(min)) {
+            c.setTimeInMillis(min.getTimeInMillis());
+        }
+        DatePickerDialog dialog = new DatePickerDialog(requireContext(), (view, nam, thang, ngay) -> {
             Calendar chon = Calendar.getInstance();
             chon.set(nam, thang, ngay);
             ed.setText(ngay(chon));
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+        if (min != null) {
+            dialog.getDatePicker().setMinDate(min.getTimeInMillis());
+        }
+        dialog.show();
     }
 
     private static String ngay(Calendar c) {
         return String.format(Locale.US, "%04d-%02d-%02d",
                 c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** Bỏ giờ/phút/giây để so sánh ngày theo múi giờ máy. */
+    private static Calendar dauNgay(Calendar nguon) {
+        Calendar c = Calendar.getInstance();
+        c.set(nguon.get(Calendar.YEAR), nguon.get(Calendar.MONTH), nguon.get(Calendar.DAY_OF_MONTH),
+                0, 0, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c;
     }
 
     private static String chuoi(EditText ed) {
@@ -396,19 +409,19 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         EditText ed = new EditText(requireContext());
         ed.setText(hopDong.ket_thuc);
         ed.setSingleLine(true);
-        ed.setOnClickListener(v -> chonNgay(ed));
         ed.setFocusable(false);
+        ed.setOnClickListener(v -> chonNgay(ed, null));
         int pad = (int) (20 * getResources().getDisplayMetrics().density);
         ed.setPadding(pad, pad / 2, pad, pad / 2);
 
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Gia hạn hợp đồng")
                 .setMessage("Chọn ngày kết thúc mới cho phòng " + hopDong.so_phong + ".")
                 .setView(ed)
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Lưu", null)
                 .create();
-        dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
                     String moi = chuoi(ed);
                     if (!moi.matches("\\d{4}-\\d{2}-\\d{2}")) {
@@ -425,7 +438,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                     }
                     YeuCauTrangThai body = new YeuCauTrangThai();
                     body.ket_thuc = moi;
-                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
                     ApiClient.get(requireContext()).suaHopDong(hopDong.id, body)
                             .enqueue(new ApiCallback<HopDong>(this) {
                                 @Override
@@ -437,7 +450,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
-                                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
                                     GiaoDien.snack(requireView(), thongDiep);
                                 }
@@ -462,18 +475,193 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                         }));
     }
 
+    /** Hộp thoại báo chấm dứt hợp đồng có báo trước (tối thiểu hôm nay + 7 ngày). */
+    @Override
+    public void baoChamDut(HopDong hopDong) {
+        Calendar min = dauNgay(Calendar.getInstance());
+        min.add(Calendar.DAY_OF_MONTH, 7);
+        Calendar goiY = dauNgay(Calendar.getInstance());
+        goiY.add(Calendar.DAY_OF_MONTH, 30);
+
+        View v = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_cham_dut, null);
+        TextView txtGoiY = v.findViewById(R.id.txt_goi_y);
+        TextInputLayout oNgay = v.findViewById(R.id.o_ngay_mong_ket_thuc);
+        TextInputLayout oLyDo = v.findViewById(R.id.o_ly_do);
+        EditText edNgay = v.findViewById(R.id.ed_ngay_mong_ket_thuc);
+        EditText edLyDo = v.findViewById(R.id.ed_ly_do);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
+
+        txtGoiY.setText("Phòng " + hopDong.so_phong
+                + (hopDong.ten_khu == null ? "" : " · " + hopDong.ten_khu)
+                + "\nNgày mong kết thúc phải từ " + DinhDang.ngay(ngay(min))
+                + " trở đi (báo trước tối thiểu 7 ngày). Hợp đồng chuyển sang Chờ chấm dứt,"
+                + " phòng chỉ trả về Trống sau khi bàn giao.");
+        edNgay.setText(ngay(goiY));
+        edNgay.setOnClickListener(x -> chonNgay(edNgay, min));
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Báo chấm dứt hợp đồng")
+                .setView(v)
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Gửi báo chấm dứt", null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(x -> {
+                    oNgay.setError(null);
+                    oLyDo.setError(null);
+                    txtLoi.setVisibility(View.GONE);
+
+                    String ngayMong = chuoi(edNgay);
+                    String lyDo = chuoi(edLyDo);
+                    boolean hopLe = true;
+                    if (!ngayMong.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                        oNgay.setError("Chọn ngày mong kết thúc (YYYY-MM-DD)");
+                        hopLe = false;
+                    } else {
+                        int con = DinhDang.soNgayTuHomNay(ngayMong);
+                        if (con < 7) {
+                            oNgay.setError("Ngày mong kết thúc phải cách hôm nay ít nhất 7 ngày");
+                            hopLe = false;
+                        }
+                    }
+                    if (lyDo.isEmpty()) {
+                        oLyDo.setError("Nhập lý do chấm dứt");
+                        hopLe = false;
+                    } else if (lyDo.length() > 500) {
+                        oLyDo.setError("Lý do tối đa 500 ký tự");
+                        hopLe = false;
+                    }
+                    if (!hopLe) {
+                        return;
+                    }
+
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                    ApiClient.get(requireContext())
+                            .baoChamDut(hopDong.id, new YeuCauChamDut(ngayMong, lyDo))
+                            .enqueue(new ApiCallback<HopDong>(this) {
+                                @Override
+                                public void khiThanhCong(HopDong duLieu) {
+                                    dialog.dismiss();
+                                    GiaoDien.snackThanhCong(requireView(),
+                                            "Đã báo chấm dứt hợp đồng. Bàn giao phòng từ "
+                                                    + DinhDang.ngay(ngayMong));
+                                    taiHopDong();
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp) {
+                                    if (!conSong()) {
+                                        return;
+                                    }
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    if (maHttp == 400) {
+                                        // Backend báo lỗi theo trường (ngày hoặc lý do).
+                                        if (thongDiep.toLowerCase(Locale.ROOT).contains("ngày")) {
+                                            oNgay.setError(thongDiep);
+                                        } else if (thongDiep.toLowerCase(Locale.ROOT).contains("lý do")) {
+                                            oLyDo.setError(thongDiep);
+                                        }
+                                    }
+                                    txtLoi.setText(thongDiep);
+                                    txtLoi.setVisibility(View.VISIBLE);
+                                    if (maHttp == 409 || maHttp == 403) {
+                                        // Trạng thái/quyền đã thay đổi: làm mới danh sách phía sau.
+                                        taiHopDong();
+                                    }
+                                }
+
+                                @Override
+                                public void khiMatKetNoi(String thongDiep) {
+                                    if (!conSong()) {
+                                        return;
+                                    }
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    txtLoi.setText(thongDiep);
+                                    txtLoi.setVisibility(View.VISIBLE);
+                                }
+                            });
+                }));
+        dialog.show();
+    }
+
+    /** Bàn giao phòng: chỉ gọi khi đã đến ngày mong kết thúc (nút đã bị tắt trước đó). */
+    @Override
+    public void banGiao(HopDong hopDong) {
+        if (laChuTro && "CHO_CHAM_DUT".equals(hopDong.trang_thai)
+                && hopDong.ngay_mong_ket_thuc != null
+                && DinhDang.soNgayTuHomNay(hopDong.ngay_mong_ket_thuc) > 0) {
+            GiaoDien.snack(requireView(), "Chưa đến ngày mong kết thúc "
+                    + DinhDang.ngay(hopDong.ngay_mong_ket_thuc) + ", chưa thể bàn giao.");
+            return;
+        }
+        GiaoDien.xacNhan(this, "Bàn giao phòng",
+                "Xác nhận bàn giao phòng " + hopDong.so_phong
+                        + " và kết thúc hợp đồng? Phòng sẽ trở về Trống nếu không còn hợp đồng khác.",
+                "Bàn giao", () -> ApiClient.get(requireContext())
+                        .banGiaoPhong(hopDong.id, new YeuCauRong())
+                        .enqueue(new ApiCallback<HopDong>(this) {
+                            @Override
+                            public void khiThanhCong(HopDong duLieu) {
+                                GiaoDien.snackThanhCong(requireView(),
+                                        "Đã bàn giao phòng " + hopDong.so_phong);
+                                taiHopDong();
+                                taiDuLieuPhu();
+                            }
+
+                            @Override
+                            public void khiLoi(String thongDiep, int maHttp) {
+                                if (!conSong()) {
+                                    return;
+                                }
+                                GiaoDien.snack(requireView(), thongDiep);
+                                if (maHttp == 400 || maHttp == 403 || maHttp == 409) {
+                                    taiHopDong();
+                                    taiDuLieuPhu();
+                                }
+                            }
+
+                            @Override
+                            public void khiMatKetNoi(String thongDiep) {
+                                if (conSong()) {
+                                    GiaoDien.snack(requireView(), thongDiep);
+                                }
+                            }
+                        }));
+    }
+
     @Override
     public void chon(HopDong hopDong) {
-        String noiDung = "Khu: " + (hopDong.ten_khu == null ? "—" : hopDong.ten_khu) + "\n"
-                + "Người thuê: " + (hopDong.ten_nguoi_thue == null ? "—" : hopDong.ten_nguoi_thue) + "\n"
-                + "SĐT: " + (hopDong.sdt_nguoi_thue == null ? "—" : hopDong.sdt_nguoi_thue) + "\n"
-                + "Thời hạn: " + DinhDang.ngay(hopDong.bat_dau) + " → " + DinhDang.ngay(hopDong.ket_thuc) + "\n"
-                + "Tiền cọc: " + DinhDang.tien(hopDong.tien_coc) + "\n"
-                + "Số người: " + hopDong.so_nguoi + "\n"
-                + "Trạng thái: " + TrangThai.hopDong(hopDong.trang_thai).nhan;
+        StringBuilder sb = new StringBuilder();
+        sb.append("Khu: ").append(hopDong.ten_khu == null ? "—" : hopDong.ten_khu).append("\n")
+                .append("Người thuê: ").append(hopDong.ten_nguoi_thue == null ? "—" : hopDong.ten_nguoi_thue).append("\n")
+                .append("SĐT: ").append(hopDong.sdt_nguoi_thue == null ? "—" : hopDong.sdt_nguoi_thue).append("\n")
+                .append("Thời hạn: ").append(DinhDang.ngay(hopDong.bat_dau))
+                .append(" → ").append(DinhDang.ngay(hopDong.ket_thuc)).append("\n")
+                .append("Tiền cọc: ").append(DinhDang.tien(hopDong.tien_coc)).append("\n")
+                .append("Số người: ").append(hopDong.so_nguoi).append("\n")
+                .append("Trạng thái: ").append(TrangThai.hopDong(hopDong.trang_thai).nhan);
+        if (hopDong.ngay_mong_ket_thuc != null && !hopDong.ngay_mong_ket_thuc.trim().isEmpty()) {
+            sb.append("\nNgày mong kết thúc: ").append(DinhDang.ngay(hopDong.ngay_mong_ket_thuc));
+            if (hopDong.so_ngay_toi_mong_ket_thuc != null) {
+                int con = hopDong.so_ngay_toi_mong_ket_thuc;
+                sb.append(con > 0 ? " (còn " + con + " ngày)" : " (đã đến ngày bàn giao)");
+            }
+        }
+        if (hopDong.ngay_bao_cham_dut != null && !hopDong.ngay_bao_cham_dut.trim().isEmpty()) {
+            sb.append("\nNgày báo chấm dứt: ").append(DinhDang.ngayGio(hopDong.ngay_bao_cham_dut));
+        }
+        if (hopDong.ly_do_cham_dut != null && !hopDong.ly_do_cham_dut.trim().isEmpty()) {
+            sb.append("\nLý do chấm dứt: ").append(hopDong.ly_do_cham_dut.trim());
+        }
+        if (Boolean.TRUE.equals(hopDong.da_ban_giao)) {
+            sb.append("\nĐã bàn giao phòng");
+            if (hopDong.ban_giao_luc != null) {
+                sb.append(" lúc ").append(DinhDang.ngayGio(hopDong.ban_giao_luc));
+            }
+        }
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Hợp đồng #" + hopDong.id)
-                .setMessage(noiDung)
+                .setMessage(sb.toString())
                 .setPositiveButton("Đóng", null)
                 .show();
     }

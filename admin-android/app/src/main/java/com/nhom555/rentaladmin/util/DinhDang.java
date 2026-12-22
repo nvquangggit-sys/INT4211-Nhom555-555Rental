@@ -118,12 +118,22 @@ public final class DinhDang {
         }
     }
 
-    /** Số ngày từ hôm nay tới ngày yyyy-MM-dd (âm nếu đã qua). */
+    /**
+     * Số ngày từ hôm nay tới ngày yyyy-MM-dd (âm nếu đã qua).
+     * Chấp nhận cả chuỗi ISO datetime (lấy 10 ký tự đầu) do backend có thể trả kiểu timestamp.
+     */
     public static int soNgayTuHomNay(String ngay) {
+        if (ngay == null) {
+            return 0;
+        }
+        String s = ngay.trim();
+        if (s.length() > 10) {
+            s = s.substring(0, 10);
+        }
         try {
             SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
             f.setLenient(false);
-            Date d = f.parse(ngay);
+            Date d = f.parse(s);
             Calendar homNay = Calendar.getInstance();
             homNay.set(Calendar.HOUR_OF_DAY, 0);
             homNay.set(Calendar.MINUTE, 0);

@@ -18,11 +18,12 @@ import com.nhom555.rentaladmin.util.TrangThai;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter lịch xem phòng, có nút xác nhận / từ chối. */
+/** Adapter lịch xem phòng: hiển thị trạng thái, người đánh dấu đã xem và ghi chú. */
 public class LichXemAdapter extends RecyclerView.Adapter<LichXemAdapter.VH> {
 
     public interface ThaoTac {
-        void capNhat(LichXemPhong lich, String trangThaiMoi, String cauHoi, String nhanNut);
+        /** Mở hộp thoại cập nhật trạng thái + ghi chú cho lịch xem. */
+        void capNhat(LichXemPhong lich);
     }
 
     private final List<LichXemPhong> duLieu = new ArrayList<>();
@@ -58,13 +59,43 @@ public class LichXemAdapter extends RecyclerView.Adapter<LichXemAdapter.VH> {
         h.txtThoiGian.setText("Hẹn xem: " + DinhDang.ngayGio(lx.thoi_gian));
         GiaoDien.ganBadge(h.txtTrangThai, TrangThai.lichXem(lx.trang_thai));
 
-        boolean cho = "CHO_XAC_NHAN".equals(lx.trang_thai);
-        h.btnXacNhan.setVisibility(cho ? View.VISIBLE : View.GONE);
-        h.btnTuChoi.setVisibility(cho ? View.VISIBLE : View.GONE);
-        h.btnXacNhan.setOnClickListener(v ->
-                thaoTac.capNhat(lx, "DA_XAC_NHAN", "Xác nhận lịch hẹn xem phòng này?", "Xác nhận"));
-        h.btnTuChoi.setOnClickListener(v ->
-                thaoTac.capNhat(lx, "TU_CHOI", "Từ chối lịch hẹn này?", "Từ chối"));
+        String nguoiDan = lx.ten_nguoi_dan == null ? "" : lx.ten_nguoi_dan.trim();
+        if (nguoiDan.isEmpty() && "DA_XEM".equals(lx.trang_thai)) {
+            nguoiDan = "Đã đánh dấu đã xem";
+        }
+        if (nguoiDan.isEmpty()) {
+            h.txtNguoiDan.setVisibility(View.GONE);
+        } else {
+            h.txtNguoiDan.setVisibility(View.VISIBLE);
+            h.txtNguoiDan.setText("Người đánh dấu: " + nguoiDan);
+        }
+
+        String ghiChu = lx.ghi_chu == null ? "" : lx.ghi_chu.trim();
+        if (ghiChu.isEmpty()) {
+            h.txtGhiChu.setVisibility(View.GONE);
+        } else {
+            h.txtGhiChu.setVisibility(View.VISIBLE);
+            h.txtGhiChu.setText("Ghi chú: " + ghiChu);
+        }
+
+        // Từ chối là trạng thái cuối, không thao tác tiếp.
+        boolean thaoTacDuoc = !"TU_CHOI".equals(lx.trang_thai);
+        h.btnCapNhat.setVisibility(thaoTacDuoc ? View.VISIBLE : View.GONE);
+        if (thaoTacDuoc) {
+            if ("CHO_XAC_NHAN".equals(lx.trang_thai)) {
+                h.btnCapNhat.setText("Xử lý lịch");
+            } else if ("DA_XEM".equals(lx.trang_thai)) {
+                h.btnCapNhat.setText("Ghi chú / cập nhật");
+            } else {
+                h.btnCapNhat.setText("Cập nhật");
+            }
+            h.btnCapNhat.setOnClickListener(v -> thaoTac.capNhat(lx));
+        }
+        h.itemView.setOnClickListener(v -> {
+            if (thaoTacDuoc) {
+                thaoTac.capNhat(lx);
+            }
+        });
     }
 
     @Override
@@ -77,9 +108,10 @@ public class LichXemAdapter extends RecyclerView.Adapter<LichXemAdapter.VH> {
         final TextView txtLienHe;
         final TextView txtPhong;
         final TextView txtThoiGian;
+        final TextView txtNguoiDan;
+        final TextView txtGhiChu;
         final TextView txtTrangThai;
-        final MaterialButton btnXacNhan;
-        final MaterialButton btnTuChoi;
+        final MaterialButton btnCapNhat;
 
         VH(@NonNull View v) {
             super(v);
@@ -87,9 +119,10 @@ public class LichXemAdapter extends RecyclerView.Adapter<LichXemAdapter.VH> {
             txtLienHe = v.findViewById(R.id.txt_lien_he);
             txtPhong = v.findViewById(R.id.txt_phong);
             txtThoiGian = v.findViewById(R.id.txt_thoi_gian);
+            txtNguoiDan = v.findViewById(R.id.txt_nguoi_dan);
+            txtGhiChu = v.findViewById(R.id.txt_ghi_chu);
             txtTrangThai = v.findViewById(R.id.txt_trang_thai);
-            btnXacNhan = v.findViewById(R.id.btn_xac_nhan);
-            btnTuChoi = v.findViewById(R.id.btn_tu_choi);
+            btnCapNhat = v.findViewById(R.id.btn_cap_nhat);
         }
     }
 }

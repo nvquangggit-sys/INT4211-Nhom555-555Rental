@@ -58,6 +58,8 @@ public class KhuTroAdapter extends RecyclerView.Adapter<KhuTroAdapter.VH> {
         h.txtTen.setText(k.ten);
         h.txtSoPhong.setText(k.so_phong + " phòng");
         h.txtDiaChi.setText(k.diaChiDayDu());
+        String khuVuc = k.khu_vuc == null ? "" : k.khu_vuc.trim();
+        h.txtKhuVuc.setText(khuVuc.isEmpty() ? "Khu vực: chưa cập nhật" : "Khu vực: " + khuVuc);
         String tienIch = k.tien_ich == null || k.tien_ich.trim().isEmpty()
                 ? "Chưa cập nhật tiện ích" : k.tien_ich;
         h.txtTienIch.setText(tienIch);
@@ -96,6 +98,7 @@ public class KhuTroAdapter extends RecyclerView.Adapter<KhuTroAdapter.VH> {
         final TextView txtTen;
         final TextView txtSoPhong;
         final TextView txtDiaChi;
+        final TextView txtKhuVuc;
         final TextView txtTienIch;
         final TextView txtTinhTrang;
         final TextView txtBieuGia;
@@ -108,6 +111,7 @@ public class KhuTroAdapter extends RecyclerView.Adapter<KhuTroAdapter.VH> {
             txtTen = v.findViewById(R.id.txt_ten);
             txtSoPhong = v.findViewById(R.id.txt_so_phong);
             txtDiaChi = v.findViewById(R.id.txt_dia_chi);
+            txtKhuVuc = v.findViewById(R.id.txt_khu_vuc);
             txtTienIch = v.findViewById(R.id.txt_tien_ich);
             txtTinhTrang = v.findViewById(R.id.txt_tinh_trang);
             txtBieuGia = v.findViewById(R.id.txt_bieu_gia);

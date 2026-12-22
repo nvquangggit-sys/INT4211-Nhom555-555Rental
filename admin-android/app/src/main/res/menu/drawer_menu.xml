@@ -15,6 +15,10 @@
             android:icon="@drawable/ic_room"
             android:title="Phòng" />
         <item
+            android:id="@+id/nav_luu_tru"
+            android:icon="@drawable/ic_residence"
+            android:title="Lưu trú" />
+        <item
             android:id="@+id/nav_hop_dong"
             android:icon="@drawable/ic_contract"
             android:title="Hợp đồng" />

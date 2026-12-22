@@ -1,5 +1,6 @@
 package com.nhom555.rentaladmin.ui.phong;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +10,9 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -28,6 +32,7 @@ import com.nhom555.rentaladmin.data.model.KetQuaXoa;
 import com.nhom555.rentaladmin.data.model.Phong;
 import com.nhom555.rentaladmin.data.model.YeuCauPhong;
 import com.nhom555.rentaladmin.ui.common.TrangThaiManHinh;
+import com.nhom555.rentaladmin.util.AnhPhongCache;
 import com.nhom555.rentaladmin.util.DinhDang;
 import com.nhom555.rentaladmin.util.GiaoDien;
 import com.nhom555.rentaladmin.util.TrangThai;
@@ -35,10 +40,16 @@ import com.nhom555.rentaladmin.util.TrangThai;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Danh sách phòng có bộ lọc theo khu, trạng thái và số phòng. */
-public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac {
+/** Danh sách phòng có bộ lọc theo khu, trạng thái và số phòng; quản lý ảnh phòng (CHU_TRO). */
+public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, AnhPhongDialog.Host {
 
     public static final String TAG = "555Rental-Phong";
+
+    /** Photo Picker nhiều ảnh (tối đa 8 ảnh/phòng). */
+    private final ActivityResultLauncher<PickVisualMediaRequest> chonAnhLauncher =
+            registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(8),
+                    this::xuLyAnhDaChon);
+    private AnhPhongDialog anhDialog;
 
     private TrangThaiManHinh trangThai;
     private SwipeRefreshLayout keoXuong;
@@ -372,6 +383,71 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac {
                                 taiPhong();
                             }
                         }));
+    }
+
+    /** Chỉ CHU_TRO mới thấy nút Ảnh; tải chi tiết phòng rồi mở hộp thoại quản lý ảnh. */
+    @Override
+    public void anh(Phong phong) {
+        if (!laChuTro || !isAdded()) {
+            return;
+        }
+        ApiClient.get(requireContext()).chiTietPhong(phong.id)
+                .enqueue(new ApiCallback<Phong>(this) {
+                    @Override
+                    public void khiThanhCong(Phong duLieu) {
+                        hienThiAnh(duLieu != null ? duLieu : phong);
+                    }
+
+                    @Override
+                    public void khiLoi(String thongDiep, int maHttp) {
+                        if (!conSong()) {
+                            return;
+                        }
+                        GiaoDien.snack(requireView(), "Không tải được chi tiết phòng: " + thongDiep);
+                        hienThiAnh(phong);
+                    }
+
+                    @Override
+                    public void khiMatKetNoi(String thongDiep) {
+                        if (!conSong()) {
+                            return;
+                        }
+                        GiaoDien.snack(requireView(), thongDiep);
+                        hienThiAnh(phong);
+                    }
+                });
+    }
+
+    private void hienThiAnh(Phong chiTiet) {
+        if (!isAdded() || getActivity() == null || getActivity().isFinishing()) {
+            return;
+        }
+        AnhPhongCache.BanSao cache = AnhPhongCache.lay(requireContext(), chiTiet.id);
+        anhDialog = new AnhPhongDialog(requireActivity(), chiTiet, cache, laChuTro,
+                this, () -> {
+                    if (isAdded()) {
+                        taiPhong();
+                    }
+                });
+        anhDialog.show();
+    }
+
+    @Override
+    public void moAlbum(int soConLai) {
+        PickVisualMediaRequest yeuCau = new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build();
+        chonAnhLauncher.launch(yeuCau);
+    }
+
+    private void xuLyAnhDaChon(List<Uri> uris) {
+        if (uris == null || uris.isEmpty()) {
+            return;
+        }
+        if (anhDialog == null || !anhDialog.dangHienThi()) {
+            return;
+        }
+        anhDialog.nhanAnhDaChon(uris);
     }
 
     @Override

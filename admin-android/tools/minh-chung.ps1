@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent          # admin-android
 $repo = Split-Path $root -Parent                  # goc repo
-$apk = Join-Path $root 'releases\555Rental-Admin-v1.0.0.apk'
+$apk = Join-Path $root 'releases\555Rental-Admin-v1.1.0.apk'
 $outDir = Join-Path $repo 'docs\minh-chung'
 $package = 'com.nhom555.rentaladmin'
 $activity = 'com.nhom555.rentaladmin/.ui.login.LoginActivity'
