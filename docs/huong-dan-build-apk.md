@@ -1,7 +1,8 @@
 # Hướng dẫn build và cài APK App Admin
 
 > Áp dụng cho `admin-android/` – **555Rental Admin**.
-> APK đã build sẵn: `admin-android/releases/555Rental-Admin-v1.0.0.apk`.
+> APK đã build sẵn: `admin-android/releases/555Rental-Admin-v1.1.0.apk` (bản hiện tại, `versionName 1.1.0`, `versionCode 2`).
+> Bản cũ `admin-android/releases/555Rental-Admin-v1.0.0.apk` vẫn được giữ trong `releases/` để đối chiếu.
 
 ## 1. Yêu cầu môi trường
 
@@ -47,15 +48,25 @@ cd admin-android
 .\gradlew.bat clean assembleRelease
 ```
 
-APK: `app/build/outputs/apk/release/app-release.apk`.
+APK: `app/build/outputs/apk/release/app-release.apk`. Bản v1.1.0 đã build ngày 22/12/2026, kích thước
+**6.121.494 bytes**, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`
+(`aapt2` badging: `versionCode=2 versionName=1.1.0`), đã sao chép thành
+`admin-android/releases/555Rental-Admin-v1.1.0.apk`.
 
 > Khóa ký và mật khẩu **không nằm trong repo**. Mỗi người tự tạo khóa và điền mật khẩu riêng vào `keystore.properties` (đã gitignore); khi triển khai thật, dùng biến môi trường hoặc `~/.gradle/gradle.properties`.
 >
-> **Lưu ý khi cài đè:** APK trong `releases/` đã được ký lại bằng khóa mới (khác khóa cũ). Máy đã cài bản cũ phải gỡ trước rồi cài lại:
+> **Lưu ý khi cài đè:** các APK trong `releases/` (v1.0.0 và v1.1.0) được ký bằng cùng khóa hiện tại nên có thể nâng cấp
+> bằng `adb install -r` (v1.0.0 → v1.1.0). Nếu máy/emulator đang cài bản **debug** (cùng `applicationId` nhưng khác chữ ký)
+> hoặc bản ký khóa cũ đã thu hồi thì phải gỡ trước rồi cài lại:
 > ```powershell
 > adb uninstall com.nhom555.rentaladmin
-> adb install -r admin-android\releases\555Rental-Admin-v1.0.0.apk
+> adb install admin-android\releases\555Rental-Admin-v1.1.0.apk
 > ```
+>
+> **Đính chính thiết bị minh chứng:** AVD `Pixel_6` dùng để kiểm thử thực tế chạy **Android 15 (API 35)**,
+> image `system-images\android-35\google_apis\x86_64` (`ro.build.version.release=15`, `ro.build.version.sdk=35`,
+> `ro.product.model=sdk_gphone64_x86_64`), không phải “Android 14 API 34” như tài liệu cũ ghi. Không có điện thoại thật
+> trong nhóm; mọi ảnh Admin đều chụp trên emulator này, không phải máy thật.
 
 ### Nếu muốn dùng keystore khác
 
@@ -106,7 +117,15 @@ Kết quả mong đợi có dòng:
 Signer #1 certificate DN: CN=Nhom 555, OU=INT4211, ...
 ```
 
-Chứng chỉ hiện tại (khóa mới sau khi thay khóa) có SHA-256 `50:A8:F1:2D:D7:2F:1D:3F:11:1B:B4:74:9F:78:AD:89:10:9F:8B:3B:FE:D1:E3:FB:8A:25:70:68:C4:A9:8F:3C`, hiệu lực đến 04/05/2054. APK trong `releases/` (build lại 18/12/2026 sau khi bỏ 2 dependency lifecycle không dùng) có kích thước **6.068.453 bytes** và SHA-256 `3E679685988D1D464FBE55DFF9777119DABE53A6EED3C6FBED3C827EB1E0E11B`.
+Chứng chỉ hiện tại (khóa mới sau khi thay khóa) có SHA-256 `50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c` (dạng có dấu hai chấm: `50:A8:F1:2D:D7:2F:1D:3F:11:1B:B4:74:9F:78:AD:89:10:9F:8B:3B:FE:D1:E3:FB:8A:25:70:68:C4:A9:8F:3C`), hiệu lực đến 04/05/2054. Cả hai APK trong `releases/` đều ký bằng chứng thư này.
+
+| APK trong `admin-android/releases/` | Kích thước | SHA-256 | Ghi chú |
+|---|---|---|---|
+| `555Rental-Admin-v1.1.0.apk` | 6.121.494 bytes | `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465` | Bản hiện tại, `versionCode 2`, `versionName 1.1.0` (22/12/2026) |
+| `555Rental-Admin-v1.0.0.apk` | 6.068.453 bytes | `3E679685988D1D464FBE55DFF9777119DABE53A6EED3C6FBED3C827EB1E0E11B` | Bản cũ (build lại 18/12/2026), vẫn giữ để đối chiếu |
+
+Chi tiết kiểm chứng chữ ký, badging và cài đặt trên emulator nằm trong
+[`docs/minh-chung/cai-tien-admin/release-info.txt`](minh-chung/cai-tien-admin/release-info.txt).
 
 ## 6. Cài lên máy thật
 
@@ -119,12 +138,13 @@ Chứng chỉ hiện tại (khóa mới sau khi thay khóa) có SHA-256 `50:A8:F
 
 ```powershell
 adb devices
-# Chỉ chạy dòng dưới nếu máy đã cài bản ký khóa cũ:
+# Chỉ chạy dòng dưới nếu máy đang cài bản khác chữ ký (debug, hoặc bản ký khóa cũ đã thu hồi):
 adb uninstall com.nhom555.rentaladmin
-adb install -r admin-android\releases\555Rental-Admin-v1.0.0.apk
+# Cài bản hiện tại (đang cài v1.0.0 cùng khóa thì có thể dùng adb install -r):
+adb install -r admin-android\releases\555Rental-Admin-v1.1.0.apk
 ```
 
-Hoặc dùng script có sẵn (cài + mở app + chụp ảnh + quay video; khi gặp `INSTALL_FAILED_UPDATE_INCOMPATIBLE` script tự gỡ bản cũ rồi cài lại):
+Hoặc dùng script có sẵn (cài APK `releases/555Rental-Admin-v1.1.0.apk` + mở app + chụp ảnh + quay video; khi gặp `INSTALL_FAILED_UPDATE_INCOMPATIBLE` script tự gỡ bản cũ rồi cài lại):
 
 ```powershell
 cd admin-android
@@ -137,7 +157,7 @@ cd admin-android
 
 ### Cách 2: chép file
 
-1. Copy `555Rental-Admin-v1.0.0.apk` vào điện thoại (USB, Google Drive, Zalo…).
+1. Copy `555Rental-Admin-v1.1.0.apk` vào điện thoại (USB, Google Drive, Zalo…).
 2. Mở file bằng trình quản lý tệp.
 3. Cho phép “Cài đặt ứng dụng không rõ nguồn gốc”.
 4. Bấm **Cài đặt**.
@@ -160,6 +180,8 @@ Lưu ý:
 
 - Backend Render Free ngủ sau 15 phút. Lần gọi đầu có thể chờ 30–60 giây; app đã đặt timeout 90 giây.
 - App chặn cleartext (`http://`) với mọi tên miền, chỉ mở cho `10.0.2.2`, `localhost`, `127.0.0.1` để tiện debug. Muốn dùng backend local trên điện thoại thật, chạy `adb reverse tcp:3000 tcp:3000` rồi nhập `http://localhost:3000/`; hoặc dùng HTTPS (ví dụ qua tunnel/ngrok). Không dùng trực tiếp `http://192.168.x.x:3000/` vì sẽ bị chặn.
+- Riêng trên **emulator**, backend local chạy trên cùng máy tính có thể nhập thẳng `http://10.0.2.2:3000/` (đây là cách đã dùng để kiểm thử phần cải tiến B1–B11 với backend local PGlite; ảnh `rel_02_dialog_cai_dat_api.png`). Backend Render production hiện chưa có dữ liệu/API cho các cải tiến này – xem
+  [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md).
 
 ## 8. Lỗi thường gặp
 
@@ -173,11 +195,20 @@ Lưu ý:
 | `401` ngay sau khi mở app | Token cũ/hết hạn | Đăng xuất rồi đăng nhập lại |
 | Gradle báo thiếu SDK 37 | Chưa cài platform | SDK Manager → Android 37 → Apply |
 
-## 9. Kiểm tra nhanh sau khi cài
+## 9. Kiểm tra nhanh sau khi cài (v1.1.0)
 
-1. Đăng nhập `chutro@555rental.vn` / `123456` → thấy Tổng quan.
+1. Đăng nhập `chutro@555rental.vn` / `123456` → thấy Tổng quan (60 phòng).
 2. Mở **Ghi chỉ số** → chọn khu, tháng → thấy chỉ số đầu và ô nhập.
 3. Mở **Hóa đơn** → bấm **Phát hành hóa đơn** với tháng đã có → dialog báo “Đã tạo 0, bỏ qua N”.
 4. Mở **Báo cáo** → thấy biểu đồ cột và biểu đồ tròn.
-5. Đăng xuất, đăng nhập `quanly@555rental.vn` / `123456` → drawer chỉ còn Ghi chỉ số và Sự cố.
-6. Tắt Wi-Fi → kéo xuống tải lại → thấy trạng thái lỗi và nút Thử lại, app không văng.
+5. Mở **Lưu trú** → thấy danh sách khai báo tạm trú, bộ lọc khu/trạng thái/hình thức, nút duyệt/từ chối.
+6. Mở **Khu trọ** → dialog thêm/sửa có ô **Khu vực**; mục **Ảnh** trong Phòng chỉ có với `CHU_TRO`.
+7. Trên toolbar có **chuông + badge**; bấm vào mở danh sách Thông báo (Android 13+ sẽ hỏi quyền thông báo lần đầu).
+8. Mở **Hợp đồng** → thử **Báo chấm dứt** (cần lý do, ngày ≥ hôm nay + 7) và nút **Bàn giao phòng** (chỉ bật khi đến ngày).
+9. Đăng xuất, đăng nhập `quanly@555rental.vn` / `123456` → drawer còn **6 mục**: Lưu trú, Ghi chỉ số, Sự cố,
+   Lịch xem phòng, Địa chỉ API, Đăng xuất.
+10. Tắt Wi-Fi → kéo xuống tải lại → thấy trạng thái lỗi và nút Thử lại, app không văng.
+
+> Lưu ý: các tính năng Lưu trú, Ảnh phòng, Lịch xem (`DA_XEM`), Thông báo/polling, Báo chấm dứt/Bàn giao và thông báo
+> riêng cần backend có API/dữ liệu tương ứng. Backend Render production hiện chưa có các API này; muốn thử đầy đủ hãy
+> trỏ app tới backend local (mục 7) và xem hướng dẫn/giới hạn trong [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md).

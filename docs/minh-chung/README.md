@@ -5,7 +5,11 @@ Với App Admin, **17 ảnh** và `admin-demo.mp4` (2:25) đã xong (thay `02-da
 Với App Client, 14 ảnh và `client-demo.mp4` (5:41) là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`, nên checklist mục 17 đã tick.
 Hai video demo (Admin 2:25 và Client 5:41) là minh chứng chính; nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay hai file này.
 
-> Ảnh Admin được chụp trên **emulator Pixel 6 – Android 14 (API 34), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
+> **Cập nhật 22/12/2026 – phần cải tiến App Admin (B1–B11, Trần Phước Vinh):** bộ minh chứng mới gồm **92 ảnh PNG**, 6 tệp log kiểm thử API/polling và `release-info.txt`, đặt trong
+> [`cai-tien-admin/`](cai-tien-admin/README.md) (chi tiết từng ảnh/log) và báo cáo kiểm thử [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md).
+> Bộ này kiểm chứng trên **APK release v1.1.0** (`admin-android/releases/555Rental-Admin-v1.1.0.apk`, `versionCode 2`) và bản debug cùng mã nguồn, với **backend local PGlite** dựng từ schema/seed repo (không phải Render production), có dùng fixture SQL. Các số liệu/minh chứng cũ của A15 và báo cáo 26 ca không bị thay đổi.
+
+> **Đính chính thiết bị (22/12/2026):** ảnh Admin được chụp trên **emulator AVD `Pixel_6`**, thực tế chạy **Android 15 (API 35)**: `ro.product.model=sdk_gphone64_x86_64`, `ro.build.version.release=15`, `ro.build.version.sdk=35`, image `system-images\android-35\google_apis\x86_64`, 1080×2400 @420dpi – **không phải điện thoại thật**. Các tài liệu cũ ghi “emulator Pixel 6 – Android 14 (API 34)” là **sai**; đính chính tại đây và trong `cai-tien-admin/README.md`, **không sửa số liệu A15** trong báo cáo cũ.
 > Ảnh hiện có vẫn hiện thanh trạng thái của emulator (giờ, pin, Wi-Fi), không chứa thông tin cá nhân.
 > Cách chụp nhanh: dùng `admin-android/tools/minh-chung.ps1 -Chup <tên>` hoặc `adb shell screencap -p /sdcard/...` rồi `adb pull` (không dùng `>` của PowerShell cho file PNG).
 
@@ -57,8 +61,9 @@ Video đã quay và ghép xong ngày **14/12/2026**, đặt tại `docs/minh-chu
 
 Ghi chú trung thực khi báo cáo:
 
-- Hình quay bằng `adb shell screenrecord` trên **emulator Pixel 6 – Android 14 (API 34)**;
-  không dùng điện thoại thật.
+- Hình quay bằng `adb shell screenrecord` trên **emulator Pixel 6 – Android 15 (API 35)**;
+  không dùng điện thoại thật. (Đính chính 22/12/2026: tài liệu cũ ghi “Android 14 (API 34)” là sai; AVD `Pixel_6`
+  thực tế `ro.build.version.release=15`, `sdk=35` – xem ghi chú đầu thư mục, không sửa số liệu A15.)
 - Tiếng thuyết minh là **giọng đọc TTS tiếng Việt** (Microsoft An – vi-VN) ghép với hình,
   không phải giọng người thật.
 - Cảnh xoay ngang quay ở độ phân giải ngang 2400×1080 rồi thu nhỏ vào khung dọc (viền đen
@@ -88,7 +93,7 @@ cd admin-android
 ```
 
 Không có cáp thì dùng điện thoại: bật “Nguồn không xác định”, copy
-`admin-android/releases/555Rental-Admin-v1.0.0.apk` sang máy, cài, rồi chụp bằng
+`admin-android/releases/555Rental-Admin-v1.1.0.apk` (hoặc bản cũ `...-v1.0.0.apk`) sang máy, cài, rồi chụp bằng
 nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hình có micro.
 
 ## 4. Trạng thái và việc còn lại
@@ -98,6 +103,7 @@ nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hìn
 3. Checklist `docs/checklist-18-muc.md`: B đã tick mục 7, 9, 10, 11, 17; mục 18 ghi lần gọi thử API 17/12/2026 và nhắc A gọi lại `/health` 3 phút trước giờ demo.
 4. `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: đã cập nhật 17 ảnh Admin, 31 commit của tài khoản `Vinh` (sau commit rà soát) và ghi nhận việc thay khóa ký/ký lại APK.
 5. Video: để kèm file `admin-demo.mp4` (và `client-demo.mp4`); nếu báo cáo cần khung hình minh chứng video thì trích 3–4 khung đại diện từ hai file này.
+6. **Cập nhật 22/12/2026:** bổ sung bộ minh chứng cải tiến Admin B1–B11 tại [`cai-tien-admin/`](cai-tien-admin/README.md) (92 PNG + log + `release-info.txt`) và báo cáo [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md); đính chính thiết bị AVD là Android 15 (API 35), không sửa số liệu A15.
 
 ## 5. Lưu ý khi công khai repo
 
@@ -218,3 +224,31 @@ Bổ sung **17 ảnh** `client-13..18c-*.png` (giữ nguyên 14 ảnh cũ ở m�
 > Lưu ý: ảnh `client-17*` chụp lại trên APK đã sửa lỗi `ngay_sinh` (backend trả `YYYY-MM-DD`, client phòng thủ chuẩn hoá ISO theo UTC+7); ảnh cũ `client-09-hop-dong.png` vẫn giữ nguyên làm minh chứng mốc A15.
 >
 > Rà soát sau merge (nhánh `fix/client-loc-san`): chỉ sửa lọc `khuVuc` khớp đúng (escape `%`/`_`), chuẩn hoá các cột DATE còn lại về `YYYY-MM-DD` và ẩn hợp đồng không còn hiệu lực khỏi form khai báo lưu trú; không đổi giao diện nên vẫn dùng 17 ảnh trên (không chụp lại, tổng vẫn 31 ảnh `client-*.png`).
+---
+
+## 7. Minh chứng phần cải tiến App Admin B1–B11 (22/12/2026)
+
+Thư mục [`cai-tien-admin/`](cai-tien-admin/README.md) chứa bộ minh chứng thật cho phần việc của **Trần Phước Vinh (B – 231A290104)**
+trên nhánh `feat/admin-cai-tien`: **92 ảnh PNG** (`b1_*`, `b3_*`, `b4_*`, `b6_*`, `b7_*`/`f7_10`, `b8_*`, `b10_*`, `rel_*`),
+6 tệp log (`log-b4_b5_api_quyen.txt`, `log-b6_api_409.txt`, `log-b10_api_chan.txt`, `log-b10_api_loi.txt`,
+`log-b9_dong_app_force_stop.txt`, `log-b9_polling_foreground.txt`) và `release-info.txt`.
+
+- **Thiết bị:** emulator AVD `Pixel_6` – **Android 15 (API 35)**, 1080×2400 @420 dpi (`ro.build.version.release=15`, `sdk=35`,
+  image `system-images\android-35\google_apis\x86_64`), không phải điện thoại thật.
+- **APK release:** `admin-android/releases/555Rental-Admin-v1.1.0.apk`, `versionName=1.1.0`, `versionCode=2`,
+  6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`, ký cùng khóa với v1.0.0.
+  Ảnh `rel_*` chụp trên bản release đã gỡ debug và cài mới; ảnh `b*` chụp trên bản debug cùng mã nguồn.
+- **Backend:** backend local PGlite chạy trong RAM (`pglite-backend.js`, dựng schema/seed từ `backend/schema.sql` + `backend/seed.sql`),
+  app trỏ `http://10.0.2.2:3000/`; KHÔNG phải Render production. Có dùng fixture SQL (chèn thông báo id 11, 12 cho B9;
+  đổi `hop_dong.ngay_mong_ket_thuc=CURRENT_DATE` cho B10) và đã ghi rõ trong log/README. Dữ liệu test mất khi tiến trình node dừng.
+- **Kết quả chính:** B1 duyệt cả nhóm/duyệt riêng/từ chối có lý do/ngừng lưu trú; B3 ô Khu vực + tạo khu mới; B4/B5 Photo Picker,
+  nén JPEG ≤1600px/80–85%/≤5MB, tải lần lượt, tối đa 8 ảnh, đặt đại diện/xóa, chặn `QUAN_LY` (403 + drawer 6 mục);
+  B6 `DA_XEM` + người đánh dấu + ghi chú + 409; B7/B8 chuông/badge, `ThongBaoActivity`, đánh dấu đọc, điều hướng theo `loai`,
+  quyền `POST_NOTIFICATIONS`; B9 force-stop không nhận và polling foreground hiện notification sau 12,9 giây (≤20 giây),
+  tách thông báo 2 tài khoản; B10 báo chấm dứt/bàn giao phòng + các mã 400/409; B11 release v1.1.0 cài và chạy không trắng màn hình.
+- **Bug đã sửa:** `AnhPhongDialog` bị đệ quy vô hạn ở callback `datDaiDien(AnhPhong)` gây `StackOverflowError`
+  (đã sửa thành `AnhPhongDialog.this.datDaiDien(anh)` và kiểm thử lại thành công).
+- **Giới hạn đã ghi trung thực:** backend chưa có API danh sách ảnh phòng nên app dùng cache RAM theo phiên + fallback ảnh đại diện
+  (phiên mới chỉ hiện 1/8 ảnh); thông báo là cục bộ (không FCM) nên đóng app không nhận; `QUAN_LY` không có màn UI mở Phòng/Ảnh
+  nên nhánh read-only chỉ kiểm chứng ở mã nguồn + backend 403; chi tiết trong [`cai-tien-admin/README.md`](cai-tien-admin/README.md)
+  và [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md).

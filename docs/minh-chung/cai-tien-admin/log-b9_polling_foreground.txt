@@ -1,0 +1,9 @@
+# B9 - Kiem thu polling foreground 15s: thong bao moi hien trong <= 20 giay
+App dang mo foreground (xac nhan qua dumpsys activity activities): topResumedActivity=ActivityRecord{... com.nhom555.rentaladmin/.ui.main.MainActivity}; man hinh Tong quan hien badge chua doc truoc khi chen = 3 (id 1,2,11).
+Chen thong bao luc 22:54:14.343 (ket qua INSERT ... RETURNING): {"id":12,"nguoi_nhan_id":1,"loai":"SU_CO","tieu_de":"B9 polling foreground","da_doc":false}; tao_luc trong DB = 2026-12-22T15:54:14.321Z
+Phat hien notification 'B9 polling foreground' trong dumpsys sau: 12.9 giay (found=True), luc 22:54:27.254
+Anh shade: rel_16_shade_polling_foreground_release.png
+Bam vao notification tren shade (khoang 22:54:49): mo man 'Su co' - anh rel_17_mo_tu_thongbao_polling_suco_release.png
+DB id12 sau khi bam: {"id":12,"loai":"SU_CO","tieu_de":"B9 polling foreground","da_doc":true,"doc_luc":"2026-12-22T15:54:49.039Z"}
+So chua doc cua user 1 sau khi doc id12: {"chua_doc":3} (id 1,2,11); badge tren toolbar sau khi bam hien 3 (giam so voi 4 neu tinh ca id12 luc chua doc).
+Ghi chu: truoc khi bam, id 1,2,11,12 deu co da_doc=false trong DB (id12 vua chen o tren; id1,2,11 da kiem tra o log b9_dong_app_force_stop).
