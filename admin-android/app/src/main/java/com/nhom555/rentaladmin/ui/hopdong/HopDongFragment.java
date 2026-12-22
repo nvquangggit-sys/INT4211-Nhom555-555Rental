@@ -342,6 +342,12 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                                             .setEnabled(true);
                                     oBatDau.setError(thongDiep);
                                 }
+
+                                @Override
+                                public void khiMatKetNoi(String thongDiep) {
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    super.khiMatKetNoi(thongDiep);
+                                }
                             });
                 }));
         dialog.show();
@@ -452,6 +458,12 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                                 public void khiLoi(String thongDiep, int maHttp) {
                                     dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
+                                    GiaoDien.snack(requireView(), thongDiep);
+                                }
+
+                                @Override
+                                public void khiMatKetNoi(String thongDiep) {
+                                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                                     GiaoDien.snack(requireView(), thongDiep);
                                 }
                             });
@@ -587,12 +599,20 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
     /** Bàn giao phòng: chỉ gọi khi đã đến ngày mong kết thúc (nút đã bị tắt trước đó). */
     @Override
     public void banGiao(HopDong hopDong) {
-        if (laChuTro && "CHO_CHAM_DUT".equals(hopDong.trang_thai)
-                && hopDong.ngay_mong_ket_thuc != null
-                && DinhDang.soNgayTuHomNay(hopDong.ngay_mong_ket_thuc) > 0) {
-            GiaoDien.snack(requireView(), "Chưa đến ngày mong kết thúc "
-                    + DinhDang.ngay(hopDong.ngay_mong_ket_thuc) + ", chưa thể bàn giao.");
-            return;
+        if (laChuTro && "CHO_CHAM_DUT".equals(hopDong.trang_thai)) {
+            // Dùng số ngày backend tính theo CURRENT_DATE nếu có; tránh lệch ngày máy quanh nửa đêm.
+            boolean chuaDenNgay;
+            if (hopDong.so_ngay_toi_mong_ket_thuc != null) {
+                chuaDenNgay = hopDong.so_ngay_toi_mong_ket_thuc > 0;
+            } else {
+                chuaDenNgay = hopDong.ngay_mong_ket_thuc != null
+                        && DinhDang.soNgayTuHomNay(hopDong.ngay_mong_ket_thuc) > 0;
+            }
+            if (chuaDenNgay) {
+                GiaoDien.snack(requireView(), "Chưa đến ngày mong kết thúc "
+                        + DinhDang.ngay(hopDong.ngay_mong_ket_thuc) + ", chưa thể bàn giao.");
+                return;
+            }
         }
         GiaoDien.xacNhan(this, "Bàn giao phòng",
                 "Xác nhận bàn giao phòng " + hopDong.so_phong

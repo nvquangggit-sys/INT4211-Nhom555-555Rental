@@ -46,6 +46,8 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
     private MaterialButton btnDocTatCa;
     private boolean dangDanhDau;
     private boolean dangDocTatCa;
+    private int soChuaDoc;
+    private boolean daCoDemTuServer;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -90,7 +92,9 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
                         keoXuong.setRefreshing(false);
                         trangThai.xong();
                         adapter.capNhat(duLieu);
-                        capNhatTomTat(adapter.demChuaDoc());
+                        if (!daCoDemTuServer) {
+                            capNhatTomTat(adapter.demChuaDoc());
+                        }
                         if (duLieu == null || duLieu.isEmpty()) {
                             trangThai.rong("Chưa có thông báo nào.");
                         }
@@ -117,6 +121,7 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
                     @Override
                     public void khiThanhCong(KetQuaThongBaoChuaDoc kq) {
                         if (kq != null) {
+                            daCoDemTuServer = true;
                             capNhatTomTat(kq.so_luong);
                         }
                     }
@@ -135,6 +140,7 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
 
     private void capNhatTomTat(int soChuaDoc) {
         int anToan = Math.max(0, soChuaDoc);
+        this.soChuaDoc = anToan;
         if (anToan == 0) {
             txtTomTat.setText("Tất cả thông báo đã đọc");
         } else {
@@ -149,7 +155,7 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
         if (dangDocTatCa) {
             return;
         }
-        int truoc = adapter.demChuaDoc();
+        int truoc = soChuaDoc;
         if (truoc == 0) {
             Toast.makeText(this, "Không còn thông báo chưa đọc.", Toast.LENGTH_SHORT).show();
             return;
@@ -162,6 +168,7 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
                     @Override
                     public void khiThanhCong(KetQuaDocTatCa kq) {
                         dangDocTatCa = false;
+                        daCoDemTuServer = true;
                         adapter.danhDauTatCaDaDoc();
                         ThongBaoCucBo.huyTatCa(ThongBaoActivity.this);
                         int so = kq != null && kq.da_doc > 0 ? kq.da_doc : truoc;
@@ -174,14 +181,14 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
                     @Override
                     public void khiLoi(String thongDiep, int maHttp) {
                         dangDocTatCa = false;
-                        capNhatTomTat(adapter.demChuaDoc());
+                        capNhatTomTat(soChuaDoc);
                         Toast.makeText(ThongBaoActivity.this, thongDiep, Toast.LENGTH_LONG).show();
                     }
 
                     @Override
                     public void khiMatKetNoi(String thongDiep) {
                         dangDocTatCa = false;
-                        capNhatTomTat(adapter.demChuaDoc());
+                        capNhatTomTat(soChuaDoc);
                         Toast.makeText(ThongBaoActivity.this, thongDiep, Toast.LENGTH_LONG).show();
                     }
                 });
@@ -211,6 +218,7 @@ public class ThongBaoActivity extends AppCompatActivity implements ThongBaoAdapt
                         }
                         ThongBaoCucBo.huy(ThongBaoActivity.this, tb.id);
                         adapter.notifyDataSetChanged();
+                        daCoDemTuServer = false;
                         capNhatTomTat(adapter.demChuaDoc());
                         taiDemChuaDoc();
                         moManHinh(tb);

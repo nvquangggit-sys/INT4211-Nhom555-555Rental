@@ -25,6 +25,7 @@ import com.nhom555.rentaladmin.data.ApiClient;
 import com.nhom555.rentaladmin.data.model.AnhPhong;
 import com.nhom555.rentaladmin.data.model.KetQuaXoaAnh;
 import com.nhom555.rentaladmin.data.model.Phong;
+import com.nhom555.rentaladmin.ui.common.PhienDangNhap;
 import com.nhom555.rentaladmin.util.Anh;
 import com.nhom555.rentaladmin.util.AnhPhongCache;
 import com.nhom555.rentaladmin.util.NenAnh;
@@ -261,6 +262,7 @@ public class AnhPhongDialog {
         final int phongId = phong.id;
         executor.execute(() -> {
             int thanhCong = 0;
+            boolean hetPhien = false;
             List<String> dsLoi = new ArrayList<>();
             for (int i = 0; i < tong; i++) {
                 final int stt = i + 1;
@@ -312,6 +314,7 @@ public class AnhPhongDialog {
                         main.post(() -> themLog(dong));
                         if (ma == 401) {
                             main.post(() -> themLog("Phiên đăng nhập hết hạn, dừng tải ảnh."));
+                            hetPhien = true;
                             break;
                         }
                         if (ma == 403) {
@@ -340,8 +343,15 @@ public class AnhPhongDialog {
                 });
             }
             final int tc = thanhCong;
+            final boolean hetPhienCuoi = hetPhien;
             final List<String> loi = new ArrayList<>(dsLoi);
-            main.post(() -> ketThucTai(tc, tong, loi));
+            main.post(() -> {
+                if (hetPhienCuoi) {
+                    ketThucTaiHetPhien();
+                } else {
+                    ketThucTai(tc, tong, loi);
+                }
+            });
         });
     }
 
@@ -376,6 +386,22 @@ public class AnhPhongDialog {
         AnhPhongCache.luu(activity, phong.id, ds, soAnh);
         coThayDoi = true;
         refreshUi();
+    }
+
+    /** Dừng tải ảnh giữa chừng khi backend trả 401: đưa về đăng nhập, không hiện hộp thoại kết quả. */
+    private void ketThucTaiHetPhien() {
+        dangTai = false;
+        if (dialog != null && dialog.isShowing()) {
+            dialog.setCancelable(true);
+            dialog.setCanceledOnTouchOutside(true);
+            Button neg = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if (neg != null) {
+                neg.setEnabled(true);
+            }
+        }
+        if (conSong()) {
+            PhienDangNhap.hetHan(activity, activity);
+        }
     }
 
     private void ketThucTai(int thanhCong, int tong, List<String> dsLoi) {

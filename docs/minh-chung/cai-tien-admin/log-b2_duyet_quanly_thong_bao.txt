@@ -1,0 +1,56 @@
+# Log B2 – QUAN_LY duyệt riêng khai báo lưu trú O_GHEP + thông báo cho CHU_TRO
+Thời gian test: 00:48 – 00:51 ngày 23/12/2026 (giờ máy tính/emulator, múi giờ +07)
+Người thực hiện: Trần Phước Vinh (B – 231A290104)
+
+## Môi trường
+- Thiết bị: emulator AVD Pixel_6 – Android 15 (API 35), ro.build.version.release=15, ro.build.version.sdk=35,
+  1080×2400 @420 dpi (**không phải điện thoại thật**)
+- App: bản debug build ngày 23/12/2026 (cùng mã nguồn với release v1.1.0 build lại 23/12/2026)
+- Backend: backend local PGlite chạy RAM (`pglite-backend.js` ngoài repo, schema + seed từ `backend/schema.sql` + `backend/seed.sql`),
+  app trỏ `http://10.0.2.2:3000/` – **KHÔNG phải Render production**; dữ liệu mất khi tắt node
+- Tài khoản:
+  - QUAN_LY: `quanly@555rental.vn` / `123456` (user id 2, Trần Thị Quản Lý)
+  - CHU_TRO: `chutro@555rental.vn` / `123456` (user id 1, Nguyễn Văn Chủ)
+
+## Thao tác và kết quả quan sát
+1. Đăng nhập QUAN_LY trên bản debug, mở drawer: chỉ còn 6 mục (Lưu trú, Ghi chỉ số, Sự cố, Lịch xem phòng, Địa chỉ API, Đăng xuất).
+2. Mở mục **Lưu trú** → danh sách có bộ lọc khu / trạng thái / hình thức; thấy Trần Bình (ở ghép, phòng 102, Khu trọ 555 Bình Thạnh)
+   đang “Chờ duyệt” với nút CHI TIẾT NHÓM / TỪ CHỐI / DUYỆT (ảnh `b2_01_quanly_luu_tru.png`).
+3. Bấm DUYỆT trên thẻ Trần Bình → hộp thoại “Duyệt khai báo lưu trú” với nội dung
+   “Duyệt khai báo lưu trú cho Trần Bình tại phòng 102?” (nút HỦY / DUYỆT) (ảnh `b2_02_dialog_duyet_o_ghep.png`).
+4. Bấm DUYỆT → thành công. Danh sách hiện thẻ Trần Bình badge “Đã duyệt”,
+   dòng “Người duyệt: Trần Thị Quản Lý · 00:48 23/12/2026” (ảnh `b2_03_sau_duyet_o_ghep.png`).
+
+## Đối chiếu DB (backend local)
+
+Trước khi duyệt:
+- `nguoi_luu_tru` id 4: `nguoi_thue_id=4`, `phong_id=2`, `ho_ten="Trần Bình"`, `hinh_thuc="O_GHEP"`,
+  `trang_thai="CHO_DUYET"`, `nguoi_duyet_id=null`, `duyet_luc=null`
+- `SELECT count(*) FROM thong_bao` → `0`
+
+Sau khi duyệt:
+- `nguoi_luu_tru` id 4: `trang_thai="DA_DUYET"`, `nguoi_duyet_id=2`, `duyet_luc="2026-12-22T17:48:19.503Z"` (= 00:48:19 23/12 +07)
+- `thong_bao` (2 dòng mới):
+  - id 1: `nguoi_nhan_id=4` (Trần Bình), `loai="LUU_TRU"`, `tieu_de="Đã duyệt khai báo lưu trú"`,
+    `noi_dung="Khai báo lưu trú cho Trần Bình tại phòng 102 (Khu trọ 555 Bình Thạnh) đã được duyệt."`,
+    `doi_tuong_id=4`, `da_doc=false`
+  - id 2: `nguoi_nhan_id=1` (Nguyễn Văn Chủ), `loai="LUU_TRU"`, `tieu_de="Đã duyệt khai báo lưu trú"`,
+    `noi_dung="Khai báo lưu trú cho Trần Bình tại phòng 102 (Khu trọ 555 Bình Thạnh) đã được duyệt."`,
+    `doi_tuong_id=4`, `da_doc=false`
+
+## Kiểm tra phía CHU_TRO
+5. Đăng xuất QUAN_LY, đăng nhập lại CHU_TRO (`chutro@555rental.vn`):
+   - Màn Tổng quan: chuông thông báo có badge “1” (ảnh `b2_04_chutro_badge_thong_bao.png`)
+   - Bấm chuông → màn Thông báo: dòng tóm tắt “1 thông báo chưa đọc”; 1 thẻ loại “Lưu trú”, thời gian “00:48 23/12/2026”,
+     tiêu đề “Đã duyệt khai báo lưu trú”, nội dung “Khai báo lưu trú cho Trần Bình tại phòng 102 (Khu trọ 555 Bình Thạnh)
+     đã được duyệt.”, trạng thái “Chưa đọc · bấm để xem” (ảnh `b2_05_chutro_ds_thong_bao_b2.png`).
+
+## Ảnh minh chứng
+- `b2_01_quanly_luu_tru.png`
+- `b2_02_dialog_duyet_o_ghep.png`
+- `b2_03_sau_duyet_o_ghep.png`
+- `b2_04_chutro_badge_thong_bao.png`
+- `b2_05_chutro_ds_thong_bao_b2.png`
+
+Ghi chú: đây là lần test bổ sung B2 khi rà soát lại phần việc ngày 23/12/2026 (trước đó B1/B2 chỉ test giao diện duyệt/từ chối
+bằng CHU_TRO và kiểm tra quyền QUAN_LY ở mức drawer/API). Sau bước 5, thao tác ĐỌC TẤT CẢ được ghi trong `log-kiem-tra-lai_23_12.txt`.

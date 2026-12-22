@@ -29,6 +29,7 @@ import com.nhom555.rentaladmin.ui.common.TrangThaiManHinh;
 import com.nhom555.rentaladmin.util.GiaoDien;
 
 import java.util.List;
+import java.util.Locale;
 
 /** Danh sách khu trọ: thêm, sửa, xóa và cập nhật biểu giá (chỉ CHU_TRO). */
 public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
@@ -104,6 +105,7 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
         TextInputLayout oDiaChi = v.findViewById(R.id.o_dia_chi);
         TextInputLayout oPhuongXa = v.findViewById(R.id.o_phuong_xa);
         TextInputLayout oKhuVuc = v.findViewById(R.id.o_khu_vuc);
+        TextInputLayout oTienIch = v.findViewById(R.id.o_tien_ich);
         TextInputLayout oGiaDien = v.findViewById(R.id.o_gia_dien);
         TextInputLayout oGiaNuoc = v.findViewById(R.id.o_gia_nuoc);
         TextInputLayout oPhiRac = v.findViewById(R.id.o_phi_rac);
@@ -148,6 +150,11 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                     oDiaChi.setError(null);
                     oPhuongXa.setError(null);
                     oKhuVuc.setError(null);
+                    oTienIch.setError(null);
+                    oGiaDien.setError(null);
+                    oGiaNuoc.setError(null);
+                    oPhiRac.setError(null);
+                    oPhiGuiXe.setError(null);
 
                     String ten = chuoi(edTen);
                     String diaChi = chuoi(edDiaChi);
@@ -231,8 +238,17 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                                     public void khiLoi(String thongDiep, int maHttp, String truong) {
                                         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                                 .setEnabled(true);
-                                        ganLoiTheoTruong(truong, thongDiep, oTen, oDiaChi, oPhuongXa,
-                                                oKhuVuc, oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe);
+                                        if (!ganLoiTheoTruong(truong, thongDiep, oTen, oDiaChi, oPhuongXa,
+                                                oKhuVuc, oTienIch, oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe)) {
+                                            GiaoDien.snack(requireView(), thongDiep);
+                                        }
+                                    }
+
+                                    @Override
+                                    public void khiMatKetNoi(String thongDiep) {
+                                        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                                .setEnabled(true);
+                                        super.khiMatKetNoi(thongDiep);
                                     }
                                 });
                     } else {
@@ -249,8 +265,17 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                                     public void khiLoi(String thongDiep, int maHttp, String truong) {
                                         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                                 .setEnabled(true);
-                                        ganLoiTheoTruong(truong, thongDiep, oTen, oDiaChi, oPhuongXa,
-                                                oKhuVuc, oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe);
+                                        if (!ganLoiTheoTruong(truong, thongDiep, oTen, oDiaChi, oPhuongXa,
+                                                oKhuVuc, oTienIch, oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe)) {
+                                            GiaoDien.snack(requireView(), thongDiep);
+                                        }
+                                    }
+
+                                    @Override
+                                    public void khiMatKetNoi(String thongDiep) {
+                                        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                                .setEnabled(true);
+                                        super.khiMatKetNoi(thongDiep);
                                     }
                                 });
                     }
@@ -258,33 +283,102 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
         dialog.show();
     }
 
-    /** Tô đỏ đúng ô nhập theo trường backend báo trong chi_tiet.truong (lỗi 400). */
-    private static void ganLoiTheoTruong(String truong, String thongDiep,
-                                         TextInputLayout oTen, TextInputLayout oDiaChi,
-                                         TextInputLayout oPhuongXa, TextInputLayout oKhuVuc,
-                                         TextInputLayout oGiaDien, TextInputLayout oGiaNuoc,
-                                         TextInputLayout oPhiRac, TextInputLayout oPhiGuiXe) {
-        String t = truong == null ? "" : truong;
-        if (t.startsWith("ten")) {
+    /**
+     * Tô đỏ đúng ô nhập theo trường backend báo (chi_tiet.truong), hoặc theo đầu thông điệp 400
+     * khi backend không trả tên trường. Trả về true nếu đã gắn lỗi vào một ô.
+     */
+    private static boolean ganLoiTheoTruong(String truong, String thongDiep,
+                                             TextInputLayout oTen, TextInputLayout oDiaChi,
+                                             TextInputLayout oPhuongXa, TextInputLayout oKhuVuc,
+                                             TextInputLayout oTienIch,
+                                             TextInputLayout oGiaDien, TextInputLayout oGiaNuoc,
+                                             TextInputLayout oPhiRac, TextInputLayout oPhiGuiXe) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        if (t.equals("ten") || t.startsWith("tenkhu")) {
             oTen.setError(thongDiep);
-        } else if (t.startsWith("dia_chi")) {
-            oDiaChi.setError(thongDiep);
-        } else if (t.startsWith("phuong_xa")) {
-            oPhuongXa.setError(thongDiep);
-        } else if (t.startsWith("khu_vuc")) {
-            oKhuVuc.setError(thongDiep);
-        } else if (t.contains("gia_dien")) {
-            oGiaDien.setError(thongDiep);
-        } else if (t.contains("gia_nuoc")) {
-            oGiaNuoc.setError(thongDiep);
-        } else if (t.contains("phi_rac")) {
-            oPhiRac.setError(thongDiep);
-        } else if (t.contains("phi_gui_xe")) {
-            oPhiGuiXe.setError(thongDiep);
-        } else {
-            oKhuVuc.setError(thongDiep);
-            oTen.setError(thongDiep);
+            return true;
         }
+        if (t.contains("diachi")) {
+            oDiaChi.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("phuongxa")) {
+            oPhuongXa.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("khuvuc")) {
+            oKhuVuc.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("tienich")) {
+            oTienIch.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("giadien")) {
+            oGiaDien.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("gianuoc")) {
+            oGiaNuoc.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("phirac")) {
+            oPhiRac.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("phiguixe")) {
+            oPhiGuiXe.setError(thongDiep);
+            return true;
+        }
+
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(Locale.ROOT);
+        if (batDauBang(msg, "tên khu trọ", "thiếu tên khu trọ")) {
+            oTen.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "địa chỉ", "thiếu địa chỉ")) {
+            oDiaChi.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "phường/xã", "thiếu phường/xã")) {
+            oPhuongXa.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "khu vực", "thiếu khu vực")) {
+            oKhuVuc.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "tiện ích", "thiếu tiện ích")) {
+            oTienIch.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "giá điện", "thiếu giá điện")) {
+            oGiaDien.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "giá nước", "thiếu giá nước")) {
+            oGiaNuoc.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "phí rác", "thiếu phí rác")) {
+            oPhiRac.setError(thongDiep);
+            return true;
+        }
+        if (batDauBang(msg, "phí gửi xe", "thiếu phí gửi xe")) {
+            oPhiGuiXe.setError(thongDiep);
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean batDauBang(String s, String... dau) {
+        for (String d : dau) {
+            if (s.startsWith(d)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String chuoi(EditText ed) {
@@ -328,7 +422,7 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
         v.findViewById(R.id.o_dia_chi).setVisibility(View.GONE);
         v.findViewById(R.id.o_phuong_xa).setVisibility(View.GONE);
         v.findViewById(R.id.o_khu_vuc).setVisibility(View.GONE);
-        v.findViewById(R.id.ed_tien_ich).setVisibility(View.GONE);
+        v.findViewById(R.id.o_tien_ich).setVisibility(View.GONE);
         v.findViewById(R.id.nhan_bieu_gia).setVisibility(View.VISIBLE);
         v.findViewById(R.id.khoi_bieu_gia).setVisibility(View.VISIBLE);
 
@@ -393,6 +487,13 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                                     dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
                                     oGiaDien.setError(thongDiep);
+                                }
+
+                                @Override
+                                public void khiMatKetNoi(String thongDiep) {
+                                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                            .setEnabled(true);
+                                    super.khiMatKetNoi(thongDiep);
                                 }
                             });
                 }));

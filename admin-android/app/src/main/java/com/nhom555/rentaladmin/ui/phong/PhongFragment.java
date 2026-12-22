@@ -323,6 +323,13 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
                                                 .setEnabled(true);
                                         oSoPhong.setError(thongDiep);
                                     }
+
+                                    @Override
+                                    public void khiMatKetNoi(String thongDiep) {
+                                        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                                .setEnabled(true);
+                                        super.khiMatKetNoi(thongDiep);
+                                    }
                                 });
                     } else {
                         ApiClient.get(requireContext()).suaPhong(phong.id, body)
@@ -339,6 +346,13 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
                                         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                                 .setEnabled(true);
                                         oSoPhong.setError(thongDiep);
+                                    }
+
+                                    @Override
+                                    public void khiMatKetNoi(String thongDiep) {
+                                        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                                .setEnabled(true);
+                                        super.khiMatKetNoi(thongDiep);
                                     }
                                 });
                     }

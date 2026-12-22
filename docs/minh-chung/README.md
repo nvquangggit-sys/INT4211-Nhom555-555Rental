@@ -5,9 +5,9 @@ Với App Admin, **17 ảnh** và `admin-demo.mp4` (2:25) đã xong (thay `02-da
 Với App Client, 14 ảnh và `client-demo.mp4` (5:41) là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`, nên checklist mục 17 đã tick.
 Hai video demo (Admin 2:25 và Client 5:41) là minh chứng chính; nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay hai file này.
 
-> **Cập nhật 22/12/2026 – phần cải tiến App Admin (B1–B11, Trần Phước Vinh):** bộ minh chứng mới gồm **92 ảnh PNG**, 6 tệp log kiểm thử API/polling và `release-info.txt`, đặt trong
+> **Cập nhật 22/12/2026, bổ sung rà soát 23/12/2026 – phần cải tiến App Admin (B1–B11, Trần Phước Vinh):** bộ minh chứng gồm **108 ảnh PNG**, 8 tệp log kiểm thử API/polling và `release-info.txt`, đặt trong
 > [`cai-tien-admin/`](cai-tien-admin/README.md) (chi tiết từng ảnh/log) và báo cáo kiểm thử [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md).
-> Bộ này kiểm chứng trên **APK release v1.1.0** (`admin-android/releases/555Rental-Admin-v1.1.0.apk`, `versionCode 2`) và bản debug cùng mã nguồn, với **backend local PGlite** dựng từ schema/seed repo (không phải Render production), có dùng fixture SQL. Các số liệu/minh chứng cũ của A15 và báo cáo 26 ca không bị thay đổi.
+> Bộ này kiểm chứng trên **APK release v1.1.0** (`admin-android/releases/555Rental-Admin-v1.1.0.apk`, `versionCode 2`, bản build lại 23/12/2026) và bản debug cùng mã nguồn, với **backend local PGlite** dựng từ schema/seed repo (không phải Render production; mã nguồn backend `main` đã có các route cải tiến nhưng tại thời điểm test 22/12/2026 bản Render chưa deploy/dữ liệu chưa có, riêng `GET /phong/:id/anh` chưa có), có dùng fixture SQL. Các số liệu/minh chứng cũ của A15 và báo cáo 26 ca không bị thay đổi.
 
 > **Đính chính thiết bị (22/12/2026):** ảnh Admin được chụp trên **emulator AVD `Pixel_6`**, thực tế chạy **Android 15 (API 35)**: `ro.product.model=sdk_gphone64_x86_64`, `ro.build.version.release=15`, `ro.build.version.sdk=35`, image `system-images\android-35\google_apis\x86_64`, 1080×2400 @420dpi – **không phải điện thoại thật**. Các tài liệu cũ ghi “emulator Pixel 6 – Android 14 (API 34)” là **sai**; đính chính tại đây và trong `cai-tien-admin/README.md`, **không sửa số liệu A15** trong báo cáo cũ.
 > Ảnh hiện có vẫn hiện thanh trạng thái của emulator (giờ, pin, Wi-Fi), không chứa thông tin cá nhân.
@@ -103,7 +103,7 @@ nút nguồn + giảm âm lượng. Video quay bằng ứng dụng ghi màn hìn
 3. Checklist `docs/checklist-18-muc.md`: B đã tick mục 7, 9, 10, 11, 17; mục 18 ghi lần gọi thử API 17/12/2026 và nhắc A gọi lại `/health` 3 phút trước giờ demo.
 4. `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md`: đã cập nhật 17 ảnh Admin, 31 commit của tài khoản `Vinh` (sau commit rà soát) và ghi nhận việc thay khóa ký/ký lại APK.
 5. Video: để kèm file `admin-demo.mp4` (và `client-demo.mp4`); nếu báo cáo cần khung hình minh chứng video thì trích 3–4 khung đại diện từ hai file này.
-6. **Cập nhật 22/12/2026:** bổ sung bộ minh chứng cải tiến Admin B1–B11 tại [`cai-tien-admin/`](cai-tien-admin/README.md) (92 PNG + log + `release-info.txt`) và báo cáo [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md); đính chính thiết bị AVD là Android 15 (API 35), không sửa số liệu A15.
+6. **Cập nhật 22/12/2026, rà soát 23/12/2026:** bổ sung bộ minh chứng cải tiến Admin B1–B11 tại [`cai-tien-admin/`](cai-tien-admin/README.md) (108 PNG + 8 log + `release-info.txt`) và báo cáo [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md); đính chính thiết bị AVD là Android 15 (API 35), không sửa số liệu A15. Ngày 23/12 đã sửa sạn code, build lại release v1.1.0 (hash mới), test bù B2 (`QUAN_LY` duyệt riêng `O_GHEP` + thông báo), chụp lại `b3_07`, `b4_14`, `b4_15`, `b7_11`, `b10_13` và thêm `rel_18`–`rel_25`.
 
 ## 5. Lưu ý khi công khai repo
 
@@ -226,29 +226,38 @@ Bổ sung **17 ảnh** `client-13..18c-*.png` (giữ nguyên 14 ảnh cũ ở m�
 > Rà soát sau merge (nhánh `fix/client-loc-san`): chỉ sửa lọc `khuVuc` khớp đúng (escape `%`/`_`), chuẩn hoá các cột DATE còn lại về `YYYY-MM-DD` và ẩn hợp đồng không còn hiệu lực khỏi form khai báo lưu trú; không đổi giao diện nên vẫn dùng 17 ảnh trên (không chụp lại, tổng vẫn 31 ảnh `client-*.png`).
 ---
 
-## 7. Minh chứng phần cải tiến App Admin B1–B11 (22/12/2026)
+## 7. Minh chứng phần cải tiến App Admin B1–B11 (22/12/2026; rà soát, sửa sạn & test bù 23/12/2026)
 
 Thư mục [`cai-tien-admin/`](cai-tien-admin/README.md) chứa bộ minh chứng thật cho phần việc của **Trần Phước Vinh (B – 231A290104)**
-trên nhánh `feat/admin-cai-tien`: **92 ảnh PNG** (`b1_*`, `b3_*`, `b4_*`, `b6_*`, `b7_*`/`f7_10`, `b8_*`, `b10_*`, `rel_*`),
-6 tệp log (`log-b4_b5_api_quyen.txt`, `log-b6_api_409.txt`, `log-b10_api_chan.txt`, `log-b10_api_loi.txt`,
-`log-b9_dong_app_force_stop.txt`, `log-b9_polling_foreground.txt`) và `release-info.txt`.
+trên nhánh `feat/admin-cai-tien`: **108 ảnh PNG** (`b1_*`, `b2_*`, `b3_*`, `b4_*`, `b6_*`, `b7_*`/`f7_10`, `b8_*`, `b10_*`, `rel_*`),
+**8 tệp log** (`log-b2_duyet_quanly_thong_bao.txt`, `log-kiem-tra-lai_23_12.txt`, `log-b4_b5_api_quyen.txt`, `log-b6_api_409.txt`,
+`log-b10_api_chan.txt`, `log-b10_api_loi.txt`, `log-b9_dong_app_force_stop.txt`, `log-b9_polling_foreground.txt`) và `release-info.txt`.
 
 - **Thiết bị:** emulator AVD `Pixel_6` – **Android 15 (API 35)**, 1080×2400 @420 dpi (`ro.build.version.release=15`, `sdk=35`,
   image `system-images\android-35\google_apis\x86_64`), không phải điện thoại thật.
-- **APK release:** `admin-android/releases/555Rental-Admin-v1.1.0.apk`, `versionName=1.1.0`, `versionCode=2`,
-  6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`, ký cùng khóa với v1.0.0.
-  Ảnh `rel_*` chụp trên bản release đã gỡ debug và cài mới; ảnh `b*` chụp trên bản debug cùng mã nguồn.
-- **Backend:** backend local PGlite chạy trong RAM (`pglite-backend.js`, dựng schema/seed từ `backend/schema.sql` + `backend/seed.sql`),
-  app trỏ `http://10.0.2.2:3000/`; KHÔNG phải Render production. Có dùng fixture SQL (chèn thông báo id 11, 12 cho B9;
-  đổi `hop_dong.ngay_mong_ket_thuc=CURRENT_DATE` cho B10) và đã ghi rõ trong log/README. Dữ liệu test mất khi tiến trình node dừng.
-- **Kết quả chính:** B1 duyệt cả nhóm/duyệt riêng/từ chối có lý do/ngừng lưu trú; B3 ô Khu vực + tạo khu mới; B4/B5 Photo Picker,
-  nén JPEG ≤1600px/80–85%/≤5MB, tải lần lượt, tối đa 8 ảnh, đặt đại diện/xóa, chặn `QUAN_LY` (403 + drawer 6 mục);
-  B6 `DA_XEM` + người đánh dấu + ghi chú + 409; B7/B8 chuông/badge, `ThongBaoActivity`, đánh dấu đọc, điều hướng theo `loai`,
-  quyền `POST_NOTIFICATIONS`; B9 force-stop không nhận và polling foreground hiện notification sau 12,9 giây (≤20 giây),
-  tách thông báo 2 tài khoản; B10 báo chấm dứt/bàn giao phòng + các mã 400/409; B11 release v1.1.0 cài và chạy không trắng màn hình.
-- **Bug đã sửa:** `AnhPhongDialog` bị đệ quy vô hạn ở callback `datDaiDien(AnhPhong)` gây `StackOverflowError`
-  (đã sửa thành `AnhPhongDialog.this.datDaiDien(anh)` và kiểm thử lại thành công).
+- **APK release:** `admin-android/releases/555Rental-Admin-v1.1.0.apk`, `versionName=1.1.0`, `versionCode=2`, **bản hiện tại build lại 23/12/2026**:
+  6.122.450 bytes, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E` (bản 22/12/2026: 6.121.494 bytes,
+  SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465` đã được thay thế, cùng `versionCode`/chữ ký, ghi lại trong `release-info.txt`),
+  ký cùng khóa với v1.0.0. Ảnh `rel_01`–`rel_06`, `rel_08`–`rel_17` (16 ảnh) chụp trên bản release 22/12; `rel_18`–`rel_25` (8 ảnh) chụp trên bản release
+  build lại 23/12 sau khi gỡ debug và cài mới; ảnh `b*` chụp trên bản debug cùng mã nguồn.
+- **Backend:** mã nguồn backend nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`) đã có các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`,
+  báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng); tại thời điểm test (22/12/2026) bản Render production chưa deploy/dữ liệu chưa có nên bộ test chạy trên
+  **backend local PGlite chạy trong RAM** (`pglite-backend.js`, dựng schema/seed từ `backend/schema.sql` + `backend/seed.sql`), app trỏ `http://10.0.2.2:3000/`;
+  KHÔNG phải Render production. Riêng `GET /phong/:id/anh` backend chưa có. Có dùng fixture SQL (chèn thông báo id 11, 12 cho B9; đổi
+  `hop_dong.ngay_mong_ket_thuc=CURRENT_DATE` cho B10) và đã ghi rõ trong log/README. Dữ liệu test mất khi tiến trình node dừng.
+- **Kết quả chính:** B1 duyệt cả nhóm/duyệt riêng/từ chối có lý do/ngừng lưu trú; B2 (test bù 23/12) `QUAN_LY` duyệt riêng `O_GHEP` id 4 → `DA_DUYET`,
+  `nguoi_duyet_id=2`, sinh `thong_bao` cho Trần Bình + `CHU_TRO` (badge 1, nội dung đúng); B3 ô Khu vực + tạo khu mới, lỗi 400 tên 101 ký tự sau sửa chỉ đúng ô `o_ten` đỏ;
+  B4/B5 Photo Picker, nén JPEG ≤1600px/80–85%/≤5MB, tải lần lượt, tối đa 8 ảnh, đặt đại diện/xóa, chặn `QUAN_LY` (403 + drawer 6 mục), retest 23/12 sau sửa `NenAnh`
+  (2 ảnh id 61, 62 → `3/8 ảnh`); B6 `DA_XEM` + người đánh dấu + ghi chú + 409; B7/B8 chuông/badge, `ThongBaoActivity`, đánh dấu đọc, “ĐỌC TẤT CẢ” (retest 23/12 id 2 `da_doc=true`),
+  điều hướng theo `loai`, quyền `POST_NOTIFICATIONS`; B9 force-stop không nhận và polling foreground hiện notification sau 12,9 giây (≤20 giây), tách thông báo 2 tài khoản;
+  B10 báo chấm dứt/bàn giao phòng + các mã 400/409, retest 23/12 fixture `CURRENT_DATE` → nút bật, bàn giao id 45 → `DA_CHAM_DUT`, phòng 55 `TRONG`, `thong_bao` id 3;
+  B11 release v1.1.0 build lại 23/12 cài và smoke các màn chính không trắng màn hình, không `FATAL EXCEPTION`.
+- **Bug/sạn đã sửa:** `AnhPhongDialog` bị đệ quy vô hạn ở callback `datDaiDien(AnhPhong)` gây `StackOverflowError` (đã sửa thành `AnhPhongDialog.this.datDaiDien(anh)`
+  và kiểm thử lại thành công). Ngày 23/12/2026 rà soát và sửa thêm 8 file: `HopDongAdapter` (ưu tiên `so_ngay_toi_mong_ket_thuc`), `HopDongFragment` (guard `banGiao` + `khiMatKetNoi`),
+  `ThongBaoActivity` (đếm chưa đọc theo server), `AnhPhongDialog` (xử lý `401` khi upload), `NenAnh` (đọc kích thước trước `recycle()`),
+  `KhuTroFragment` + `dialog_khu_tro.xml` (ô `o_tien_ich`, map lỗi 400 đúng ô, `khiMatKetNoi`), `PhongFragment` (`khiMatKetNoi`).
 - **Giới hạn đã ghi trung thực:** backend chưa có API danh sách ảnh phòng nên app dùng cache RAM theo phiên + fallback ảnh đại diện
-  (phiên mới chỉ hiện 1/8 ảnh); thông báo là cục bộ (không FCM) nên đóng app không nhận; `QUAN_LY` không có màn UI mở Phòng/Ảnh
-  nên nhánh read-only chỉ kiểm chứng ở mã nguồn + backend 403; chi tiết trong [`cai-tien-admin/README.md`](cai-tien-admin/README.md)
+  (phiên mới chỉ hiện 1/8 ảnh – `rel_08`, `rel_22`); thông báo là cục bộ (không FCM) nên đóng app không nhận; `QUAN_LY` không có màn UI mở Phòng/Ảnh
+  nên nhánh read-only chỉ kiểm chứng ở mã nguồn + backend 403; nhánh `401` upload trong `AnhPhongDialog` đã bổ sung nhưng **chưa có minh chứng động cô lập**
+  (polling nền cũng đăng xuất ngay khi token hết hạn); ảnh `b4_04` cũ trùng `b4_05` đã xóa khỏi thư mục; chi tiết trong [`cai-tien-admin/README.md`](cai-tien-admin/README.md)
   và [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md).

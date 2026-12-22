@@ -1,4 +1,4 @@
-# Thong tin kiem chung APK release 555Rental Admin v1.1.0 (chup 22/12/2026)
+# Thong tin kiem chung APK release 555Rental Admin v1.1.0 (chup 22/12/2026 va build lai 23/12/2026)
 
 ## Thiet bi/emulator
 adb devices: emulator-5554	device
@@ -11,22 +11,41 @@ wm density: Physical density: 420
 
 ## File APK trong admin-android/releases/
 555Rental-Admin-v1.0.0.apk | 6068453 bytes | SHA-256 3E679685988D1D464FBE55DFF9777119DABE53A6EED3C6FBED3C827EB1E0E11B
-555Rental-Admin-v1.1.0.apk | 6121494 bytes | SHA-256 A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465
+555Rental-Admin-v1.1.0.apk (ban build 22/12/2026, da duoc thay the) | 6121494 bytes | SHA-256 A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465
+555Rental-Admin-v1.1.0.apk (ban hien tai trong repo, build lai 23/12/2026 sau ra soat) | 6122450 bytes | SHA-256 8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E
 
-## apksigner verify --print-certs 555Rental-Admin-v1.1.0.apk
+## apksigner verify --print-certs 555Rental-Admin-v1.1.0.apk (ban 23/12/2026; ban 22/12 cung chung thu nay)
 Signer #1 certificate DN: CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN
 Signer #1 certificate SHA-256 digest: 50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c
 Signer #1 certificate SHA-1 digest: 8d3414fa443e711a0a176a12269f8a8b9f5fa431
 Signer #1 certificate MD5 digest: b51d7405818f066beed8d1ed033fa71f
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Number of signers: 1
 
 ## apksigner verify --print-certs 555Rental-Admin-v1.0.0.apk (doi chieu cung khoa)
 Signer #1 certificate SHA-256 digest: 50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c
 
-## aapt2 dump badging 555Rental-Admin-v1.1.0.apk (dong dau)
+## aapt2 dump badging 555Rental-Admin-v1.1.0.apk (dong dau, ban 23/12/2026)
 package: name='com.nhom555.rentaladmin' versionCode='2' versionName='1.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'24'
+targetSdkVersion:'37'
 
-## dumpsys package com.nhom555.rentaladmin tren emulator sau khi cai release
+## dumpsys package com.nhom555.rentaladmin tren emulator sau khi cai release ban 22/12/2026
 versionCode=2 minSdk=24 targetSdk=37
 versionName=1.1.0
 lastUpdateTime=2026-12-22 22:46:56
 signatures=PackageSignatures{54cb3f9 version:2, signatures:[5fb0c465], past signatures:[]}
+
+## dumpsys package com.nhom555.rentaladmin tren emulator sau khi go debug + cai release ban 23/12/2026
+versionCode=2 minSdk=24 targetSdk=37
+versionName=1.1.0
+lastUpdateTime=2026-12-23 00:58:49
+firstInstallTime=2026-12-23 00:58:49
+signatures=PackageSignatures{a16d930 version:2, signatures:[5fb0c465], past signatures:[]}
+
+## Ghi chu lich su build
+- Ban 22/12/2026: build lan dau v1.1.0; anh rel_01-rel_06, rel_08-rel_17 chup tren ban nay.
+- Ban 23/12/2026: build lai sau khi sua san code (da thay file 555Rental-Admin-v1.1.0.apk trong releases/);
+  giu nguyen versionCode=2, versionName=1.1.0 va chung thu ky; anh rel_18-rel_25 chup tren ban nay.

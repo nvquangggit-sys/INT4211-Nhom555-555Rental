@@ -164,6 +164,8 @@ public final class NenAnh {
 
         int chatLuong = CHAT_LUONG_JPEG;
         byte[] ketQua;
+        int rongCuoi;
+        int caoCuoi;
         try {
             ketQua = nenJpeg(hienTai, chatLuong);
             while (ketQua.length > KICH_THUOC_TOI_DA) {
@@ -185,6 +187,8 @@ public final class NenAnh {
                     ketQua = nenJpeg(hienTai, chatLuong);
                 }
             }
+            rongCuoi = hienTai.getWidth();
+            caoCuoi = hienTai.getHeight();
         } catch (OutOfMemoryError e) {
             throw new LoiAnh("Ảnh quá lớn để nén.");
         } finally {
@@ -193,8 +197,7 @@ public final class NenAnh {
             }
         }
 
-        return new KetQua(ketQua, hienTai.getWidth(), hienTai.getHeight(),
-                kichThuocGoc, chatLuong);
+        return new KetQua(ketQua, rongCuoi, caoCuoi, kichThuocGoc, chatLuong);
     }
 
     private static byte[] nenJpeg(Bitmap bitmap, int chatLuong) {

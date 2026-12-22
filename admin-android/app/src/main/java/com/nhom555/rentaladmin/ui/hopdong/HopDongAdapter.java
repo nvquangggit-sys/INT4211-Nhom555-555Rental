@@ -132,9 +132,16 @@ public class HopDongAdapter extends RecyclerView.Adapter<HopDongAdapter.VH> {
         boolean hienBanGiao = laChuTro && choChamDut;
         h.btnBanGiao.setVisibility(hienBanGiao ? View.VISIBLE : View.GONE);
         if (hienBanGiao) {
-            boolean denNgay = hd.ngay_mong_ket_thuc != null
-                    && !hd.ngay_mong_ket_thuc.trim().isEmpty()
-                    && DinhDang.soNgayTuHomNay(hd.ngay_mong_ket_thuc) <= 0;
+            // Ưu tiên số ngày backend tính theo CURRENT_DATE (tránh lệch múi giờ quanh nửa đêm);
+            // chỉ khi backend không trả (bản cũ) mới tự tính theo ngày máy.
+            boolean denNgay;
+            if (hd.so_ngay_toi_mong_ket_thuc != null) {
+                denNgay = hd.so_ngay_toi_mong_ket_thuc <= 0;
+            } else {
+                denNgay = hd.ngay_mong_ket_thuc != null
+                        && !hd.ngay_mong_ket_thuc.trim().isEmpty()
+                        && DinhDang.soNgayTuHomNay(hd.ngay_mong_ket_thuc) <= 0;
+            }
             h.btnBanGiao.setEnabled(denNgay);
             h.btnBanGiao.setAlpha(denNgay ? 1f : 0.45f);
             h.btnBanGiao.setOnClickListener(denNgay
