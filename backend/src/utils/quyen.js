@@ -33,7 +33,8 @@ async function layPhong(q, phongId, nguoiDung) {
 async function layHopDong(q, hopDongId, nguoiDung) {
   const r = await q(
     `SELECT h.*, p.khu_tro_id, p.so_phong, p.gia_thue, k.chu_tro_id,
-            k.ten AS ten_khu, nd.ho_ten AS ten_nguoi_thue, nd.sdt AS sdt_nguoi_thue
+            k.ten AS ten_khu, nd.ho_ten AS ten_nguoi_thue, nd.sdt AS sdt_nguoi_thue,
+            (h.ngay_mong_ket_thuc - CURRENT_DATE)::int AS so_ngay_toi_mong_ket_thuc
        FROM hop_dong h
        JOIN phong p ON p.id = h.phong_id
        JOIN khu_tro k ON k.id = p.khu_tro_id

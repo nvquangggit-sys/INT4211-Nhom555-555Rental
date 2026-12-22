@@ -1,26 +1,33 @@
 -- =====================================================================
 -- INT4211 - Nhóm 555 - Đề 12: Hệ thống quản lý nhà trọ - phòng cho thuê
--- schema.sql - Tạo toàn bộ 11 bảng trên PostgreSQL (Supabase)
+-- schema.sql - Tạo toàn bộ 14 bảng trên PostgreSQL (Supabase)
+--   (11 bảng gốc của mốc A15 + 3 bảng cải tiến: nguoi_luu_tru, anh_phong,
+--    thong_bao; kèm các cột/trạng thái mới cho khu_tro, hop_dong,
+--    lich_xem_phong)
 --
 -- Cách chạy:
 --   1. Supabase -> SQL Editor -> dán toàn bộ tệp này -> Run
 --   2. Dán tiếp seed.sql -> Run
 --
 -- Lưu ý: tệp này DROP bảng cũ trước khi tạo lại, chỉ dùng cho đồ án.
+-- Với CSDL đang có dữ liệu (production) hãy chạy migrations/cai-tien.sql.
 -- =====================================================================
 
 -- Xóa theo thứ tự ngược khóa ngoại để chạy lại nhiều lần không lỗi
-DROP TABLE IF EXISTS lich_xem_phong   CASCADE;
-DROP TABLE IF EXISTS bao_su_co         CASCADE;
-DROP TABLE IF EXISTS thanh_toan        CASCADE;
-DROP TABLE IF EXISTS chi_tiet_hoa_don  CASCADE;
-DROP TABLE IF EXISTS hoa_don           CASCADE;
-DROP TABLE IF EXISTS chi_so_dien_nuoc  CASCADE;
-DROP TABLE IF EXISTS hop_dong          CASCADE;
-DROP TABLE IF EXISTS bieu_gia          CASCADE;
-DROP TABLE IF EXISTS phong             CASCADE;
-DROP TABLE IF EXISTS khu_tro           CASCADE;
-DROP TABLE IF EXISTS nguoi_dung        CASCADE;
+DROP TABLE IF EXISTS thong_bao          CASCADE;
+DROP TABLE IF EXISTS anh_phong          CASCADE;
+DROP TABLE IF EXISTS nguoi_luu_tru      CASCADE;
+DROP TABLE IF EXISTS lich_xem_phong     CASCADE;
+DROP TABLE IF EXISTS bao_su_co          CASCADE;
+DROP TABLE IF EXISTS thanh_toan         CASCADE;
+DROP TABLE IF EXISTS chi_tiet_hoa_don   CASCADE;
+DROP TABLE IF EXISTS hoa_don            CASCADE;
+DROP TABLE IF EXISTS chi_so_dien_nuoc   CASCADE;
+DROP TABLE IF EXISTS hop_dong           CASCADE;
+DROP TABLE IF EXISTS bieu_gia           CASCADE;
+DROP TABLE IF EXISTS phong              CASCADE;
+DROP TABLE IF EXISTS khu_tro            CASCADE;
+DROP TABLE IF EXISTS nguoi_dung         CASCADE;
 
 -- ---------------------------------------------------------------------
 -- 1. nguoi_dung: tài khoản dùng chung cho chủ trọ, quản lý, người thuê
@@ -39,17 +46,20 @@ CREATE TABLE nguoi_dung (
 
 -- ---------------------------------------------------------------------
 -- 2. khu_tro: một khu/dãy trọ của chủ trọ
+--    khu_vuc: vùng/khu vực để lọc tìm phòng (VD: Bình Thạnh, Thủ Đức...)
 -- ---------------------------------------------------------------------
 CREATE TABLE khu_tro (
     id          SERIAL PRIMARY KEY,
     ten         VARCHAR(100) NOT NULL,
     dia_chi     VARCHAR(200) NOT NULL,
     phuong_xa   VARCHAR(80)  NOT NULL,
+    khu_vuc     VARCHAR(80)  NOT NULL,
     chu_tro_id  INTEGER      NOT NULL REFERENCES nguoi_dung(id) ON DELETE RESTRICT,
     tien_ich    TEXT
 );
 
 CREATE INDEX idx_khu_tro_chu_tro ON khu_tro(chu_tro_id);
+CREATE INDEX idx_khu_tro_khu_vuc ON khu_tro(khu_vuc);
 
 -- ---------------------------------------------------------------------
 -- 3. phong: phòng cho thuê thuộc một khu
@@ -92,26 +102,38 @@ CREATE TABLE bieu_gia (
 
 -- ---------------------------------------------------------------------
 -- 5. hop_dong: hợp đồng thuê giữa một người thuê và một phòng
+--    Luồng chấm dứt có báo trước:
+--      HIEU_LUC -> CHO_CHAM_DUT -> DA_CHAM_DUT (khi bàn giao phòng)
+--    Phòng chỉ về TRONG khi bàn giao (hoặc khi hủy/kết thúc thủ công).
 -- ---------------------------------------------------------------------
 CREATE TABLE hop_dong (
-    id             SERIAL PRIMARY KEY,
-    phong_id       INTEGER NOT NULL REFERENCES phong(id) ON DELETE RESTRICT,
-    nguoi_thue_id  INTEGER NOT NULL REFERENCES nguoi_dung(id) ON DELETE RESTRICT,
-    bat_dau        DATE    NOT NULL,
-    ket_thuc       DATE    NOT NULL,
-    tien_coc       INTEGER NOT NULL,
-    so_nguoi       INTEGER NOT NULL,
-    trang_thai     VARCHAR(10) NOT NULL DEFAULT 'HIEU_LUC',
+    id                  SERIAL PRIMARY KEY,
+    phong_id            INTEGER NOT NULL REFERENCES phong(id) ON DELETE RESTRICT,
+    nguoi_thue_id       INTEGER NOT NULL REFERENCES nguoi_dung(id) ON DELETE RESTRICT,
+    bat_dau             DATE    NOT NULL,
+    ket_thuc            DATE    NOT NULL,
+    tien_coc            INTEGER NOT NULL,
+    so_nguoi            INTEGER NOT NULL,
+    trang_thai          VARCHAR(12) NOT NULL DEFAULT 'HIEU_LUC',
+    ngay_bao_cham_dut   DATE,
+    ngay_mong_ket_thuc  DATE,
+    ly_do_cham_dut      TEXT,
+    nguoi_yeu_cau_id    INTEGER REFERENCES nguoi_dung(id) ON DELETE SET NULL,
+    da_ban_giao         BOOLEAN NOT NULL DEFAULT FALSE,
+    ban_giao_luc        TIMESTAMPTZ,
+    ban_giao_boi        INTEGER REFERENCES nguoi_dung(id) ON DELETE SET NULL,
     CONSTRAINT hop_dong_ngay_ck    CHECK (ket_thuc > bat_dau),
     CONSTRAINT hop_dong_tien_coc_ck CHECK (tien_coc >= 0),
     CONSTRAINT hop_dong_so_nguoi_ck CHECK (so_nguoi >= 1),
     CONSTRAINT hop_dong_trang_thai_ck
-        CHECK (trang_thai IN ('HIEU_LUC', 'HET_HAN', 'DA_HUY'))
+        CHECK (trang_thai IN ('HIEU_LUC', 'HET_HAN', 'DA_HUY', 'CHO_CHAM_DUT', 'DA_CHAM_DUT'))
 );
 
-CREATE INDEX idx_hop_dong_phong      ON hop_dong(phong_id);
-CREATE INDEX idx_hop_dong_nguoi_thue ON hop_dong(nguoi_thue_id);
-CREATE INDEX idx_hop_dong_trang_thai ON hop_dong(trang_thai);
+CREATE INDEX idx_hop_dong_phong        ON hop_dong(phong_id);
+CREATE INDEX idx_hop_dong_nguoi_thue   ON hop_dong(nguoi_thue_id);
+CREATE INDEX idx_hop_dong_trang_thai   ON hop_dong(trang_thai);
+CREATE INDEX idx_hop_dong_nguoi_yeu_cau ON hop_dong(nguoi_yeu_cau_id);
+CREATE INDEX idx_hop_dong_ban_giao_boi ON hop_dong(ban_giao_boi);
 
 -- ---------------------------------------------------------------------
 -- 6. chi_so_dien_nuoc: chỉ số điện nước ghi hằng tháng cho từng phòng
@@ -217,19 +239,104 @@ CREATE INDEX idx_bao_su_co_trang_thai ON bao_su_co(trang_thai);
 
 -- ---------------------------------------------------------------------
 -- 11. lich_xem_phong: khách đặt lịch xem phòng
+--     CHO_XAC_NHAN -> DA_XAC_NHAN -> DA_XEM (hoặc TU_CHOI)
 -- ---------------------------------------------------------------------
 CREATE TABLE lich_xem_phong (
-    id         SERIAL PRIMARY KEY,
-    phong_id   INTEGER NOT NULL REFERENCES phong(id) ON DELETE CASCADE,
-    khach_id   INTEGER NOT NULL REFERENCES nguoi_dung(id) ON DELETE CASCADE,
-    thoi_gian  TIMESTAMPTZ NOT NULL,
-    trang_thai VARCHAR(12) NOT NULL DEFAULT 'CHO_XAC_NHAN',
+    id            SERIAL PRIMARY KEY,
+    phong_id      INTEGER NOT NULL REFERENCES phong(id) ON DELETE CASCADE,
+    khach_id      INTEGER NOT NULL REFERENCES nguoi_dung(id) ON DELETE CASCADE,
+    thoi_gian     TIMESTAMPTZ NOT NULL,
+    trang_thai    VARCHAR(12) NOT NULL DEFAULT 'CHO_XAC_NHAN',
+    nguoi_dan_id  INTEGER REFERENCES nguoi_dung(id) ON DELETE SET NULL,
+    ghi_chu       VARCHAR(500),
     CONSTRAINT lich_xem_phong_trang_thai_ck
-        CHECK (trang_thai IN ('CHO_XAC_NHAN', 'DA_XAC_NHAN', 'TU_CHOI'))
+        CHECK (trang_thai IN ('CHO_XAC_NHAN', 'DA_XAC_NHAN', 'TU_CHOI', 'DA_XEM'))
 );
 
-CREATE INDEX idx_lich_xem_phong_phong  ON lich_xem_phong(phong_id);
+CREATE INDEX idx_lich_xem_phong_phong      ON lich_xem_phong(phong_id);
 CREATE INDEX idx_lich_xem_phong_trang_thai ON lich_xem_phong(trang_thai);
+CREATE INDEX idx_lich_xem_phong_nguoi_dan  ON lich_xem_phong(nguoi_dan_id);
+
+-- ---------------------------------------------------------------------
+-- 12. nguoi_luu_tru: khai báo lưu trú của người thuê
+--     - GIA_DINH: 1 đại diện (DAI_DIEN) + các thành viên (THANH_VIEN)
+--       cùng nhom_khai, cùng phòng.
+--     - O_GHEP: mỗi người tự khai 1 dòng (BAN_THAN), chọn phòng đang ở.
+--     - trang_thai: CHO_DUYET -> DA_DUYET -> DA_ROI (ngừng lưu trú)
+--                   hoặc CHO_DUYET -> TU_CHOI (kèm lý do)
+--     - Partial unique index chặn trùng CCCD khi đang khai báo/đang ở;
+--       CCCD được giải phóng khi khai báo bị từ chối hoặc đã rời đi.
+-- ---------------------------------------------------------------------
+CREATE TABLE nguoi_luu_tru (
+    id              SERIAL PRIMARY KEY,
+    nguoi_thue_id   INTEGER      NOT NULL REFERENCES nguoi_dung(id) ON DELETE RESTRICT,
+    phong_id        INTEGER      NOT NULL REFERENCES phong(id) ON DELETE RESTRICT,
+    nhom_khai       VARCHAR(40)  NOT NULL,
+    hinh_thuc       VARCHAR(10)  NOT NULL,
+    vai_tro         VARCHAR(12)  NOT NULL DEFAULT 'THANH_VIEN',
+    ho_ten          VARCHAR(100) NOT NULL,
+    cccd            VARCHAR(12)  NOT NULL,
+    ngay_sinh       DATE,
+    sdt             VARCHAR(15),
+    quan_he         VARCHAR(30),
+    trang_thai      VARCHAR(12)  NOT NULL DEFAULT 'CHO_DUYET',
+    ly_do_tu_choi   VARCHAR(500),
+    nguoi_duyet_id  INTEGER REFERENCES nguoi_dung(id) ON DELETE SET NULL,
+    duyet_luc       TIMESTAMPTZ,
+    tao_luc         TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    cap_nhat_luc    TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT nguoi_luu_tru_hinh_thuc_ck
+        CHECK (hinh_thuc IN ('GIA_DINH', 'O_GHEP')),
+    CONSTRAINT nguoi_luu_tru_vai_tro_ck
+        CHECK (vai_tro IN ('DAI_DIEN', 'THANH_VIEN', 'BAN_THAN')),
+    CONSTRAINT nguoi_luu_tru_trang_thai_ck
+        CHECK (trang_thai IN ('CHO_DUYET', 'DA_DUYET', 'TU_CHOI', 'DA_ROI')),
+    CONSTRAINT nguoi_luu_tru_cccd_ck
+        CHECK (cccd ~ '^[0-9]{9}$' OR cccd ~ '^[0-9]{12}$')
+);
+
+CREATE INDEX idx_nguoi_luu_tru_phong      ON nguoi_luu_tru(phong_id);
+CREATE INDEX idx_nguoi_luu_tru_nguoi_thue ON nguoi_luu_tru(nguoi_thue_id);
+CREATE INDEX idx_nguoi_luu_tru_nhom_khai  ON nguoi_luu_tru(nhom_khai);
+CREATE INDEX idx_nguoi_luu_tru_trang_thai ON nguoi_luu_tru(trang_thai);
+CREATE UNIQUE INDEX uq_nguoi_luu_tru_cccd_dang_o
+    ON nguoi_luu_tru(cccd) WHERE trang_thai IN ('CHO_DUYET', 'DA_DUYET');
+
+-- ---------------------------------------------------------------------
+-- 13. anh_phong: nhiều ảnh cho một phòng (tối đa 8 ảnh - kiểm tra ở API)
+--     la_dai_dien: ảnh bìa, đồng bộ với phong.anh_url; mỗi phòng tối đa 1.
+-- ---------------------------------------------------------------------
+CREATE TABLE anh_phong (
+    id           SERIAL PRIMARY KEY,
+    phong_id     INTEGER NOT NULL REFERENCES phong(id) ON DELETE CASCADE,
+    url          TEXT    NOT NULL,
+    la_dai_dien  BOOLEAN NOT NULL DEFAULT FALSE,
+    thu_tu       INTEGER NOT NULL DEFAULT 1,
+    tao_luc      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT anh_phong_thu_tu_ck CHECK (thu_tu >= 1)
+);
+
+CREATE INDEX idx_anh_phong_phong ON anh_phong(phong_id, thu_tu);
+CREATE UNIQUE INDEX uq_anh_phong_dai_dien ON anh_phong(phong_id) WHERE la_dai_dien;
+
+-- ---------------------------------------------------------------------
+-- 14. thong_bao: thông báo trong ứng dụng (polling, không dùng FCM)
+--     loai: LUU_TRU / LICH_XEM / THANH_TOAN / SU_CO / HOP_DONG
+-- ---------------------------------------------------------------------
+CREATE TABLE thong_bao (
+    id             SERIAL PRIMARY KEY,
+    nguoi_nhan_id  INTEGER      NOT NULL REFERENCES nguoi_dung(id) ON DELETE CASCADE,
+    loai           VARCHAR(30)  NOT NULL,
+    tieu_de        VARCHAR(150) NOT NULL,
+    noi_dung       TEXT         NOT NULL,
+    doi_tuong_id   INTEGER,
+    da_doc         BOOLEAN      NOT NULL DEFAULT FALSE,
+    doc_luc        TIMESTAMPTZ,
+    tao_luc        TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_thong_bao_nguoi_nhan ON thong_bao(nguoi_nhan_id, da_doc, tao_luc DESC);
+CREATE INDEX idx_thong_bao_doi_tuong  ON thong_bao(loai, doi_tuong_id);
 
 -- =====================================================================
 -- Ghi chú thiết kế (dùng cho phần bảo vệ):
@@ -239,5 +346,7 @@ CREATE INDEX idx_lich_xem_phong_trang_thai ON lich_xem_phong(trang_thai);
 -- - UNIQUE(phong_id, thang) chặn ghi trùng chỉ số.
 -- - CHECK(dien_cuoi >= dien_dau) chặn công tơ chạy lùi ở tầng CSDL.
 -- - Các nghiệp vụ nhiều bước (tạo hợp đồng, xác nhận thanh toán,
---   phát hành hóa đơn hàng loạt) dùng transaction ở backend.
+--   phát hành hóa đơn hàng loạt, báo chấm dứt, bàn giao, duyệt lưu trú)
+--   dùng transaction ở backend.
+-- - Không xóa dữ liệu cũ khi nâng cấp: xem migrations/cai-tien.sql.
 -- =====================================================================

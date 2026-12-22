@@ -16,6 +16,18 @@ const upload = multer({
   },
 });
 
+// Bộ lọc riêng cho ảnh phòng: chỉ JPEG, PNG, WEBP; không nhận GIF.
+const uploadAnhPhong = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.mimetype)) {
+      return cb(new LoiApi(400, 'Ảnh phòng chỉ nhận JPEG, PNG hoặc WEBP (không nhận GIF)'));
+    }
+    return cb(null, true);
+  },
+});
+
 const DUOI = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 
 function tenTep(file, thuMuc) {
@@ -68,4 +80,4 @@ async function luuAnh(file, thuMuc = 'khac') {
   return { url: await luuNoiBo(file, khoa), nguon: 'local' };
 }
 
-module.exports = { upload, luuAnh };
+module.exports = { upload, uploadAnhPhong, luuAnh };

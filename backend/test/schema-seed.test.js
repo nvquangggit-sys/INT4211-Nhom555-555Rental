@@ -60,11 +60,36 @@ const MONG_DOI = {
     FROM hoa_don hd ORDER BY hd.id LIMIT 3
   `);
   console.log(sample.rows);
+  const caiTien = await db.query(`
+    SELECT
+      (SELECT count(*) FROM khu_tro WHERE khu_vuc IS NULL OR btrim(khu_vuc) = '')::int AS khu_thieu_vuc,
+      (SELECT count(*) FROM khu_tro WHERE khu_vuc IN ('Bình Thạnh','Thủ Đức','Gò Vấp'))::int AS khu_du_3_vuc,
+      (SELECT count(*) FROM anh_phong)::int AS anh_phong,
+      (SELECT count(*) FROM anh_phong WHERE la_dai_dien)::int AS anh_dai_dien,
+      (SELECT count(*) FROM phong p WHERE p.anh_url IS NOT NULL AND NOT EXISTS
+        (SELECT 1 FROM anh_phong a WHERE a.phong_id = p.id AND a.la_dai_dien AND a.url = p.anh_url))::int AS anh_lech,
+      (SELECT count(*) FROM nguoi_luu_tru)::int AS luu_tru,
+      (SELECT count(*) FROM nguoi_luu_tru WHERE trang_thai = 'CHO_DUYET')::int AS luu_tru_cho,
+      (SELECT count(*) FROM thong_bao)::int AS thong_bao
+  `);
+  console.log(caiTien.rows[0]);
+  const ct = caiTien.rows[0];
+  const saiCt = [];
+  if (ct.khu_thieu_vuc !== 0) saiCt.push('có khu thiếu khu_vuc');
+  if (ct.khu_du_3_vuc !== 3) saiCt.push('3 khu mẫu phải có khu_vuc Bình Thạnh/Thủ Đức/Gò Vấp');
+  if (ct.anh_phong !== 60 || ct.anh_dai_dien !== 60 || ct.anh_lech !== 0) saiCt.push('60 ảnh phòng đại diện phải khớp phong.anh_url');
+  if (ct.luu_tru !== 6 || ct.luu_tru_cho !== 3) saiCt.push('phải có 6 dòng lưu trú mẫu, 3 dòng CHO_DUYET');
+  if (ct.thong_bao !== 0) saiCt.push('thong_bao phải trống sau seed');
+  if (saiCt.length) {
+    console.error('SAI DU LIEU CAI TIEN:', saiCt.join('; '));
+    process.exitCode = 1;
+  }
+
   const sai = Object.entries(MONG_DOI).filter(([k, v]) => Number(check.rows[0][k]) !== v);
   if (sai.length) {
     console.error('SAI SO LUONG:', sai.map(([k, v]) => `${k} mong doi ${v}, thuc te ${check.rows[0][k]}`).join('; '));
     process.exitCode = 1;
-  } else {
+  } else if (!saiCt.length) {
     console.log('=== KET QUA: schema.sql + seed.sql dat, du so luong ===');
   }
   await db.close();

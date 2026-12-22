@@ -16,7 +16,8 @@ Tài liệu này mô tả toàn bộ REST API của backend. Có thể import fi
 | Tiền | Số nguyên, đơn vị đồng |
 | Tháng | Chuỗi `YYYY-MM` |
 | Ngày | `YYYY-MM-DD` (riêng `thoi_gian` xem phòng dùng ISO 8601) |
-| Ảnh | Gửi `multipart/form-data` (field `anh`, `anh_bien_lai`) hoặc URL trong JSON |
+| Ảnh | Gửi `multipart/form-data` (field `anh`, `anh_bien_lai`) hoặc URL trong JSON. Ảnh phòng: chỉ JPG/PNG/WEBP ≤ 5 MB, tối đa 8 ảnh/phòng (GIF bị từ chối `400`) |
+| Thông báo | Admin/người thuê tự polling `GET /thong-bao/khong-doc` (chưa dùng FCM) |
 
 ### Vai trò
 
@@ -157,6 +158,8 @@ Query:
 | Tham số | Kiểu | Mô tả |
 |---|---|---|
 | `khuVuc` | string | Tìm trong phường/xã, tên khu, địa chỉ (ILIKE) |
+
+> Cải tiến khu vực: bảng `khu_tro` đã có cột `khu_vuc` (trả trong `/khu-tro`). Việc tìm theo `khu_vuc`, thêm `GET /khu-vuc` và chips trên Client thuộc phần C4 (`khach.js` + `client-flutter`, Thành phụ trách) nên chưa có trong backend này.
 | `giaTu`, `giaDen` | int | Khoảng giá thuê |
 | `dienTichTu`, `dienTichDen` | number | Khoảng diện tích |
 | `sucChua` | int | Sức chứa tối thiểu |
@@ -310,6 +313,7 @@ Tạo khu và biểu giá mặc định trong **một transaction**.
   "ten": "Khu trọ 555 Quận 7",
   "dia_chi": "10 Nguyễn Thị Thập",
   "phuong_xa": "Tân Phú, Quận 7, TP.HCM",
+  "khu_vuc": "Quận 7",
   "tien_ich": "Wifi, giữ xe",
   "bieu_gia": {
     "gia_dien": 3800,
@@ -320,11 +324,12 @@ Tạo khu và biểu giá mặc định trong **một transaction**.
 }
 ```
 
+`khu_vuc` là trường **bắt buộc** (chuỗi, tối đa 80 ký tự) - dùng cho bộ lọc khu vực; thiếu hoặc rỗng trả `400`.
 `201`: khu kèm `bieu_gia`. `400` nếu thiếu/sai trường.
 
 ### `PATCH /khu-tro/:id` - `CHU_TRO`
 
-Sửa `ten`, `dia_chi`, `phuong_xa`, `tien_ich`. `200`, `403`, `404`.
+Sửa một hoặc nhiều trường: `ten`, `dia_chi`, `phuong_xa`, `khu_vuc` (≤ 80 ký tự, không được rỗng nếu gửi), `tien_ich`. `200`, `400`, `403`, `404`.
 
 ### `DELETE /khu-tro/:id` - `CHU_TRO`
 
@@ -354,7 +359,12 @@ Chỉ xóa khu chưa có phòng. `200`, `409`, `403`, `404`.
 
 ### `PATCH /phong/:id` - `CHU_TRO`
 
-Sửa một hoặc nhiều trường. `200`, `400`, `403`, `404`, `409`.
+Sửa một hoặc nhiều trường: `so_phong`, `dien_tich`, `gia_thue`, `suc_chua`, `trang_thai`, `anh_url`. `200`, `400`, `403`, `404`, `409`.
+
+Khi gửi `anh_url` (khác rỗng), backend đồng bộ ảnh đại diện trong `anh_phong`:
+nếu URL đã có trong ảnh của phòng thì chọn ảnh đó làm đại diện; nếu chưa có thì thêm ảnh đại diện mới
+(bị `400` nếu phòng đã đủ 8 ảnh). Gửi `anh_url: ""` để bỏ ảnh đại diện (`phong.anh_url = null`, các ảnh cũ vẫn giữ).
+Không gửi `anh_url` thì giữ nguyên `phong.anh_url`.
 
 ### `DELETE /phong/:id` - `CHU_TRO`
 
@@ -363,15 +373,42 @@ Chỉ xóa phòng chưa có hợp đồng và chưa có chỉ số điện nư�
 - `200`: `{ "da_xoa": true, "id": 123 }`
 - `409`: còn dữ liệu liên quan.
 
+### Ảnh phòng - chỉ `CHU_TRO` sở hữu phòng
+
+Bảng `anh_phong` lưu danh sách ảnh của phòng (tối đa **8 ảnh/phòng**). Ảnh đầu tiên tự động là ảnh đại diện; `phong.anh_url` luôn được đồng bộ theo ảnh đại diện. `QUAN_LY` và `NGUOI_THUE` gọi đều bị `403`; chủ trọ khác sở hữu phòng cũng bị `403`.
+
+#### `POST /phong/:id/anh` - `CHU_TRO`
+
+`multipart/form-data`, field `anh` (1 ảnh/lần). Chỉ nhận `image/jpeg`, `image/png`, `image/webp`, dung lượng ≤ 5 MB; **GIF bị từ chối**.
+
+- `201`: `{ id, phong_id, url, la_dai_dien, thu_tu, tao_luc, anh_url, so_anh }`.
+  - Ảnh đầu tiên: `la_dai_dien = true`, `thu_tu = 1`, `phong.anh_url = url`.
+  - Ảnh tiếp theo: `la_dai_dien = false`, `thu_tu` tăng dần.
+- `400`: thiếu tệp, sai định dạng (kể cả GIF), quá 5 MB, hoặc phòng đã đủ 8 ảnh.
+- `403`: không phải `CHU_TRO` sở hữu phòng. `404`: không tìm thấy phòng.
+
+#### `PATCH /phong/:id/anh/:anhId/dai-dien` - `CHU_TRO`
+
+Đặt ảnh `:anhId` làm ảnh đại diện duy nhất, đồng bộ `phong.anh_url`. `200`: ảnh kèm `anh_url`. `403`, `404` (ảnh không thuộc phòng).
+
+#### `DELETE /phong/:id/anh/:anhId` - `CHU_TRO`
+
+Xóa ảnh. Nếu xóa ảnh đại diện, backend tự chọn ảnh kế tiếp theo thứ tự `(thu_tu, id)` làm đại diện; hết ảnh thì `phong.anh_url = NULL`.
+
+- `200`: `{ "da_xoa": true, "id": ..., "anh_dai_dien": {...} | null, "anh_url": "..." | null }`
+- `403`, `404`.
+
+> Ảnh cũ tạo trước cải tiến được backfill 1 ảnh đại diện/phòng từ `phong.anh_url` khi chạy migration.
+
 ---
 
 ## 8. Hợp đồng - `/hop-dong`
 
 ### `GET /hop-dong` - `CHU_TRO`, `QUAN_LY`
 
-Query: `khuTro`, `trangThai` (`HIEU_LUC` / `HET_HAN` / `DA_HUY`), `q` (số phòng hoặc tên người thuê).
+Query: `khuTro`, `trangThai` (`HIEU_LUC` / `HET_HAN` / `DA_HUY` / `CHO_CHAM_DUT` / `DA_CHAM_DUT`), `q` (số phòng hoặc tên người thuê).
 
-`200`: mảng hợp đồng kèm `so_phong`, `ten_khu`, `ten_nguoi_thue`, `so_ngay_con_lai`.
+`200`: mảng hợp đồng kèm `so_phong`, `ten_khu`, `ten_nguoi_thue`, `so_ngay_con_lai`, `so_ngay_toi_mong_ket_thuc` (tính từ `ngay_mong_ket_thuc`, `null` nếu chưa báo chấm dứt).
 
 ### `GET /hop-dong/:id` - `CHU_TRO`, `QUAN_LY`
 
@@ -410,13 +447,52 @@ hoặc gia hạn:
 { "ket_thuc": "2027-12-31" }
 ```
 
-Khi hợp đồng không còn `HIEU_LUC`, phòng được trả về `TRONG` nếu không còn hợp đồng hiệu lực khác. Ngược lại, hợp đồng `HIEU_LUC` giữ phòng ở `DA_THUE`.
+Khi hợp đồng không còn `HIEU_LUC` / `CHO_CHAM_DUT`, phòng được trả về `TRONG` nếu không còn hợp đồng hiệu lực khác. Ngược lại, hợp đồng `HIEU_LUC` giữ phòng ở `DA_THUE`.
+
+Không được sửa hợp đồng đang `CHO_CHAM_DUT` hoặc `DA_CHAM_DUT` (phải bàn giao để đóng hợp đồng).
 
 - `200`: hợp đồng sau khi cập nhật.
 - `400`: `ket_thuc` không phải ngày hợp lệ hoặc không sau `bat_dau`.
 - `403`: không quản lý hợp đồng.
 - `404`: không tìm thấy hợp đồng.
-- `409`: cố kích hoạt lại hợp đồng đã `HET_HAN` / `DA_HUY` (phải tạo hợp đồng mới).
+- `409`: cố kích hoạt lại hợp đồng đã `HET_HAN` / `DA_HUY` (phải tạo hợp đồng mới), hoặc hợp đồng đang `CHO_CHAM_DUT` / `DA_CHAM_DUT`.
+
+### Luồng chấm dứt có báo trước
+
+```text
+HIEU_LUC --(POST /cham-dut, ngày mong KT >= hôm nay + 7)--> CHO_CHAM_DUT
+CHO_CHAM_DUT --(POST /ban-giao, đến ngày mong KT)--> DA_CHAM_DUT
+```
+
+- Báo chấm dứt **không** đưa phòng về `TRONG`: phòng giữ nguyên `DA_THUE` cho tới khi bàn giao.
+- Chỉ `POST /hop-dong/:id/ban-giao` mới kết thúc hợp đồng và trả phòng về `TRONG` (nếu phòng không còn hợp đồng `HIEU_LUC` / `CHO_CHAM_DUT` khác).
+
+#### `POST /hop-dong/:id/cham-dut` - **chỉ `CHU_TRO` sở hữu khu**
+
+```json
+{
+  "ngay_mong_ket_thuc": "2027-01-15",
+  "ly_do": "Chủ trọ cần lấy lại phòng"
+}
+```
+
+- `ngay_mong_ket_thuc` (bắt buộc, `YYYY-MM-DD`) phải **≥ hôm nay + 7 ngày** (thiếu 1 ngày bị `400`).
+- `ly_do` (bắt buộc, ≤ 500 ký tự; nhận alias `lyDo` / `ly_do_cham_dut`).
+- Chỉ hợp đồng `HIEU_LUC`; ghi `ngay_bao_cham_dut = CURRENT_DATE`, `ngay_mong_ket_thuc`, `ly_do_cham_dut`, `nguoi_yeu_cau_id`; chuyển `trang_thai = CHO_CHAM_DUT`.
+- Gửi thông báo `HOP_DONG` cho người thuê (trong cùng transaction).
+- `200`: hợp đồng sau cập nhật (kèm `so_ngay_toi_mong_ket_thuc`).
+- `400`: thiếu/sai ngày, thiếu lý do, ngày chưa đủ 7 ngày.
+- `403`: không phải chủ trọ sở hữu khu (kể cả `QUAN_LY`). `404`. `409`: hợp đồng không `HIEU_LUC` hoặc đã báo chấm dứt trước đó.
+
+#### `POST /hop-dong/:id/ban-giao` - **chỉ `CHU_TRO` sở hữu khu**
+
+Body rỗng `{}`.
+
+- Chỉ hợp đồng `CHO_CHAM_DUT` và `CURRENT_DATE >= ngay_mong_ket_thuc`; bàn giao sớm bị `409`.
+- Ghi `trang_thai = DA_CHAM_DUT`, `da_ban_giao = TRUE`, `ban_giao_luc = now()`, `ban_giao_boi = người thao tác`.
+- Đưa phòng về `TRONG` nếu không còn hợp đồng `HIEU_LUC` / `CHO_CHAM_DUT` khác.
+- Gửi thông báo `HOP_DONG` cho người thuê (trong cùng transaction).
+- `200`: hợp đồng sau bàn giao. `403`, `404`, `409` (sai trạng thái, chưa đến ngày, hoặc đã bàn giao).
 
 ---
 
@@ -588,7 +664,7 @@ Query: `hoaDon`, `khuTro`. Giao dịch chờ xác nhận được xếp trước
 
 ### `PATCH /thanh-toan/:id/xac-nhan` - `CHU_TRO`
 
-**Transaction**: khóa giao dịch + hóa đơn, kiểm tra chưa xác nhận, cộng tiền vào `hoa_don.da_thu`, cập nhật trạng thái `DA_THU` / `MOT_PHAN`.
+**Transaction**: khóa giao dịch + hóa đơn, kiểm tra chưa xác nhận, cộng tiền vào `hoa_don.da_thu`, cập nhật trạng thái `DA_THU` / `MOT_PHAN`; tạo thông báo `THANH_TOAN` cho người thuê của hóa đơn.
 
 - `200`: `{ "thanh_toan": {...}, "hoa_don": {...} }`
 - `400`: số tiền vượt công nợ.
@@ -600,17 +676,30 @@ Query: `hoaDon`, `khuTro`. Giao dịch chờ xác nhận được xếp trước
 
 ## 13. Lịch xem phòng (admin) - `/lich-xem-phong`
 
-### `GET /lich-xem-phong` - `CHU_TRO`
+### `GET /lich-xem-phong` - `CHU_TRO`, `QUAN_LY`
 
-Query: `khuTro`, `trangThai` (`CHO_XAC_NHAN` / `DA_XAC_NHAN` / `TU_CHOI`). `200`.
+`CHU_TRO` chỉ thấy lịch khu mình sở hữu; `QUAN_LY` thấy toàn bộ. Query: `khuTro`, `trangThai` (`CHO_XAC_NHAN` / `DA_XAC_NHAN` / `TU_CHOI` / `DA_XEM`).
 
-### `PATCH /lich-xem-phong/:id` - `CHU_TRO`
+`200`: mảng lịch xem kèm `so_phong`, `ten_khu`, `ten_khach`, `sdt_khach`, `email_khach`, `ten_nguoi_dan` (người đánh dấu đã xem, `null` nếu chưa có), `ghi_chu`.
+
+### `PATCH /lich-xem-phong/:id` - `CHU_TRO`, `QUAN_LY`
 
 ```json
-{ "trang_thai": "DA_XAC_NHAN" }
+{
+  "trang_thai": "DA_XEM",
+  "ghi_chu": "Khách đã đến xem phòng"
+}
 ```
 
-Chỉ nhận `DA_XAC_NHAN` hoặc `TU_CHOI`. `200`, `400`, `403`, `404`.
+- Nhận `DA_XAC_NHAN`, `TU_CHOI`, `DA_XEM`.
+- `DA_XEM` chỉ hợp lệ từ `DA_XAC_NHAN` (hoặc giữ nguyên `DA_XEM`); lưu `nguoi_dan_id = người thao tác`. Từ trạng thái khác (ví dụ `CHO_XAC_NHAN`, `TU_CHOI`) trả `409`.
+- Không hạ được từ `DA_XEM` về trạng thái khác (`409`).
+- `ghi_chu` tùy chọn, tối đa 500 ký tự.
+- `CHU_TRO` chỉ sửa được lịch khu mình (`403` nếu khác).
+- Khi trạng thái đổi, backend gửi thông báo `LICH_XEM` cho khách đặt lịch (`DA_XAC_NHAN`, `TU_CHOI`, `DA_XEM`).
+- `200`: lịch xem sau cập nhật kèm `ten_nguoi_dan`. `400`, `403`, `404`, `409`.
+
+> Luồng đặt/hủy lịch của người thuê vẫn nằm ở `khach.js` (các route `/lich-xem-phong`, `/lich-xem-phong/cua-toi`, `DELETE /lich-xem-phong/:id`).
 
 ---
 
@@ -641,7 +730,7 @@ Query: `khuTro`, `trangThai` (`MOI` / `DANG_XU_LY` / `DA_XU_LY`). `200`.
 { "trang_thai": "DA_XU_LY" }
 ```
 
-Khi chuyển sang `DA_XU_LY`, backend tự ghi `xu_ly_luc = now()`. `200`, `400`, `403`, `404`.
+Khi chuyển sang `DA_XU_LY`, backend tự ghi `xu_ly_luc = now()`. Nếu trạng thái thay đổi, backend gửi thông báo `SU_CO` cho người báo sự cố (trong cùng transaction). `200`, `400`, `403`, `404`.
 
 ---
 
@@ -683,36 +772,151 @@ Trả các phòng có điện tiêu thụ **> 150% trung bình 3 tháng trước
 
 ---
 
-## 17. Quy tắc nghiệp vụ quan trọng (dùng khi bảo vệ)
+## 17. Khai báo lưu trú (admin) - `/luu-tru`
+
+Dữ liệu bảng `nguoi_luu_tru` do người thuê khai (phần client trong `khach.js` do Thành phụ trách); đợt cải tiến này bổ sung phía admin để duyệt / từ chối / ngừng lưu trú.
+
+Quy ước nghiệp vụ:
+
+- `hinh_thuc`: `GIA_DINH` (một đại diện khai cho cả phòng) hoặc `O_GHEP` (mỗi người tự khai riêng, chọn phòng đang ở).
+- `vai_tro`: `DAI_DIEN` / `THANH_VIEN` / `BAN_THAN`.
+- `nhom_khai`: mã nhóm do client sinh ra; các bản ghi cùng `nhom_khai` + `phong_id` thuộc cùng một nhóm khai.
+- `cccd`: 9 hoặc 12 chữ số (CSDL CHECK); chặn trùng CCCD khi đang `CHO_DUYET` / `DA_DUYET`; CCCD được giải phóng khi `TU_CHOI` hoặc `DA_ROI`. Chưa gửi cổng dịch vụ công.
+- `trang_thai`: `CHO_DUYET` → `DA_DUYET` / `TU_CHOI`; `DA_DUYET` → `DA_ROI`.
+
+### `GET /luu-tru` - `CHU_TRO`, `QUAN_LY`
+
+`CHU_TRO` chỉ thấy khai báo thuộc khu mình sở hữu; `QUAN_LY` thấy toàn bộ.
+
+Query: `khuTro`, `phong`, `trangThai` (`CHO_DUYET` / `DA_DUYET` / `TU_CHOI` / `DA_ROI`), `hinhThuc` (`GIA_DINH` / `O_GHEP`), `nhomKhai`.
+
+`200`: mảng kèm `so_phong`, `khu_tro_id`, `ten_khu`, `khu_vuc`, `ten_nguoi_thue`, `email_nguoi_thue`, `sdt_nguoi_thue`, `ten_nguoi_duyet`. Thứ tự: `CHO_DUYET` trước, rồi `DA_DUYET`, `TU_CHOI`, `DA_ROI`.
+
+### `GET /luu-tru/:id` - `CHU_TRO`, `QUAN_LY`
+
+Chi tiết một khai báo, kèm `cung_nhom` (mọi bản ghi cùng `nhom_khai` và `phong_id`). `200`, `403` (chủ trọ khác khu), `404`.
+
+### `PATCH /luu-tru/:id/duyet` - `CHU_TRO`, `QUAN_LY`
+
+```json
+{
+  "trang_thai": "DA_DUYET",
+  "ca_nhom": true
+}
+```
+
+hoặc từ chối:
+
+```json
+{
+  "trang_thai": "TU_CHOI",
+  "ly_do": "CCCD không khớp hộ khẩu"
+}
+```
+
+- `trang_thai`: `DA_DUYET` hoặc `TU_CHOI`; chỉ áp dụng cho bản ghi đang `CHO_DUYET`.
+- `ca_nhom: true`: duyệt/từ chối cả nhóm `nhom_khai` cùng phòng đang `CHO_DUYET` (dùng cho hộ gia đình); bỏ qua/`false`: chỉ bản ghi `:id` (ví dụ ở ghép mỗi người duyệt riêng). Gia đình không gửi `ca_nhom` sẽ chỉ duyệt đúng 1 người.
+- `ly_do` (alias `lyDo` / `ly_do_tu_choi`): **bắt buộc** khi `TU_CHOI`, ≤ 500 ký tự.
+- Lưu `nguoi_duyet_id`, `duyet_luc`, `cap_nhat_luc`.
+- Gửi thông báo `LUU_TRU` cho (các) người khai; nếu người duyệt là `QUAN_LY` thì gửi thêm `CHU_TRO` sở hữu khu (không tự báo cho chính mình, không trùng người nhận).
+- `200`: bản ghi sau cập nhật kèm `so_ban_ghi_cap_nhat`, `ca_nhom`. `400`, `403`, `404`, `409` (không còn `CHO_DUYET`).
+
+### `PATCH /luu-tru/:id/ngung` - `CHU_TRO`, `QUAN_LY`
+
+Đánh dấu `DA_ROI` (chỉ từ `DA_DUYET`) để giải phóng CCCD. `200`: bản ghi sau cập nhật. `403`, `404`, `409`.
+
+---
+
+## 18. Thông báo - `/thong-bao`
+
+Mọi API yêu cầu đăng nhập và **chỉ trả dữ liệu của chính tài khoản đang đăng nhập** (kể cả `CHU_TRO`, `QUAN_LY`, `NGUOI_THUE`). Cơ chế hiện tại là polling (chưa dùng FCM).
+
+Các loại thông báo (`loai`): `LUU_TRU`, `LICH_XEM`, `THANH_TOAN`, `SU_CO`, `HOP_DONG`.
+
+| Thao tác admin | Người nhận thông báo |
+|---|---|
+| Duyệt / từ chối lưu trú | Người khai; nếu người duyệt là `QUAN_LY` thì thêm `CHU_TRO` sở hữu khu |
+| Xác nhận / từ chối / đánh dấu đã xem lịch xem | Khách đặt lịch (`khach_id`) |
+| Xác nhận thanh toán | Người thuê của hóa đơn |
+| Cập nhật trạng thái sự cố | Người báo sự cố |
+| Báo chấm dứt hợp đồng / bàn giao phòng | Người thuê của hợp đồng |
+
+Thông báo được tạo trong **cùng transaction** với thao tác nghiệp vụ.
+
+### `GET /thong-bao` - Đã đăng nhập
+
+Query: `chuaDoc=1` (chỉ chưa đọc), `loai` (một trong 5 loại trên), `limit` (1–200, mặc định 50).
+
+`200`: mảng thông báo của mình, mới nhất trước. `400` nếu `loai`/`limit` không hợp lệ.
+
+### `GET /thong-bao/khong-doc` - Đã đăng nhập
+
+```json
+{
+  "so_luong": 3,
+  "thong_bao": [ { "id": 10, "loai": "LICH_XEM", "tieu_de": "...", "noi_dung": "...", "doi_tuong_id": 5, "da_doc": false, "doc_luc": null, "tao_luc": "..." } ]
+}
+```
+
+`so_luong` là tổng số chưa đọc (dùng cho badge/chuông); `thong_bao` tối đa 20 thông báo chưa đọc mới nhất.
+
+### `PATCH /thong-bao/:id/doc` - Đã đăng nhập
+
+Đánh dấu một thông báo đã đọc; `doc_luc` đặt lần đầu, gọi lại vẫn giữ nguyên (idempotent).
+
+`200`: thông báo sau cập nhật. `404`: không tồn tại hoặc không phải thông báo của mình.
+
+### `PATCH /thong-bao/doc-tat-ca` - Đã đăng nhập
+
+Đánh dấu đã đọc toàn bộ thông báo chưa đọc của chính mình. `200`: `{ "da_doc": <số bản ghi vừa cập nhật> }`.
+
+---
+
+## 19. Quy tắc nghiệp vụ quan trọng (dùng khi bảo vệ)
 
 1. **Transaction**:
    - Tạo khu + biểu giá.
    - Tạo hợp đồng + đổi trạng thái phòng.
    - Ghi chỉ số (kiểm tra trùng + đầu kỳ + insert).
    - Phát hành hóa đơn hàng loạt.
-   - Xác nhận thanh toán + cộng tiền + đổi trạng thái hóa đơn.
+   - Xác nhận thanh toán + cộng tiền + đổi trạng thái hóa đơn + thông báo.
+   - Thêm/xóa/đặt ảnh đại diện phòng (khóa dòng phòng, giới hạn 8 ảnh).
+   - Duyệt/từ chối/ngừng lưu trú + thông báo.
+   - Cập nhật lịch xem + thông báo; cập nhật sự cố + thông báo.
+   - Báo chấm dứt / bàn giao hợp đồng + thông báo.
 2. **Chống trùng ở tầng CSDL**:
    - `UNIQUE(phong_id, thang)` cho chỉ số.
    - `UNIQUE(hop_dong_id, thang)` cho hóa đơn.
    - `UNIQUE(khu_tro_id, so_phong)` cho phòng.
+   - Partial unique `nguoi_luu_tru(cccd) WHERE trang_thai IN ('CHO_DUYET','DA_DUYET')`: chặn trùng CCCD đang khai báo/đang ở, giải phóng khi `TU_CHOI` / `DA_ROI`.
+   - Partial unique `anh_phong(phong_id) WHERE la_dai_dien`: mỗi phòng tối đa 1 ảnh đại diện.
 3. **CHECK**:
    - `dien_cuoi >= dien_dau`, `nuoc_cuoi >= nuoc_dau`.
    - `da_thu <= tong_tien`.
    - `ket_thuc > bat_dau`.
-4. **Phân quyền backend**: `QUAN_LY` bị `403` ở `/bieu-gia` (PATCH) và `/bao-cao/doanh-thu`; không chỉ ẩn UI.
+   - `nguoi_luu_tru.cccd` khớp `^[0-9]{9}$` hoặc `^[0-9]{12}$`.
+   - Trạng thái hợp đồng: `HIEU_LUC`, `HET_HAN`, `DA_HUY`, `CHO_CHAM_DUT`, `DA_CHAM_DUT`; lịch xem thêm `DA_XEM`.
+4. **Phân quyền backend**:
+   - `QUAN_LY` bị `403` ở `/bieu-gia` (PATCH) và `/bao-cao/doanh-thu`.
+   - Ảnh phòng và chấm dứt/bàn giao hợp đồng: **chỉ `CHU_TRO`** sở hữu (`QUAN_LY`, `NGUOI_THUE` bị `403`).
+   - Lưu trú, lịch xem: `CHU_TRO` giới hạn khu mình sở hữu, `QUAN_LY` toàn bộ, `NGUOI_THUE` bị `403`.
+   - Thông báo: chỉ trả dữ liệu của chính tài khoản đang đăng nhập.
 5. **Bảo mật**: mọi truy vấn dùng tham số `$1, $2`; mật khẩu bcrypt; không trả `mat_khau_hash`.
-6. **Ảnh**: production dùng Supabase Storage, local fallback chỉ để phát triển.
+6. **Ảnh**: production dùng Supabase Storage, local fallback chỉ để phát triển. Ảnh phòng chỉ JPG/PNG/WEBP ≤ 5 MB (GIF `400`), tối đa 8 ảnh/phòng.
+7. **Chấm dứt hợp đồng**: báo trước ≥ 7 ngày (`HIEU_LUC` → `CHO_CHAM_DUT`); phòng giữ `DA_THUE` đến khi bàn giao; `POST /hop-dong/:id/ban-giao` đúng ngày mới chuyển `DA_CHAM_DUT` và trả phòng về `TRONG`.
+8. **Thông báo**: ghi trong cùng transaction với nghiệp vụ; người nhận mặc định theo khu = chủ trọ sở hữu khu + mọi `QUAN_LY` (`utils/thong-bao.js`); app polling, chưa dùng FCM.
 
 ---
 
-## 18. Đối chiếu route → file xử lý
+## 20. Đối chiếu route → file xử lý
 
-Toàn bộ route được khai báo trong 3 router, gắn vào app tại `src/index.js`:
+Toàn bộ route được khai báo trong 4 router, gắn vào app tại `src/index.js`:
 
 ```js
-app.use('/', require('./routes/khach'));    // dòng 49
-app.use('/', require('./routes/chu_tro'));  // dòng 50
-app.use('/auth', require('./routes/auth')); // dòng 51
+app.use('/', require('./routes/khach'));
+app.use('/', require('./routes/chu_tro'));
+app.use('/thong-bao', require('./routes/thong_bao'));
+app.use('/auth', require('./routes/auth'));
 ```
 
 `khach.js` và `chu_tro.js` cùng mount tại `/`, Express khớp theo **thứ tự khai báo** nên `khach.js` được nạp trước. Vì vậy khi hai file cùng định nghĩa một đường dẫn (ví dụ `GET /phong/:id`), handler trong `khach.js` sẽ thắng.
@@ -729,31 +933,35 @@ app.use('/auth', require('./routes/auth')); // dòng 51
 | `POST /bao-su-co`, `GET /bao-su-co/cua-toi` | `src/routes/khach.js` | `NGUOI_THUE` | Báo và theo dõi sự cố |
 | `GET /nhac-han` | `src/routes/khach.js` | `NGUOI_THUE` | Nhắc hạn hóa đơn và hợp đồng |
 | `POST /upload/anh` | `src/routes/khach.js` | Đã đăng nhập | Upload ảnh biên lai / ảnh sự cố |
-| `GET /khu-tro`, `GET /khu-tro/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
-| `POST/PATCH/DELETE /khu-tro` | `src/routes/chu_tro.js` | `CHU_TRO` | Tạo kèm biểu giá trong transaction |
+| `GET /khu-tro`, `GET /khu-tro/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Trả kèm `khu_vuc` |
+| `POST/PATCH/DELETE /khu-tro` | `src/routes/chu_tro.js` | `CHU_TRO` | Tạo kèm biểu giá trong transaction; `khu_vuc` bắt buộc |
 | `POST/PATCH/DELETE /phong` | `src/routes/chu_tro.js` | `CHU_TRO` | |
-| `GET /hop-dong`, `GET /hop-dong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
-| `POST/PATCH /hop-dong` | `src/routes/chu_tro.js` | `CHU_TRO` | Đổi trạng thái phòng trong transaction |
+| `POST /phong/:id/anh`, `PATCH /phong/:id/anh/:anhId/dai-dien`, `DELETE /phong/:id/anh/:anhId` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Ảnh phòng: JPG/PNG/WEBP ≤ 5 MB, tối đa 8 ảnh, đồng bộ `phong.anh_url` |
+| `GET /hop-dong`, `GET /hop-dong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Lọc thêm `CHO_CHAM_DUT`, `DA_CHAM_DUT` |
+| `POST/PATCH /hop-dong` | `src/routes/chu_tro.js` | `CHU_TRO` | Đổi trạng thái phòng trong transaction; chặn sửa khi đang chờ/đã chấm dứt |
+| `POST /hop-dong/:id/cham-dut`, `POST /hop-dong/:id/ban-giao` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Chấm dứt báo trước ≥ 7 ngày và bàn giao phòng |
+| `GET /luu-tru`, `GET /luu-tru/:id`, `PATCH /luu-tru/:id/duyet`, `PATCH /luu-tru/:id/ngung` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | `CHU_TRO` chỉ khu mình; duyệt/từ chối + thông báo |
 | `GET /bieu-gia`, `GET /bieu-gia/:khuTroId` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
 | `PATCH /bieu-gia/:khuTroId` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Quản lý bị `403` |
 | `GET /chi-so-dien-nuoc`, `POST /chi-so-dien-nuoc` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Đầu kỳ lấy từ tháng trước |
 | `GET /hoa-don`, `POST /hoa-don/phat-hanh` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Phát hành hàng loạt theo khu |
 | `GET /hoa-don/:id` | `src/routes/chu_tro.js` | Đã đăng nhập | Người thuê chỉ xem được hóa đơn của mình |
 | `GET /thanh-toan` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
-| `PATCH /thanh-toan/:id/xac-nhan` | `src/routes/chu_tro.js` | `CHU_TRO` | Cộng tiền + đổi trạng thái trong transaction |
-| `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` | `src/routes/chu_tro.js` | `CHU_TRO` | |
+| `PATCH /thanh-toan/:id/xac-nhan` | `src/routes/chu_tro.js` | `CHU_TRO` | Cộng tiền + đổi trạng thái + thông báo trong transaction |
+| `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | `DA_XEM`, `ghi_chu`, `nguoi_dan_id`, thông báo cho khách |
 | `GET /nguoi-dung` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Không trả `mat_khau_hash` |
-| `GET /bao-su-co`, `PATCH /bao-su-co/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
+| `GET /bao-su-co`, `PATCH /bao-su-co/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Cập nhật trạng thái + thông báo cho người báo |
 | `GET /bao-cao/tong-quan`, `/cong-no`, `/lap-day`, `/tieu-thu-bat-thuong` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |
 | `GET /bao-cao/doanh-thu` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Quản lý bị `403` |
+| `GET /thong-bao`, `GET /thong-bao/khong-doc`, `PATCH /thong-bao/:id/doc`, `PATCH /thong-bao/doc-tat-ca` | `src/routes/thong_bao.js` | Đã đăng nhập | Chỉ dữ liệu của chính tài khoản đang đăng nhập |
 
-Mọi handler đều bọc `asyncHandler`; lỗi được chuẩn hoá về một dạng duy nhất ở `src/utils/loi.js` và middleware `xuLyLoi` (`src/index.js` dòng 95). Phân quyền dùng `xacThuc` + `choPhep(...)` trong `src/middleware/auth.js` và `src/utils/quyen.js`.
+Mọi handler đều bọc `asyncHandler`; lỗi được chuẩn hoá về một dạng duy nhất ở `src/utils/loi.js` và middleware `xuLyLoi` (`src/index.js`). Phân quyền dùng `xacThuc` + `choPhep(...)` trong `src/middleware/auth.js` và `src/utils/quyen.js`. Hook thông báo dùng `src/utils/thong-bao.js` (`taoThongBao`, `taoThongBaoNhieu`, `taoThongBaoKhu`, `nguoiNhanTheoKhu`).
 
 ---
 
-## 19. Đối chiếu màn hình → endpoint
+## 21. Đối chiếu màn hình → endpoint
 
-### 19.1. App Admin (Android – Java + XML)
+### 21.1. App Admin (Android – Java + XML)
 
 | # | Màn hình | Lớp giao diện | Endpoint |
 |---|---|---|---|
@@ -771,7 +979,9 @@ Mọi handler đều bọc `asyncHandler`; lỗi được chuẩn hoá về mộ
 | 12 | Lịch xem phòng | `LichXemFragment` / `fragment_lich_xem.xml` | `GET /lich-xem-phong`, `PATCH /lich-xem-phong/:id` |
 | 13 | Báo cáo | `BaoCaoFragment` / `fragment_bao_cao.xml` | `GET /bao-cao/{cong-no,lap-day,doanh-thu,tieu-thu-bat-thuong}` |
 
-### 19.2. App Client (Flutter)
+Bổ sung sau A15 (backend đã có, giao diện Android do Vinh phụ trách): khu vực `khu_vuc` trong màn hình Khu trọ; ảnh phòng `POST /phong/:id/anh`, `PATCH /phong/:id/anh/:anhId/dai-dien`, `DELETE /phong/:id/anh/:anhId`; chấm dứt/bàn giao `POST /hop-dong/:id/cham-dut`, `POST /hop-dong/:id/ban-giao`; lịch xem `DA_XEM` + `ghi_chu`; màn hình Lưu trú dùng `GET /luu-tru`, `GET /luu-tru/:id`, `PATCH /luu-tru/:id/duyet`, `PATCH /luu-tru/:id/ngung`; chuông/badge dùng `GET /thong-bao/khong-doc`, `GET /thong-bao`, `PATCH /thong-bao/:id/doc`, `PATCH /thong-bao/doc-tat-ca`.
+
+### 21.2. App Client (Flutter)
 
 | # | Màn hình | File giao diện | Endpoint |
 |---|---|---|---|
@@ -795,3 +1005,5 @@ Mọi handler đều bọc `asyncHandler`; lỗi được chuẩn hoá về mộ
 | 18 | Địa chỉ API | `ui/screens/api_settings_screen.dart` | Không gọi API (lưu `SharedPreferences`) |
 
 Lớp gọi API dùng chung: `admin-android/app/src/main/java/.../ApiService.java` (OkHttp) và `client-flutter/lib/core/api_service.dart` (package `http`). Cả hai đều gắn `Authorization: Bearer <token>` và tự đăng xuất khi gặp `401`.
+
+Bổ sung sau A15 (giao diện Client do Thành phụ trách): chips khu vực (cần bổ sung `GET /khu-vuc` trong `khach.js`), danh sách ảnh phòng (`GET /phong/:id` / `GET /phong` trả `anh_url`), khai báo lưu trú (`/luu-tru` phía người thuê trong `khach.js`), lịch sử hợp đồng có `CHO_CHAM_DUT`/`DA_CHAM_DUT`, chuông thông báo (`/thong-bao`). Các phần này chưa nằm trong nhánh backend `feat/be-cai-tien`.
