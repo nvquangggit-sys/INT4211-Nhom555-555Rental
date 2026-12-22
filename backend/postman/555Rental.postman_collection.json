@@ -14,6 +14,7 @@
     { "key": "khuTroId", "value": "1" },
     { "key": "phongId", "value": "16" },
     { "key": "hopDongId", "value": "1" },
+    { "key": "hopDongChamDutId", "value": "2" },
     { "key": "hoaDonId", "value": "1" },
     { "key": "thang", "value": "2026-11" },
     { "key": "luuTruId", "value": "5" },
@@ -381,7 +382,7 @@
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": { "mode": "raw", "raw": "{\n  \"ngay_mong_ket_thuc\": \"{{ngayMongKetThuc6}}\",\n  \"ly_do\": \"Thiếu 1 ngày\"\n}" },
-            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "cham-dut"] }
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongChamDutId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongChamDutId}}", "cham-dut"] }
           }
         },
         {
@@ -393,7 +394,7 @@
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": { "mode": "raw", "raw": "{\n  \"ngay_mong_ket_thuc\": \"2030-01-01\",\n  \"ly_do\": \"Test quyền\"\n}" },
-            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "cham-dut"] }
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongChamDutId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongChamDutId}}", "cham-dut"] }
           }
         },
         {
@@ -409,7 +410,7 @@
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": { "mode": "raw", "raw": "{\n  \"ngay_mong_ket_thuc\": \"{{ngayMongKetThuc}}\",\n  \"ly_do\": \"Chủ trọ cần lấy lại phòng\"\n}" },
-            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "cham-dut"] }
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongChamDutId}}/cham-dut", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongChamDutId}}", "cham-dut"] }
           }
         },
         {
@@ -429,8 +430,9 @@
           "name": "Bàn giao phòng (đúng ngày mới trả 200)",
           "request": {
             "method": "POST",
+            "description": "Chạy tuần tự ngay sau khi báo chấm dứt sẽ trả 409 vì chưa đến ngày mong kết thúc. Muốn nhận 200, cập nhật ngay_mong_ket_thuc của hợp đồng về CURRENT_DATE trong CSDL rồi gọi lại.",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
-            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}/ban-giao", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}", "ban-giao"] }
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongChamDutId}}/ban-giao", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongChamDutId}}", "ban-giao"] }
           }
         }
       ]

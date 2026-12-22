@@ -918,6 +918,7 @@ function kiemTra(ten, dieuKien, chiTiet) {
     const qClient = (sql, p) => client.query(sql, p);
     let helperIds = [];
     let helperRows = [];
+    let helperRowsMang = [];
     await client.query('BEGIN');
     try {
       helperIds = await tbHelper.nguoiNhanTheoKhu(qClient, khuKhac.rows[0].id);
@@ -931,6 +932,16 @@ function kiemTra(ten, dieuKien, chiTiet) {
       helperRows = (await client.query(
         `SELECT nguoi_nhan_id FROM thong_bao WHERE tieu_de = 'Helper khu B' ORDER BY nguoi_nhan_id`
       )).rows;
+      await tbHelper.taoThongBaoKhu(qClient, khuKhac.rows[0].id, {
+        loai: 'HOP_DONG',
+        tieuDe: 'Helper khu B (mảng lồng)',
+        noiDung: 'Kiểm thử boQuaNguoiDungIds dạng mảng',
+        doiTuongId: 999,
+        boQuaNguoiDungIds: [quanLyId],
+      });
+      helperRowsMang = (await client.query(
+        `SELECT nguoi_nhan_id FROM thong_bao WHERE tieu_de = 'Helper khu B (mảng lồng)' ORDER BY nguoi_nhan_id`
+      )).rows;
     } finally {
       await client.query('ROLLBACK');
     }
@@ -939,6 +950,8 @@ function kiemTra(ten, dieuKien, chiTiet) {
       () => JSON.stringify(helperIds));
     kiemTra('taoThongBaoKhu gửi chủ trọ khu B, loại trừ người thao tác QUAN_LY',
       helperRows.length === 1 && helperRows[0].nguoi_nhan_id === chuBId, () => JSON.stringify(helperRows));
+    kiemTra('taoThongBaoKhu loại trừ đúng boQuaNguoiDungIds dạng mảng',
+      helperRowsMang.length === 1 && helperRowsMang[0].nguoi_nhan_id === chuBId, () => JSON.stringify(helperRowsMang));
 
     // 19.4 Chấm dứt hợp đồng + bàn giao
     const hdChamDut = (await client.query(

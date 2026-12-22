@@ -115,9 +115,10 @@ SELECT
 FROM phong_thue p
 JOIN nguoi_thue n ON n.rn = p.rn;
 
--- Khai báo lưu trú mẫu (4 dòng):
+-- Khai báo lưu trú mẫu (6 dòng):
 --   - 1 nhóm GIA_DINH 3 người ở phòng 1 (nguoithue01), đã duyệt
 --   - 1 khai báo O_GHEP ở phòng 2 (nguoithue02), đang chờ duyệt
+--   - 1 nhóm GIA_DINH 2 người ở phòng 3 (nguoithue03), đang chờ duyệt
 INSERT INTO nguoi_luu_tru
     (nguoi_thue_id, phong_id, nhom_khai, hinh_thuc, vai_tro,
      ho_ten, cccd, ngay_sinh, sdt, quan_he, trang_thai, nguoi_duyet_id, duyet_luc)

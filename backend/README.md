@@ -49,7 +49,7 @@ test/
 ├── schema-seed.test.js   # chạy schema.sql + seed.sql, kiểm tra đủ số lượng + dữ liệu cải tiến
 ├── migration.test.js     # migration 2 lần trên schema mới và schema cũ A15 (fixtures/)
 ├── fixtures/             # bản chụp schema-a15.sql + seed-a15.sql để test migration
-└── api.test.js           # 213 ca end-to-end qua HTTP (mốc A15: 88 ca)
+└── api.test.js           # 214 ca end-to-end qua HTTP (mốc A15: 88 ca)
 ```
 
 ## Biến môi trường
@@ -69,7 +69,7 @@ production cần thêm `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (và `SUPABASE_BUC
 | `npm test` | Chạy `test:sql`, `test:migration` và `test:api` |
 | `npm run test:sql` | Chạy `schema.sql` + `seed.sql` trên PGlite, kiểm tra số lượng + dữ liệu cải tiến |
 | `npm run test:migration` | Chạy `migrations/cai-tien.sql` 2 lần trên schema mới và schema cũ A15, kiểm tra idempotent + không mất dữ liệu |
-| `npm run test:api` | 213 ca kiểm thử API end-to-end trên PGlite |
+| `npm run test:api` | 214 ca kiểm thử API end-to-end trên PGlite |
 
 Bộ test dùng PGlite (PostgreSQL nhúng) và `@electric-sql/pglite-socket`, không
 cần cài PostgreSQL hay Docker. Mã nguồn test nằm trong [`test/`](test).

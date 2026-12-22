@@ -16,7 +16,8 @@ function chuanHoaNoiDung(noiDung) {
 }
 
 function dsBoQua(boQua) {
-  const arr = Array.isArray(boQua) ? boQua : [boQua];
+  // Chấp nhận cả id đơn, mảng id và mảng lồng (VD: [id, [id1, id2]]).
+  const arr = (Array.isArray(boQua) ? boQua : [boQua]).flat(Infinity);
   return new Set(arr.filter((x) => x !== undefined && x !== null).map(Number));
 }
 

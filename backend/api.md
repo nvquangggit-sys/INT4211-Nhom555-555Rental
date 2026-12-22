@@ -158,8 +158,6 @@ Query:
 | Tham số | Kiểu | Mô tả |
 |---|---|---|
 | `khuVuc` | string | Tìm trong phường/xã, tên khu, địa chỉ (ILIKE) |
-
-> Cải tiến khu vực: bảng `khu_tro` đã có cột `khu_vuc` (trả trong `/khu-tro`). Việc tìm theo `khu_vuc`, thêm `GET /khu-vuc` và chips trên Client thuộc phần C4 (`khach.js` + `client-flutter`, Thành phụ trách) nên chưa có trong backend này.
 | `giaTu`, `giaDen` | int | Khoảng giá thuê |
 | `dienTichTu`, `dienTichDen` | number | Khoảng diện tích |
 | `sucChua` | int | Sức chứa tối thiểu |
@@ -168,6 +166,8 @@ Query:
 | `trangThai` | `TRONG` / `DA_THUE` / `DANG_SUA` / `ALL` | Mặc định `TRONG` |
 | `page` | int | Mặc định 1 |
 | `limit` | int | Mặc định 50, tối đa 100 |
+
+> Cải tiến khu vực: bảng `khu_tro` đã có cột `khu_vuc` (trả trong `/khu-tro`). Việc tìm theo `khu_vuc`, thêm `GET /khu-vuc` và chips trên Client thuộc phần C4 (`khach.js` + `client-flutter`, Thành phụ trách) nên chưa có trong backend này.
 
 Response: mảng phòng kèm `ten_khu`, `dia_chi`, `phuong_xa`, `tien_ich`, đơn giá điện/nước/phí. Header `X-Tong-So` chứa tổng số bản ghi khớp điều kiện.
 
