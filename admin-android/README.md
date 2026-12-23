@@ -65,8 +65,12 @@
 - Nhánh `401` riêng trong `AnhPhongDialog` khi upload **đã được test cô lập ngày 24/12/2026** bằng middleware test local
   `FORCE_401_UPLOAD=1` (chỉ `POST /phong/:id/anh` trả 401 sau 1,5 giây, cùng `JWT_SECRET`): app không hiện kết quả upload, xóa phiên và về
   `LoginActivity`; DB phòng 1 vẫn 1 ảnh (`rel_53`–`rel_56`, `log-b6_401_upload_24_12.txt`).
-- Giới hạn còn lại: thiết bị test chỉ có **Android 15 API 35** (không có system image/AVD API 34 để test B3); **chưa quay video demo B5**
-  (hiện có ảnh + log, chờ nhóm chốt có cần video không); thông báo là cục bộ (không FCM) nên đóng/force-stop app không nhận.
+- **B3 trên Android 14 (API 34):** đã bổ sung AVD `Pixel_6_2` (`release=14`, `sdk=34`, image `system-images\android-34\google_apis\x86_64`,
+  1080×2400 @420 dpi, emulator – không phải điện thoại thật); cài **APK release v1.1.0 không rebuild** và test B3 đạt: danh sách/sửa khu có Khu vực,
+  validate local Khu vực trống, dialog biểu giá 4 ô, cập nhật giá điện 3900, backend `400` tên 101 ký tự chỉ ô `o_ten` đỏ, tạo khu id 4
+  `Khu 555 Quan 7` (`api34_b3_01`–`api34_b3_08`, `log-b3-api34_24_12.txt`). Các ảnh còn lại chụp trên AVD `Pixel_6` Android 15 API 35.
+- Giới hạn còn lại: **chưa quay video demo B5** (hiện có ảnh + log, chờ nhóm chốt có cần video không); thông báo là cục bộ (không FCM)
+  nên đóng/force-stop app không nhận; production Render read-only bị 429/Cloudflare (`log-b2_production_429_24_12.txt`).
 
 ## Build
 
@@ -84,7 +88,7 @@ và đổi địa chỉ API.
 
 - Báo cáo kiểm thử phần cải tiến B1–B11 (22/12/2026, cập nhật rà soát 23/12/2026 và rebase/test lại 24/12/2026):
   [`../docs/bao-cao-cai-tien-admin.md`](../docs/bao-cao-cai-tien-admin.md)
-- Minh chứng chi tiết (146 PNG + 14 log + `release-info.txt`):
+- Minh chứng chi tiết (154 PNG + 15 log + `release-info.txt`):
   [`../docs/minh-chung/cai-tien-admin/README.md`](../docs/minh-chung/cai-tien-admin/README.md)
 - Ảnh/video demo cũ và ghi chú đính chính thiết bị emulator:
   [`../docs/minh-chung/README.md`](../docs/minh-chung/README.md)

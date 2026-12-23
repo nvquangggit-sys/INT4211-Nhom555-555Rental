@@ -1,0 +1,122 @@
+# Log B3 - Khu tro tren Android 14 (API 34) sau bo sung AVD API 34
+
+Thoi diem bat dau (local): 2026-12-24 01:38:29 | UTC: 2026-12-23T18:38:29Z
+Thoi diem ket thuc (local): 2026-12-24 01:46:49 | UTC: 2026-12-23T18:46:49Z
+Nguoi thuc hien: Tran Phuoc Vinh (B - 231A290104)
+Thiet bi: emulator AVD Pixel_6_2 - Android 14 (API 34), 1080x2400 @420 dpi - KHONG phai dien thoai that
+  AVD config: target=android-34, image.sysdir.1=system-images\android-34\google_apis\x86_64\, hw.ramSize=2048MB, PlayStore.enabled=false
+  getprop: ro.build.version.release=14, ro.build.version.sdk=34, ro.product.model=sdk_gphone64_x86_64
+  wm size: Physical size: 1080x2400 | wm density: Physical density: 420
+APK: com.nhom555.rentaladmin versionName=1.1.0 versionCode=2 (ban release build lai 23/12/2026, KHONG rebuild)
+  admin-android/releases/555Rental-Admin-v1.1.0.apk: 6.122.450 bytes
+  SHA-256: 8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E
+  dumpsys package: versionCode=2 versionName=1.1.0 firstInstallTime=2026-12-24 01:39:37 lastUpdateTime=2026-12-24 01:39:37
+Backend: local PGlite (backend main e0183c1, schema.sql + seed.sql, khoi dong fresh seed luc 2026-12-23T18:38:28.881Z),
+  app tro http://10.0.2.2:3000/ - KHONG phai Render production; FORCE_401_UPLOAD=false
+  Node PID luc test: 30320
+
+## 0. Thiet lap phien test
+
+- Khoi dong AVD Pixel_6_2 headless (Android 14 API 34), cho boot xong, cai APK release v1.1.0
+  (`adb install -r`), mo app, doi dia chi API trong app sang `http://10.0.2.2:3000/`.
+- Dang nhap `chutro@555rental.vn` / `123456`, cap quyen thong bao (`POST_NOTIFICATIONS`).
+- Tong quan hien thi: 60 phong / 45 da thue / 9 trong / 6 dang sua; 3 su co moi / 4 dang xu ly.
+- Mo drawer -> Khu tro. Backend log: `2026-12-23T18:41:58.473Z [req] GET /khu-tro -> 200 (6ms)`.
+
+## 1. B3 - Danh sach Khu tro (truoc thao tac)
+
+- Danh sach 3 khu seed: Khu tro 555 Binh Thanh, Khu tro 555 Thu Duc, Khu tro 555 Go Vap.
+- Moi khu hien Khu vuc (Binh Thanh / Thu Duc / Go Vap), tien ich, tinh trang phong, bieu gia.
+- Anh: api34_b3_01_danh_sach_khu_tro.png
+
+## 2. B3 - Dialog Sua khu tro co o Khu vuc
+
+- Bam SUA tren khu 1: dialog "Sua khu tro" hien `ed_khu_vuc` = "Binh Thanh", bo dem 10/80.
+- Khoi bieu gia an khi mo dialog Sua (khong lo cac o gia).
+- Anh: api34_b3_02_dialog_sua_khu_tro_khu_vuc.png
+
+## 3. B3 - Validate local khi xoa trong Khu vuc
+
+- Xoa het `ed_khu_vuc` (0/80), bam LUU.
+- App bao loi local tai o Khu vuc: "Nhap khu vuc (vi du: Quan 7)" (hien thi tieng Viet co dau tren UI:
+  "Nhập khu vực (ví dụ: Quận 7)"), icon loi, bo dem 0/80.
+- Khong co request PATCH /khu-tro nao duoc gui (backend log giua 18:41:58Z va 18:43:10Z chi co cac lan
+  GET /thong-bao/khong-doc).
+- Bam HUY de dong dialog.
+- Anh: api34_b3_03_validate_khu_vuc_trong.png
+
+## 4. B3 - Dialog Bieu gia tach rieng (chi 4 o gia)
+
+- Bam BIỂU GIÁ tren khu 1: dialog "Biểu giá · Khu trọ 555 Bình Thạnh" chi co 4 o:
+  gia dien 3800, gia nuoc 18000, phi rac 30000, phi gui xe 100000.
+- Khong co o khu vuc / ten / dia chi / tien ich trong dialog nay.
+- Anh: api34_b3_04_dialog_bieu_gia_an_khu_vuc.png
+
+## 5. B3 - Sua gia dien khu 1 3800 -> 3900
+
+- Sua o gia dien thanh 3900, bam LUU.
+- Backend log:
+  2026-12-23T18:43:10.146Z [req] PATCH /bieu-gia/1 -> 200 (10ms)
+  2026-12-23T18:43:10.699Z [req] GET /khu-tro -> 200 (4ms)
+- UI: danh sach hien "Điện 3900 đ/kWh · Nước 18000 đ/m³ · Rác 30000 đ · Xe 100000 đ";
+  snackbar "Đã cập nhật biểu giá".
+- DB sau test: bieu_gia id 1 (khu_tro_id=1) gia_dien=3900, gia_nuoc=18000, phi_rac=30000, phi_gui_xe=100000.
+- Anh: api34_b3_05_cap_nhat_bieu_gia_3900.png
+
+## 6. B3 - Dialog Them khu tro co Khu vuc + bieu gia mac dinh
+
+- Bam FAB +: dialog "Thêm khu trọ" hien day du o `ed_ten`, `ed_dia_chi`, `ed_phuong_xa`, `ed_khu_vuc`,
+  `ed_tien_ich`; khoi "Bieu gia mac dinh (dong)" voi 3800/18000/30000/100000.
+- Anh: api34_b3_06_dialog_them_khu_tro_khu_vuc_bieu_gia.png
+
+## 7. B3 - Backend 400 khi ten 101 ky tu (chi o ten bao do)
+
+- Nhap ten = chu 'A' x 101, dia chi "123 Duong Test", phuong/xa "Phuong Test",
+  khu vuc "Quan Test", tien ich "Wifi"; gia mac dinh 3800/18000/30000/100000. Bam LUU.
+- Backend log:
+  2026-12-23T18:44:39.777Z [req] POST /khu-tro -> 400 (2ms)
+- UI: CHI o ten (`o_ten`/`ed_ten`) vien do + icon loi + dong loi "Tên khu trọ tối đa 100 ký tự";
+  cac o dia chi, phuong/xa, khu vuc, tien ich, gia van binh thuong.
+- Khong tao ban ghi o lan 400 nay (lan tao thanh cong sau do nhan id 4 lien tiep; DB cuoi cung co 4 dong khu_tro).
+- Anh: api34_b3_07_backend_400_ten_qua_dai.png
+
+## 8. B3 - Sua ten va tao khu thanh cong
+
+- Sua ten thanh "Khu 555 Quan 7" (giu dia chi "123 Duong Test", phuong/xa "Phuong Test",
+  khu vuc "Quan Test", tien ich "Wifi", gia mac dinh), bam LUU.
+- Backend log:
+  2026-12-23T18:45:01.141Z [req] POST /khu-tro -> 201 (9ms)
+  2026-12-23T18:45:01.312Z [req] GET /khu-tro -> 200 (3ms)
+- UI: cuon danh sach thay khu moi "Khu 555 Quan 7", "0 phòng", "Khu vực: Quan Test", tien ich "Wifi",
+  bieu gia "Điện 3800 đ/kWh · Nước 18000 đ/m³ · Rác 30000 đ · Xe 100000 đ".
+- Anh: api34_b3_08_tao_khu_thanh_cong.png
+
+## 9. DB sau test (truy van qua POST /__test/sql cua backend local)
+
+- SELECT count(*) FROM khu_tro -> 4
+- khu_tro:
+  {"id":1,"ten":"Khu trọ 555 Bình Thạnh","dia_chi":"12/5 Nguyễn Xí","phuong_xa":"Phường 26, Bình Thạnh, TP.HCM","khu_vuc":"Bình Thạnh","tien_ich":"Wifi, camera 24/7, giữ xe, máy giặt chung, sân phơi"}
+  {"id":2,"ten":"Khu trọ 555 Thủ Đức","dia_chi":"48 Đỗ Xuân Hợp","phuong_xa":"Phước Long B, Thủ Đức, TP.HCM","khu_vuc":"Thủ Đức","tien_ich":"Wifi, camera, giữ xe, khu bếp chung, gần ĐH Bách Khoa"}
+  {"id":3,"ten":"Khu trọ 555 Gò Vấp","dia_chi":"231 Phan Huy Ích","phuong_xa":"Phường 15, Gò Vấp, TP.HCM","khu_vuc":"Gò Vấp","tien_ich":"Wifi, camera, giữ xe, thang máy, gần chợ"}
+  {"id":4,"ten":"Khu 555 Quan 7","dia_chi":"123 Duong Test","phuong_xa":"Phuong Test","khu_vuc":"Quan Test","tien_ich":"Wifi"}
+- bieu_gia:
+  {"id":1,"khu_tro_id":1,"gia_dien":3900,"gia_nuoc":18000,"phi_rac":30000,"phi_gui_xe":100000}
+  {"id":2,"khu_tro_id":2,"gia_dien":3500,"gia_nuoc":16000,"phi_rac":25000,"phi_gui_xe":90000}
+  {"id":3,"khu_tro_id":3,"gia_dien":4000,"gia_nuoc":20000,"phi_rac":35000,"phi_gui_xe":120000}
+  {"id":4,"khu_tro_id":4,"gia_dien":3800,"gia_nuoc":18000,"phi_rac":30000,"phi_gui_xe":100000}
+
+## 10. Kiem tra crash
+
+- `adb logcat -d -b crash`: khong co `FATAL EXCEPTION`.
+
+## 11. Minh chung bo sung va ghi chu trung thuc
+
+- 8 anh moi `api34_b3_01` ... `api34_b3_08` trong docs/minh-chung/cai-tien-admin/: deu 1080x2400,
+  khong trung SHA-256 voi 146 anh truoc (tong 154 PNG, 154 hash khac nhau; 15 tep log).
+- Thiet bi la emulator AVD Pixel_6_2 (Android 14 API 34), KHONG phai dien thoai that va KHONG phai
+  emulator Pixel_6 API 35 cua cac dot truoc.
+- Backend la local PGlite trong RAM dung tu `backend` main e0183c1; du lieu (khu id 4, bieu_gia 3900)
+  chi ton tai trong phien test local, khong phai production, mat khi dung node.
+- APK release v1.1.0 giu nguyen khong rebuild (6.122.450 bytes, SHA-256 8A239FAB...198E).
+- Gioi han con lai (khong thuoc pham vi log nay): production Render read-only bi 429/Cloudflare;
+  chua quay video demo B5; backend 400 khong tra chi_tiet.truong.

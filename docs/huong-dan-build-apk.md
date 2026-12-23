@@ -64,10 +64,12 @@ Bản build lần đầu 22/12/2026 (6.121.494 bytes, SHA-256 `A33738C4C37BC6FB7
 > adb install admin-android\releases\555Rental-Admin-v1.1.0.apk
 > ```
 >
-> **Đính chính thiết bị minh chứng:** AVD `Pixel_6` dùng để kiểm thử thực tế chạy **Android 15 (API 35)**,
+> **Đính chính thiết bị minh chứng:** AVD `Pixel_6` dùng ở các đợt test 22–24/12/2026 thực tế chạy **Android 15 (API 35)**,
 > image `system-images\android-35\google_apis\x86_64` (`ro.build.version.release=15`, `ro.build.version.sdk=35`,
 > `ro.product.model=sdk_gphone64_x86_64`), không phải “Android 14 API 34” như tài liệu cũ ghi. Không có điện thoại thật
-> trong nhóm; máy cũng không có system image/AVD API 34 nên không có minh chứng chạy trên API 34. Mọi ảnh Admin đều chụp trên emulator này.
+> trong nhóm. **Bổ sung 24/12/2026:** đã dùng thêm AVD `Pixel_6_2` chạy **Android 14 (API 34)** (image
+> `system-images\android-34\google_apis\x86_64`, `release=14`, `sdk=34`, 1080×2400 @420 dpi) cài APK release v1.1.0 và test B3 đạt
+> (8 ảnh `api34_b3_*`, `docs/minh-chung/cai-tien-admin/log-b3-api34_24_12.txt`). Cả hai đều là emulator, không phải điện thoại thật.
 
 ### Nếu muốn dùng keystore khác
 
@@ -214,4 +216,4 @@ Lưu ý:
 > `GET /phong/:id` trả `anh_phong` (không cần `GET /phong/:id/anh`); đợt test lại 24/12/2026 chạy trên backend local PGlite dựng từ
 > đúng `backend` main e0183c1, còn production Render gọi read-only bị 429/Cloudflare nên không kiểm thử trực tiếp được. Muốn thử đầy đủ hãy
 > trỏ app tới backend local (mục 7) và xem hướng dẫn/giới hạn trong [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md)
-> (máy test chỉ có Android 15 API 35, không có API 34; chưa quay video B5).
+> (đã test trên emulator Android 15 API 35 và Android 14 API 34 – `api34_b3_*`, `log-b3-api34_24_12.txt`; chưa quay video B5).

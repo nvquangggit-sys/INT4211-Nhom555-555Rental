@@ -2,7 +2,7 @@
 
 - **Người thực hiện:** Trần Phước Vinh (B – 231A290104) – phần App Admin Android (`admin-android/`).
 - **Nhánh:** `feat/admin-cai-tien` (tách từ `main` sau `48daf70`).
-- **Ngày kiểm thử:** 22/12/2026; **rà soát lại, sửa sạn code, build lại release & test bù B2 ngày 23/12/2026**; **rebase lên `origin/main` e0183c1, test lại theo backend mới & bổ sung minh chứng ngày 24/12/2026**.
+- **Ngày kiểm thử:** 22/12/2026; **rà soát lại, sửa sạn code, build lại release & test bù B2 ngày 23/12/2026**; **rebase lên `origin/main` e0183c1, test lại theo backend mới & bổ sung minh chứng ngày 24/12/2026**; **bổ sung test B3 trên emulator Android 14 (API 34) AVD `Pixel_6_2` ngày 24/12/2026**.
 - **Phạm vi:** B1–B11 theo `PhanCong-CaiTien-555Rental.docx` (Lưu trú, Khu trọ, Ảnh phòng, Lịch xem, Thông báo/polling,
   Hợp đồng báo chấm dứt – bàn giao, build release v1.1.0).
 - **Báo cáo cũ:** không sửa `docs/bao-cao-muc-7-kiem-thu-admin.md` và **không sửa số liệu A15**; phần này là báo cáo kiểm thử bổ sung.
@@ -14,6 +14,7 @@
 | App | `com.nhom555.rentaladmin`, `versionName=1.1.0`, `versionCode=2`, `minSdk 24`, `targetSdk 37` |
 | APK release | `admin-android/releases/555Rental-Admin-v1.1.0.apk` – **bản hiện tại 6.122.450 bytes, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`** (build lại 23/12/2026 sau rà soát; bản build 22/12/2026 trước đó 6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465` đã được thay thế), ký bằng keystore Admin hiện có (chứng thư SHA-256 `50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c`, giống v1.0.0) |
 | Thiết bị | **Emulator AVD `Pixel_6` – Android 15 (API 35)** (`ro.build.version.release=15`, `ro.build.version.sdk=35`, `ro.product.model=sdk_gphone64_x86_64`, image `system-images\android-35\google_apis\x86_64`), 1080×2400 @420 dpi – **không phải điện thoại thật** |
+| Thiết bị (bổ sung B3 API 34) | **Emulator AVD `Pixel_6_2` – Android 14 (API 34)** (`ro.build.version.release=14`, `ro.build.version.sdk=34`, `ro.product.model=sdk_gphone64_x86_64`, image `system-images\android-34\google_apis\x86_64`, RAM 2048 MB), 1080×2400 @420 dpi – **không phải điện thoại thật**; dùng cho 8 ảnh `api34_b3_01`–`api34_b3_08` + `log-b3-api34_24_12.txt` |
 | Backend | **Backend local PGlite chạy trong RAM** (`pglite-backend.js` đặt ngoài repo; dựng schema + seed từ `backend/schema.sql` + `backend/seed.sql`; đợt 24/12 dùng đúng `backend` main **e0183c1**), app trỏ `http://10.0.2.2:3000/`; có endpoint test `POST /__test/sql` chỉ dùng để chèn/đổi fixture SQL. **Không phải backend production Render**; dữ liệu test mất khi tiến trình node dừng. Gọi read-only production lúc `2026-12-23T17:47:24Z` bị **429/Cloudflare**, không lấy được dữ liệu |
 | Tài khoản | `chutro@555rental.vn` / `123456` (user id 1, `CHU_TRO`, Nguyễn Văn Chủ); `quanly@555rental.vn` / `123456` (user id 2, `QUAN_LY`, Trần Thị Quản Lý) |
 
@@ -29,7 +30,9 @@ sang `http://10.0.2.2:3000/` (ảnh `rel_02_dialog_cai_dat_api.png`).
 
 **Đính chính thiết bị:** tài liệu cũ ghi emulator `Pixel 6` là “Android 14 (API 34)” là **sai** so với thực tế AVD
 (`15`/`35`). Đã đính chính trong `docs/minh-chung/README.md` và `docs/minh-chung/cai-tien-admin/README.md`; không thay đổi
-bất kỳ số liệu/thống kê A15 nào trong các báo cáo cũ.
+bất kỳ số liệu/thống kê A15 nào trong các báo cáo cũ. **Bổ sung 24/12/2026:** ngoài AVD `Pixel_6` (API 35) còn có AVD
+`Pixel_6_2` chạy **Android 14 (API 34)** (image `system-images\android-34\google_apis\x86_64`); đã cài APK release v1.1.0
+và test B3 trên AVD này – cả hai đều là emulator, không phải điện thoại thật.
 
 **Phân biệt bản build:** ảnh `rel_01`–`rel_06`, `rel_08`–`rel_17` (16 ảnh) chụp trên **APK release v1.1.0 build 22/12/2026**
 (đã gỡ bản debug, `adb install` mới, `dumpsys package` xác nhận `versionName=1.1.0`, `versionCode=2`, chữ ký v2); ảnh
@@ -37,8 +40,9 @@ bất kỳ số liệu/thống kê A15 nào trong các báo cáo cũ.
 debug và cài lại, `lastUpdateTime=2026-12-23 00:58:49`). Ảnh `b1_*`, `b2_*`, `b3_*`, `b4_*`, `b6_*`, `b7_*`/`f7_10`,
 `b8_*`, `b10_*` chụp trên bản **debug cùng mã nguồn** trong quá trình thao tác (một số ảnh `b2_*`, `b3_07`, `b4_14`, `b4_15`,
 `b7_11`, `b10_13` chụp lại ngày 23/12 sau khi sửa). **Bổ sung 24/12/2026:** 7 ảnh `b2_06`–`b2_12` và 32 ảnh `rel_26`–`rel_56` chụp trên
-APK release v1.1.0 (không rebuild) với backend local `main` e0183c1. Tổng cộng **146 ảnh PNG**, **14 tệp log** và
-`release-info.txt` (kèm `README.md`) tại [`minh-chung/cai-tien-admin/`](minh-chung/cai-tien-admin/README.md); 146 PNG đều hợp lệ
+APK release v1.1.0 (không rebuild) với backend local `main` e0183c1; 8 ảnh `api34_b3_01`–`api34_b3_08` chụp trên cùng
+APK release v1.1.0 cài ở AVD `Pixel_6_2` (Android 14 API 34). Tổng cộng **154 ảnh PNG**, **15 tệp log** và
+`release-info.txt` (kèm `README.md`) tại [`minh-chung/cai-tien-admin/`](minh-chung/cai-tien-admin/README.md); 154 PNG đều hợp lệ
 1080×2400 và 0 cặp trùng SHA-256 (ảnh cũ `b4_13` trùng `b4_12` đã xóa cùng `b4_04` trùng `b4_05`).
 
 ## 2. Kết quả kiểm thử theo hạng mục B1–B11
@@ -50,7 +54,7 @@ Ký hiệu: ✅ = đạt theo phạm vi đã ghi rõ trong cột kết quả th�
 | **B1** | Mở **Lưu trú** trên app; kiểm tra bộ lọc khu/trạng thái/hình thức, danh sách nhóm hộ gia đình và ở ghép; mở dialog duyệt nhóm, hộp thoại từ chối, dialog chi tiết nhóm, xác nhận ngừng lưu trú; thao tác bằng `CHU_TRO` | Danh sách hiển thị đúng các nhóm; duyệt cả nhóm `GIA_DINH` (id 5 + 6) chuyển `DA_DUYET`, `nguoi_duyet_id=1`; từ chối `O_GHEP` id 4 bắt buộc lý do, lưu `TU_CHOI` với `ly_do_tu_choi='thieu giay to'`; chi tiết nhóm đủ thành viên; ngừng lưu trú id 6 → `DA_ROI`; các bộ lọc hình thức/trạng thái lọc đúng và đã trả về “Tất cả”. Menu **Lưu trú** hiện cho cả `CHU_TRO` và `QUAN_LY` | `b1_01` … `b1_13`; `rel_11_luu_tru_release.png`; `rel_14_quanly_drawer_release.png` | ✅ |
 | **B1/B2** | Kiểm tra thông báo phát sinh từ nghiệp vụ duyệt/từ chối lưu trú; kiểm tra phần quyền `QUAN_LY` trên drawer/menu | Backend local ghi nhận thông báo id 9 (user 5) và id 10 (user 4) khi duyệt/từ chối; `QUAN_LY` thấy mục Lưu trú trên drawer 6 mục; bản release `QUAN_LY` mở màn Ghi chỉ số mặc định và có thông báo riêng của user 2 (id 4), không lẫn thông báo user 1 | `rel_12_quanly_ghi_chi_so_release.png`, `rel_13_quanly_thong_bao_rieng_release.png`, `rel_14_quanly_drawer_release.png`, `f7_10_quanly_drawer.png` | ✅ |
 | **B2** | `QUAN_LY` duyệt riêng khai báo ở ghép `O_GHEP` id 4 (Trần Bình, phòng 102); kiểm tra DB và thông báo phía `CHU_TRO` | Trước duyệt: `nguoi_luu_tru` id 4 `CHO_DUYET`, `thong_bao` 0 dòng. `QUAN_LY` (user 2) bấm DUYỆT trên thẻ Trần Bình → xác nhận → id 4 `DA_DUYET`, `nguoi_duyet_id=2`, `duyet_luc=2026-12-22T17:48:19.503Z`; sinh `thong_bao` id 1 cho user 4 (Trần Bình) và id 2 cho user 1 (Nguyễn Văn Chủ), `loai=LUU_TRU`, tiêu đề “Đã duyệt khai báo lưu trú”. Đăng nhập lại `CHU_TRO`: Tổng quan badge `1`; màn Thông báo “1 thông báo chưa đọc”, đúng tiêu đề/nội dung | `b2_01` … `b2_05`; `log-b2_duyet_quanly_thong_bao.txt` | ✅ |
-| **B3** | Mở Khu trọ: xem danh sách; sửa khu (ô Khu vực), xóa trống Khu vực để thử validate; mở dialog biểu giá riêng; sửa giá điện khu 1; thêm khu trọ có Khu vực + biểu giá mặc định; thử tên 101 ký tự (chụp lại 23/12 sau sửa) | Ô `ed_khu_vuc` hiện “Bình Thạnh”; validate local báo “Nhập khu vực (ví dụ: Quận 7)”; dialog biểu giá tách riêng chỉ còn 4 ô; sửa giá điện khu 1 3800 → 3900 thành công; tạo khu id 4 `Khu 555 Quan 7` với `khu_vuc='Quan 7'`, `phuong_xa='Phuong 1'`, `dia_chi='1 Duong A'`, `tien_ich='Wifi, giu e'`, biểu giá mặc định 3800/18000/30000/100000. Tên 101 ký tự bị backend `400` “Tên khu trọ tối đa 100 ký tự”; sau khi sửa ngày 23/12 app tô đỏ **chỉ ô `o_ten`** (map theo đầu thông điệp 400 vì backend không trả `chi_tiet.truong`), các ô khác bình thường; dialog Biểu giá không lộ ô tiện ích | `b3_01` … `b3_08` (riêng `b3_07` chụp lại 23/12); `rel_09_khu_tro_moi_release.png`, `rel_20_khu_tro_release_23_12.png`; `log-kiem-tra-lai_23_12.txt` | ✅ |
+| **B3** | Mở Khu trọ: xem danh sách; sửa khu (ô Khu vực), xóa trống Khu vực để thử validate; mở dialog biểu giá riêng; sửa giá điện khu 1; thêm khu trọ có Khu vực + biểu giá mặc định; thử tên 101 ký tự (chụp lại 23/12 sau sửa) | Ô `ed_khu_vuc` hiện “Bình Thạnh”; validate local báo “Nhập khu vực (ví dụ: Quận 7)”; dialog biểu giá tách riêng chỉ còn 4 ô; sửa giá điện khu 1 3800 → 3900 thành công; tạo khu id 4 `Khu 555 Quan 7` với `khu_vuc='Quan 7'`, `phuong_xa='Phuong 1'`, `dia_chi='1 Duong A'`, `tien_ich='Wifi, giu e'`, biểu giá mặc định 3800/18000/30000/100000. Tên 101 ký tự bị backend `400` “Tên khu trọ tối đa 100 ký tự”; sau khi sửa ngày 23/12 app tô đỏ **chỉ ô `o_ten`** (map theo đầu thông điệp 400 vì backend không trả `chi_tiet.truong`), các ô khác bình thường; dialog Biểu giá không lộ ô tiện ích. **Test lại ngày 24/12/2026 trên Android 14 (API 34)** – AVD `Pixel_6_2`, APK release v1.1.0 không rebuild, backend local `main` e0183c1: danh sách 3 khu kèm Khu vực; `ed_khu_vuc='Bình Thạnh'`; xóa trống Khu vực → lỗi local “Nhập khu vực (ví dụ: Quận 7)” (không gọi backend); dialog Biểu giá chỉ 4 ô 3800/18000/30000/100000; sửa giá điện khu 1 3800 → 3900 (`PATCH /bieu-gia/1` 200 lúc `2026-12-23T18:43:10.146Z`); tên 101 ký tự `A` → `POST /khu-tro` 400 lúc `18:44:39.777Z`, **chỉ ô `o_ten` đỏ** + “Tên khu trọ tối đa 100 ký tự”; sửa tên `Khu 555 Quan 7` (khu vực `Quan Test`, tiện ích `Wifi`) → `POST /khu-tro` 201 lúc `18:45:01.141Z`, khu id 4 `0 phòng`, biểu giá mặc định | `b3_01` … `b3_08` (riêng `b3_07` chụp lại 23/12); `rel_09_khu_tro_moi_release.png`, `rel_20_khu_tro_release_23_12.png`; `log-kiem-tra-lai_23_12.txt`; `api34_b3_01`–`api34_b3_08`, `log-b3-api34_24_12.txt` | ✅ |
 | **B4** | Mở dialog ảnh phòng trong Phòng (bằng `CHU_TRO`); quan sát ảnh ban đầu; mở Photo Picker nhiều ảnh (`PickMultipleVisualMedia`), chọn 4 ảnh (3 ảnh thường + 1 GIF); theo dõi tải lần lượt; đặt ảnh đại diện; xác nhận xóa ảnh; tải thêm 5 ảnh còn lại đến đủ 8; thử bấm nút khi đã đủ 8; kiểm tra `QUAN_LY` bằng UI drawer và gọi API 3 thao tác ảnh; kiểm tra lại tải 2 ảnh sau sửa `NenAnh` (23/12) | Photo Picker mở đúng, 3/4 ảnh tải thành công, ảnh GIF thứ 4 bị từ chối “Không hỗ trợ ảnh GIF…”. Đặt đại diện id 61 thành công; xóa ảnh id 63 thành công; tải thêm 5 ảnh còn lại (id 64–68) → phòng 1 đủ **8/8 ảnh** (id 1, 61, 62, 64–68), nút “ĐÃ ĐỦ 8 ẢNH” `enabled=false`, bấm không mở picker. Bằng token `CHU_TRO`, tải ảnh thứ 9 bị `400 {"loi":"Mỗi phòng tối đa 8 ảnh"}`. Bằng token `QUAN_LY`, `POST /phong/1/anh`, `PATCH /phong/1/anh/61/dai-dien`, `DELETE /phong/1/anh/61` đều `403 {"loi":"Không có quyền thực hiện chức năng này"}`; drawer `QUAN_LY` chỉ còn 6 mục (không có Phòng/Ảnh). DB ảnh phòng 1 và thư mục `backend/uploads/phong` (14 file) không đổi sau test 403/400. Kiểm tra lại 23/12 trên dữ liệu fresh seed: tải 2 ảnh (JPG+PNG) vào phòng 101 Bình Thạnh thành công id 61, 62 → dialog `3/8 ảnh` | `b4_01`–`b4_03`, `b4_05`–`b4_15`; `log-b4_b5_api_quyen.txt`; `rel_08_dialog_anh_phong_release.png`; `rel_14_quanly_drawer_release.png`; `rel_22_anh_phong_101_release_23_12.png`; `log-kiem-tra-lai_23_12.txt` | ✅ |
 | **B5** | Kiểm tra nén ảnh trước khi tải lên: kích thước cạnh dài, định dạng JPEG, chất lượng, bảo đảm ≤ 5 MB, giữ tỷ lệ và xử lý xoay EXIF | Log trong app ghi: ảnh 1 còn 1600×1200 JPEG 82% (38 KB từ 133 KB); ảnh 2 còn 1200×1600 JPEG 82% (34 KB từ 316 KB); ảnh 3 còn 1067×1600 JPEG 82% (37 KB từ 76 KB) – cạnh dài ≤ 1600 px, giữ đúng tỷ lệ; ảnh GIF bị chặn trước khi nén/tải. Tiến độ/tải lần lượt được chứng minh bằng **log trong dialog** (ảnh chụp trạng thái “đang tải” không kịp trên backend local nên ảnh `b4_04` cũ trùng nội dung `b4_05` đã bị xóa). Kiểm tra lại 23/12 sau sửa `NenAnh`: ảnh 1 nén 1067×1600, 37 KB (gốc 76 KB), JPEG 82%, id 61; ảnh 2 nén 1600×1200, 38 KB (gốc 133 KB), JPEG 82%, id 62; “Hoàn tất: 2/2 ảnh tải lên thành công”. Giới hạn ≤ 5 MB được kiểm tra trong `NenAnh` | `b4_03`, `b4_05`, `b4_06`, `b4_11`–`b4_15`; ảnh `rel_08`; `log-kiem-tra-lai_23_12.txt` | ✅ |
 | **B6** | Xem danh sách Lịch xem phòng; mở dialog theo các trạng thái `CHO_XAC_NHAN`, `DA_XAC_NHAN`, `DA_XEM`, `TU_CHOI`; đánh dấu `DA_XEM` bằng `QUAN_LY` (id 4) và `CHU_TRO` (id 3); sửa ghi chú; nhập thử 505 ký tự; gọi API hạ `DA_XEM` về `DA_XAC_NHAN` | Dialog đổi radio theo trạng thái: `CHO_XAC_NHAN` chỉ có xác nhận/từ chối; `DA_XEM` hiện “Người đánh dấu: Trần Thị Quản Lý” / “Nguyễn Văn Chủ”, có nút “GHI CHÚ / CẬP NHẬT”; sửa ghi chú thành công, DB id 3 `DA_XEM`, `nguoi_dan_id=1`, `ghi_chu='Khách đã xem phòng 118 và đồng ý thuê.'`; id 4 `DA_XEM`, `nguoi_dan_id=2`. Ô ghi chú `maxLength=500` nên nhập 505 ký tự 'a' bị cắt còn 500 và lưu được – điều kiện validate `> 500` phía app chỉ là phòng thủ, không chạm được qua UI (đã ghi rõ). API `PATCH /lich-xem-phong/3` hạ về `DA_XAC_NHAN` trả `409 {"loi":"Lịch xem đã ở trạng thái DA_XEM, không thể chuyển lại"}`. `QUAN_LY` thấy mục Lịch xem phòng trên drawer bản release | `b6_01`, `b6_02`, `b6_04` … `b6_11`; `log-b6_api_409.txt`; `rel_14_quanly_drawer_release.png` | ✅ |
@@ -82,11 +86,24 @@ Ký hiệu: ✅ = đạt theo phạm vi đã ghi rõ trong cột kết quả th�
   sau 1,5 giây): app hiện `Đang tải ảnh…`, nén `Ảnh 1: 800×600 px, 18 KB (gốc 27 KB), JPEG 82%`, backend ghi `POST /phong/1/anh -> 401`
   (lần 1 1508 ms, lần 2 1514 ms); app không hiện kết quả thành công, xóa phiên và về `LoginActivity` (focus/topResumedActivity=LoginActivity,
   logcat `Displayed ... LoginActivity +238ms`, Toast hết phiên); DB phòng 1 vẫn 1 ảnh id 1 (`rel_53`–`rel_56`, `log-b6_401_upload_24_12.txt`).
+- **B3 – test bổ sung trên Android 14 (API 34):** AVD `Pixel_6_2` (`release=14`, `sdk=34`, image `system-images\android-34\google_apis\x86_64`,
+  1080×2400 @420 dpi, **không phải điện thoại thật**), cài **APK release v1.1.0** (không rebuild, `versionCode=2`, `versionName=1.1.0`,
+  `firstInstallTime=lastUpdateTime=2026-12-24 01:39:37`), backend local `main` e0183c1 khởi động lại fresh seed lúc `2026-12-23T18:38:28.881Z`
+  (`FORCE_401_UPLOAD=false`), đổi API trong app sang `http://10.0.2.2:3000/`, đăng nhập `chutro`, cấp quyền thông báo, Tổng quan 60/45/9/6.
+  Khu trọ hiện 3 khu seed kèm `Khu vực: Bình Thạnh/Thủ Đức/Gò Vấp` (`api34_b3_01`); dialog Sửa khu 1 có `ed_khu_vuc='Bình Thạnh'` 10/80,
+  không lộ khối biểu giá (`api34_b3_02`); xóa trống Khu vực bấm LƯU → lỗi local “Nhập khu vực (ví dụ: Quận 7)”, 0/80, không có request
+  PATCH /khu-tro (`api34_b3_03`); dialog Biểu giá chỉ 4 ô 3800/18000/30000/100000 (`api34_b3_04`); sửa giá điện 3800 → 3900 →
+  `PATCH /bieu-gia/1 -> 200` lúc `18:43:10.146Z`, snackbar “Đã cập nhật biểu giá”, DB `bieu_gia` id 1 `gia_dien=3900` (`api34_b3_05`);
+  dialog Thêm khu trọ có `ed_khu_vuc`, `ed_tien_ich`, giá mặc định (`api34_b3_06`); tên 101 ký tự `A`, địa chỉ `123 Duong Test`,
+  phường/xã `Phuong Test`, khu vực `Quan Test`, tiện ích `Wifi` → `POST /khu-tro -> 400` lúc `18:44:39.777Z`, **chỉ ô `o_ten` viền đỏ + lỗi**
+  “Tên khu trọ tối đa 100 ký tự”, các ô khác bình thường, không tạo bản ghi (`api34_b3_07`); sửa tên thành `Khu 555 Quan 7` →
+  `POST /khu-tro -> 201` lúc `18:45:01.141Z`, `GET /khu-tro -> 200`, danh sách có khu id 4 `0 phòng`, `Khu vực: Quan Test`, `Wifi`,
+  biểu giá 3800/18000/30000/100000 (`api34_b3_08`). `adb logcat -d -b crash` không có `FATAL EXCEPTION` (`log-b3-api34_24_12.txt`).
 - **B11 – APK:** file `admin-android/releases/555Rental-Admin-v1.1.0.apk` giữ nguyên (6.122.450 bytes,
   SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`), không rebuild; mở app/đăng nhập các màn không trắng màn hình.
 - **Giới hạn 24/12:** production Render read-only bị `429`/Cloudflare (`log-b2_production_429_24_12.txt`) – không có kết quả trực tiếp trên production,
-  không tạo dữ liệu production; máy chỉ có system image **Android 15 API 35**, không có API 34 để test B3; **chưa quay video demo B5**
-  (đề nghị nhóm chốt có cần video hay không). Chi tiết: `log-kiem-tra-lai_24_12.txt`.
+  không tạo dữ liệu production; **chưa quay video demo B5** (đề nghị nhóm chốt có cần video hay không). Chi tiết: `log-kiem-tra-lai_24_12.txt`,
+  `log-b3-api34_24_12.txt`.
 
 ## 3. Kiểm chứng API và dữ liệu sau test (backend local PGlite)
 
@@ -107,7 +124,8 @@ Các log đầy đủ nằm trong [`minh-chung/cai-tien-admin/`](minh-chung/cai-
 | [`log-b7_polling_thong_bao_24_12.txt`](minh-chung/cai-tien-admin/log-b7_polling_thong_bao_24_12.txt) | 24/12: chèn `thong_bao` id 5 lúc `17:53:48.909Z` → notification sau 8,1 giây, badge 1; “ĐỌC TẤT CẢ” → `PATCH /thong-bao/doc-tat-ca` 200 lúc `17:56:28.200Z`, DB `da_doc=true`, `doc_luc=2026-12-23 17:56:28`, badge 0 |
 | [`log-quanly-403-anh_24_12.txt`](minh-chung/cai-tien-admin/log-quanly-403-anh_24_12.txt) | 24/12: token `QUAN_LY` gọi `POST /phong/1/anh`, `PATCH /phong/1/anh/1/dai-dien`, `DELETE /phong/1/anh/1` đều `403`; DB phòng 1 vẫn 1 ảnh id 1; `backend/uploads/phong` 23 → 23 file |
 | [`log-b6_401_upload_24_12.txt`](minh-chung/cai-tien-admin/log-b6_401_upload_24_12.txt) | 24/12: test cô lập `FORCE_401_UPLOAD=1` – nén 800×600 18 KB JPEG 82%, `POST /phong/1/anh -> 401` (1508 ms, 1514 ms), app không hiện kết quả upload và về `LoginActivity`; DB phòng 1 vẫn 1 ảnh |
-| [`log-kiem-tra-lai_24_12.txt`](minh-chung/cai-tien-admin/log-kiem-tra-lai_24_12.txt) | 24/12: tổng hợp toàn bộ test lại sau rebase (B2 ảnh phòng, B7 Khu trọ/Lịch xem/Lưu trú/polling, B10 hợp đồng, `QUAN_LY`, B6 401, giới hạn API 35/video B5/production 429) |
+| [`log-kiem-tra-lai_24_12.txt`](minh-chung/cai-tien-admin/log-kiem-tra-lai_24_12.txt) | 24/12: tổng hợp toàn bộ test lại sau rebase (B2 ảnh phòng, B7 Khu trọ/Lịch xem/Lưu trú/polling, B10 hợp đồng, `QUAN_LY`, B6 401; ghi chú ở thời điểm chưa có AVD API 34, chưa quay video B5, production 429) |
+| [`log-b3-api34_24_12.txt`](minh-chung/cai-tien-admin/log-b3-api34_24_12.txt) | 24/12: test B3 trên AVD `Pixel_6_2` Android 14 API 34, APK release v1.1.0 không rebuild, backend local `main` e0183c1: `PATCH /bieu-gia/1 -> 200` (3800→3900 lúc `18:43:10.146Z`), `POST /khu-tro -> 400` tên 101 ký tự lúc `18:44:39.777Z` (chỉ `o_ten` đỏ), `POST /khu-tro -> 201` lúc `18:45:01.141Z` (khu id 4 `Khu 555 Quan 7`, `khu_vuc='Quan Test'`); DB sau test (`khu_tro` 4 dòng, `bieu_gia` id 1 `gia_dien=3900`); không `FATAL EXCEPTION` |
 | [`release-info.txt`](minh-chung/cai-tien-admin/release-info.txt) | Thông tin emulator (`release=15`, `sdk=35`, 1080×2400 @420 dpi), SHA-256 2 APK, chứng thư `apksigner`, badging `aapt2`, `dumpsys package` bản release đã cài – ghi cả bản 22/12 (`6.121.494`, `A33738C4…`) và bản hiện tại 23/12 (`6.122.450`, `8A239FAB…`, `lastUpdateTime=2026-12-23 00:58:49`) |
 
 **Trạng thái dữ liệu test (chỉ trong RAM backend local, không phải production):**
@@ -140,6 +158,14 @@ Các log đầy đủ nằm trong [`minh-chung/cai-tien-admin/`](minh-chung/cai-
 - Sau các thao tác trên, backend local được khởi động lại lần nữa (fresh seed) và cài lại APK release build 23/12 để chụp
   `rel_18`–`rel_25` (`thong_bao` = 0 dòng, `nguoi_luu_tru` id 4 lại `CHO_DUYET`).
 
+**Phiên bổ sung test B3 trên Android 14 (API 34) – AVD `Pixel_6_2`, backend local khởi động lại fresh seed lúc `2026-12-23T18:38:28.881Z` (node PID 30320):**
+
+- `khu_tro`: 4 dòng – id 1–3 seed; **id 4** `Khu 555 Quan 7` (`dia_chi='123 Duong Test'`, `phuong_xa='Phuong Test'`,
+  `khu_vuc='Quan Test'`, `tien_ich='Wifi'`), biểu giá mặc định 3800/18000/30000/100000.
+- `bieu_gia`: id 1 `gia_dien` đổi 3800 → **3900**; id 4 mặc định 3800/18000/30000/100000.
+- Lần `POST /khu-tro -> 400` (tên 101 ký tự) không tạo bản ghi; sửa tên thành `Khu 555 Quan 7` nhận `201` và id 4 liên tiếp.
+- `adb logcat -d -b crash` không có `FATAL EXCEPTION`; chi tiết trong `log-b3-api34_24_12.txt`.
+
 ## 4. Bug đã phát hiện và sửa trong quá trình kiểm thử
 
 - **`AnhPhongDialog` – đệ quy vô hạn:** trong callback `AnhPhongAdapter.ThaoTac.datDaiDien(AnhPhong)` của anonymous class,
@@ -169,7 +195,8 @@ Các log đầy đủ nằm trong [`minh-chung/cai-tien-admin/`](minh-chung/cai-
 
 ## 5. Giới hạn, sai lệch và việc cần phối hợp
 
-1. **Thiết bị:** chỉ có emulator Pixel 6 – Android 15 (API 35), không có điện thoại thật; tài liệu cũ ghi “Android 14 API 34”
+1. **Thiết bị:** các đợt 22–24/12 dùng emulator AVD `Pixel_6` – Android 15 (API 35); **bổ sung 24/12/2026** emulator AVD `Pixel_6_2` –
+   Android 14 (API 34) để test B3 (8 ảnh `api34_b3_*`); không có điện thoại thật. Tài liệu cũ ghi AVD `Pixel_6` là “Android 14 API 34”
    đã được đính chính, không sửa số liệu A15.
 2. **Backend:** mã nguồn backend nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`; nền hiện tại **e0183c1**) đã có các route cải tiến
    (lưu trú, thông báo, lịch xem `DA_XEM`, báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng, **`GET /phong/:id` trả `anh_phong`**,
@@ -189,7 +216,7 @@ Các log đầy đủ nằm trong [`minh-chung/cai-tien-admin/`](minh-chung/cai-
 5. **B6:** `maxLength=500` làm nhánh validate `ghiChu.length() > 500` phía app không thể chạm qua UI; đã thử 505 ký tự và
    EditText chỉ nhận 500 ký tự (lưu thành công). Ảnh thử validate ghi chú >500 ký tự (không dùng) không nằm trong thư mục này.
 6. **B3:** backend `400` vẫn không trả `chi_tiet.truong`; sau khi sửa ngày 23/12 app map theo đầu thông điệp 400 nên chỉ đúng ô
-   `o_ten` báo đỏ (ảnh `b3_07` chụp lại 23/12), các ô khác bình thường.
+   `o_ten` báo đỏ (ảnh `b3_07` chụp lại 23/12; kiểm chứng lại trên Android 14 API 34 ngày 24/12 – `api34_b3_07`), các ô khác bình thường.
 7. **B10:** backend bắt buộc ngày mong kết thúc ≥ hôm nay + 7 ngày nên không thể chờ tới hạn bàn giao bằng thời gian thực;
    đã dùng fixture SQL `ngay_mong_ket_thuc=CURRENT_DATE` cho id 45 để kiểm chứng nhánh “đã đến ngày bàn giao”, backend vẫn
    tự kiểm tra lại ngày khi gọi `POST /hop-dong/:id/ban-giao` (log `log-b10_api_chan.txt`).
@@ -204,8 +231,9 @@ Các log đầy đủ nằm trong [`minh-chung/cai-tien-admin/`](minh-chung/cai-
     đã được kiểm chứng động bằng middleware test local `FORCE_401_UPLOAD=1` (chỉ trả 401 sau 1,5 giây cho `POST /phong/:id/anh`, cùng
     `JWT_SECRET`, các API khác 200): dialog hiện `Đang tải ảnh…` + log nén, backend ghi `POST /phong/1/anh -> 401` (1508 ms, 1514 ms),
     app không hiện kết quả thành công mà xóa phiên và về `LoginActivity`; DB phòng 1 vẫn 1 ảnh (`rel_53`–`rel_56`, `log-b6_401_upload_24_12.txt`).
-11. **Phiên bản Android test:** máy chỉ có system image **Android 15 (API 35)** (`system-images\android-35\google_apis\x86_64`), không có
-    image/AVD API 34 → không thể test B3 riêng trên API 34; cần nhóm chốt chấp nhận đính chính API 35 hoặc bổ sung sau.
+11. **Phiên bản Android test:** **đã test B3 trên Android 14 (API 34)** bằng AVD `Pixel_6_2` (image
+    `system-images\android-34\google_apis\x86_64`, APK release v1.1.0 không rebuild) – kết quả đạt (`api34_b3_01`–`api34_b3_08`,
+    `log-b3-api34_24_12.txt`); AVD `Pixel_6` Android 15 (API 35) vẫn là thiết bị của các ảnh đợt trước. Cả hai là emulator, không phải điện thoại thật.
 12. **Video demo B5:** **chưa quay video** cho luồng nén/tải ảnh B5; hiện có ảnh + log trong dialog (`b4_14`, `b4_15`, `b2_06`–`b2_12`);
     cần nhóm chốt có bắt buộc video B5 hay không.
 13. **Production Render:** không kiểm thử trực tiếp được do 429/Cloudflare lúc `2026-12-23T17:47:24Z`; không tạo/cập nhật dữ liệu production.
@@ -213,7 +241,7 @@ Các log đầy đủ nằm trong [`minh-chung/cai-tien-admin/`](minh-chung/cai-
 
 ## 6. Tệp và thư mục liên quan
 
-- Minh chứng chi tiết: [`minh-chung/cai-tien-admin/README.md`](minh-chung/cai-tien-admin/README.md) (146 PNG + 14 log + `release-info.txt`, cập nhật 24/12/2026).
+- Minh chứng chi tiết: [`minh-chung/cai-tien-admin/README.md`](minh-chung/cai-tien-admin/README.md) (154 PNG + 15 log + `release-info.txt`, cập nhật 24/12/2026).
 - Hướng dẫn build/cài APK (đã cập nhật v1.1.0 + đính chính thiết bị): [`huong-dan-build-apk.md`](huong-dan-build-apk.md).
 - README App Admin (đã cập nhật tính năng/giới hạn v1.1.0): [`../admin-android/README.md`](../admin-android/README.md).
 - Minh chứng cũ + đính chính thiết bị + mục cải tiến: [`minh-chung/README.md`](minh-chung/README.md).
