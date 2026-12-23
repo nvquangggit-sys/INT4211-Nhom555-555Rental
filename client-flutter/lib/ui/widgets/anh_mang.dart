@@ -14,6 +14,7 @@ class AnhMang extends StatelessWidget {
     this.chieuRong,
     this.boGoc = 16,
     this.fit = BoxFit.cover,
+    this.thongDiepRong = 'Chưa có ảnh',
   });
 
   final String? url;
@@ -21,6 +22,9 @@ class AnhMang extends StatelessWidget {
   final double? chieuRong;
   final double boGoc;
   final BoxFit fit;
+
+  /// Thông điệp hiển thị khi không có URL ảnh.
+  final String thongDiepRong;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,7 @@ class AnhMang extends StatelessWidget {
         width: chieuRong,
         color: AppColors.nen,
         child: diaChi.isEmpty
-            ? _khungLoi('Chưa có ảnh')
+            ? _khungLoi(thongDiepRong)
             : Image.network(
                 diaChi,
                 height: chieuCao,

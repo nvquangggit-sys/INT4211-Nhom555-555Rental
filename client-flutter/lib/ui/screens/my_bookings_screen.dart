@@ -288,6 +288,36 @@ class _TheLich extends StatelessWidget {
                             color: AppColors.chuMo,
                           ),
                         ),
+                        if ((lich.ghiChu ?? '').trim().isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.thongTinNen,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.sticky_note_2_outlined,
+                                    size: 15, color: AppColors.thongTin),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Ghi chú từ chủ trọ: '
+                                    '${lich.ghiChu!.trim()}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.thongTin,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

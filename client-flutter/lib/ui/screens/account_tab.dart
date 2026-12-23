@@ -8,6 +8,7 @@ import '../widgets/trang_thai.dart';
 import 'api_settings_screen.dart';
 import 'contracts_screen.dart';
 import 'login_screen.dart';
+import 'luu_tru_screen.dart';
 import 'my_bookings_screen.dart';
 import 'payment_history_screen.dart';
 import 'reminders_screen.dart';
@@ -182,6 +183,13 @@ class _AccountTabState extends State<AccountTab> {
                 tieuDe: 'Lịch sử thanh toán',
                 moTa: 'Các lần gửi biên lai và xác nhận của chủ trọ',
                 onTap: () => _mo(const PaymentHistoryScreen()),
+              ),
+              const Divider(height: 1),
+              _DongMenu(
+                icon: Icons.how_to_reg_outlined,
+                tieuDe: 'Khai báo lưu trú',
+                moTa: 'Khai báo người ở cùng phòng, sửa & gửi lại khi bị từ chối',
+                onTap: () => _mo(const LuuTruScreen()),
               ),
               const Divider(height: 1),
               _DongMenu(

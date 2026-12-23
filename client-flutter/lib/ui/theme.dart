@@ -29,11 +29,14 @@ Color mauTrangThai(String ma) {
     case 'DA_XU_LY':
     case 'DA_XAC_NHAN':
     case 'HIEU_LUC':
+    case 'DA_DUYET':
       return AppColors.thanhCong;
     case 'MOT_PHAN':
     case 'DANG_XU_LY':
     case 'CHO_XAC_NHAN':
     case 'DANG_SUA':
+    case 'CHO_DUYET':
+    case 'CHO_CHAM_DUT':
       return AppColors.canhBao;
     case 'QUA_HAN':
     case 'TU_CHOI':
@@ -41,7 +44,12 @@ Color mauTrangThai(String ma) {
     case 'MOI':
       return AppColors.nguyHiem;
     case 'DA_THUE':
+    case 'DA_XEM':
       return AppColors.thongTin;
+    case 'DA_CHAM_DUT':
+    case 'DA_ROI':
+    case 'HET_HAN':
+      return AppColors.chuMo;
     default:
       return AppColors.chuMo;
   }

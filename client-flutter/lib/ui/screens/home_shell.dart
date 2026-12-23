@@ -11,6 +11,7 @@ import 'incident_create_screen.dart';
 import 'incidents_tab.dart';
 import 'invoices_tab.dart';
 import 'login_screen.dart';
+import 'luu_tru_screen.dart';
 import 'my_bookings_screen.dart';
 import 'payment_history_screen.dart';
 import 'reminders_screen.dart';
@@ -340,6 +341,14 @@ class _HomeShellState extends State<HomeShell> {
               onTap: () {
                 Navigator.of(context).pop();
                 _mo(const MyBookingsScreen());
+              },
+            ),
+            _MucDrawer(
+              icon: Icons.how_to_reg_outlined,
+              nhan: 'Khai báo lưu trú',
+              onTap: () {
+                Navigator.of(context).pop();
+                _mo(const LuuTruScreen());
               },
             ),
             _MucDrawer(

@@ -13,6 +13,8 @@ class LichXemPhong {
     this.anhUrl,
     this.tenKhu = '',
     this.diaChi = '',
+    this.nguoiDanId,
+    this.ghiChu,
   });
 
   final int id;
@@ -26,8 +28,15 @@ class LichXemPhong {
   final String tenKhu;
   final String diaChi;
 
+  /// Người dẫn khách đi xem (chủ trọ/quản lý đặt khi xác nhận).
+  final int? nguoiDanId;
+
+  /// Ghi chú của chủ trọ (lý do từ chối, dặn dò khi xem phòng…).
+  final String? ghiChu;
+
   bool get dangCho => trangThai == 'CHO_XAC_NHAN';
   bool get daXacNhan => trangThai == 'DA_XAC_NHAN';
+  bool get daXem => trangThai == 'DA_XEM';
 
   String get nhanTrangThai {
     switch (trangThai) {
@@ -35,6 +44,8 @@ class LichXemPhong {
         return 'Chờ xác nhận';
       case 'DA_XAC_NHAN':
         return 'Đã xác nhận';
+      case 'DA_XEM':
+        return 'Đã xem';
       case 'TU_CHOI':
         return 'Bị từ chối';
       case 'DA_HUY':
@@ -56,6 +67,9 @@ class LichXemPhong {
       anhUrl: json['anh_url']?.toString(),
       tenKhu: chuoi(json['ten_khu']),
       diaChi: chuoi(json['dia_chi']),
+      nguoiDanId:
+          json['nguoi_dan_id'] == null ? null : soNguyen(json['nguoi_dan_id']),
+      ghiChu: json['ghi_chu']?.toString(),
     );
   }
 }

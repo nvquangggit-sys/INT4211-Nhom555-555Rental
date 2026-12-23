@@ -21,6 +21,12 @@ class HopDong {
     this.tenChuTro = '',
     this.sdtChuTro = '',
     this.soNgayConLai = 0,
+    this.ngayMongKetThuc,
+    this.soNgayToiMongKetThuc,
+    this.lyDoChamDut,
+    this.daBanGiao = false,
+    this.banGiaoLuc,
+    this.ngayBaoChamDut,
   });
 
   final int id;
@@ -44,12 +50,33 @@ class HopDong {
   /// Số ngày còn lại tới ngày hết hạn (âm = đã hết hạn).
   final int soNgayConLai;
 
+  /// Ngày chủ trọ dự kiến kết thúc hợp đồng (khi đã báo chấm dứt).
+  final DateTime? ngayMongKetThuc;
+
+  /// Số ngày còn lại tới `ngay_mong_ket_thuc` (null nếu chưa báo chấm dứt).
+  final int? soNgayToiMongKetThuc;
+  final String? lyDoChamDut;
+  final bool daBanGiao;
+  final DateTime? banGiaoLuc;
+  final DateTime? ngayBaoChamDut;
+
   bool get sapHetHan => soNgayConLai >= 0 && soNgayConLai <= 30;
+  bool get choChamDut => trangThai == 'CHO_CHAM_DUT';
+  bool get daChamDut => trangThai == 'DA_CHAM_DUT';
+
+  /// Đã có thông tin chấm dứt (chủ trọ báo hoặc đã kết thúc) thì không hiện
+  /// cảnh báo "sắp/đã hết hạn hợp đồng" theo ngày kết thúc cũ nữa.
+  bool get daBaoChamDut =>
+      choChamDut || daChamDut || ngayBaoChamDut != null || ngayMongKetThuc != null;
 
   String get nhanTrangThai {
     switch (trangThai) {
       case 'HIEU_LUC':
         return 'Đang hiệu lực';
+      case 'CHO_CHAM_DUT':
+        return 'Sắp kết thúc';
+      case 'DA_CHAM_DUT':
+        return 'Đã kết thúc';
       case 'HET_HAN':
         return 'Hết hạn';
       case 'DA_HUY':
@@ -79,6 +106,14 @@ class HopDong {
       tenChuTro: chuoi(json['ten_chu_tro']),
       sdtChuTro: chuoi(json['sdt_chu_tro']),
       soNgayConLai: soNguyen(json['so_ngay_con_lai']),
+      ngayMongKetThuc: _docNgay(json['ngay_mong_ket_thuc']),
+      soNgayToiMongKetThuc: json['so_ngay_toi_mong_ket_thuc'] == null
+          ? null
+          : soNguyen(json['so_ngay_toi_mong_ket_thuc']),
+      lyDoChamDut: json['ly_do_cham_dut']?.toString(),
+      daBanGiao: json['da_ban_giao'] == true,
+      banGiaoLuc: _docNgay(json['ban_giao_luc']),
+      ngayBaoChamDut: _docNgay(json['ngay_bao_cham_dut']),
     );
   }
 }

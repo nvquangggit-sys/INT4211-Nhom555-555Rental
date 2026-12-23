@@ -14,9 +14,11 @@ App dành cho **người thuê** trong hệ thống quản lý nhà trọ – đ
 | Nhóm | Chức năng |
 |---|---|
 | Tài khoản | Đăng nhập, đăng ký, lưu phiên JWT, tự đăng xuất khi 401, đổi địa chỉ API, đăng xuất |
-| Tìm phòng | Lọc theo khu vực / khoảng giá / diện tích, danh sách phòng trống, chi tiết phòng, bảng giá điện nước, tiện ích, liên hệ chủ trọ |
-| Đặt lịch | Chọn ngày + giờ, đặt lịch xem phòng, hủy lịch có xác nhận và **Hoàn tác** |
-| Hợp đồng | Thời hạn, tiền cọc, thanh tiến trình, cảnh báo **≤ 30 ngày** hoặc quá hạn |
+| Tìm phòng | **Chip khu vực** (lấy từ `GET /khu-vuc`, có nút Thử lại khi lỗi) + lọc theo khoảng giá / diện tích, danh sách phòng trống, ảnh đại diện, chi tiết phòng, bảng giá điện nước, tiện ích, liên hệ chủ trọ |
+| Chi tiết phòng | **Bộ sưu tập ảnh** vuốt ngang `BoSuuTapAnh` (`anh_phong`, ảnh đại diện trước, bộ đếm `1/n`; 1 ảnh ẩn bộ đếm; không ảnh hiện “Chưa có ảnh”) |
+| Đặt lịch | Chọn ngày + giờ, đặt lịch xem phòng, hủy lịch có xác nhận và **Hoàn tác**, hiển thị trạng thái `Đã xem` và ghi chú từ chủ trọ |
+| Hợp đồng | Thời hạn, tiền cọc, thanh tiến trình, cảnh báo **≤ 30 ngày** hoặc quá hạn; trạng thái **Sắp kết thúc / Đã kết thúc** kèm ngày mong kết thúc, lý do và tình trạng bàn giao |
+| Khai báo lưu trú | Danh sách nhóm khai báo theo phòng, khai mới hộ gia đình (đại diện + thành viên) hoặc ở ghép (bản thân), sửa & **gửi lại** khi bị từ chối |
 | Hóa đơn | Danh sách + tổng nợ, chi tiết từng khoản, chỉ số điện/nước, lịch sử thanh toán |
 | Thanh toán | Gửi xác nhận chuyển khoản kèm **ảnh biên lai**, chống gửi trùng, lịch sử giao dịch |
 | Sự cố | Báo sự cố kèm ảnh, theo dõi timeline: Đã gửi → Đang xử lý → Hoàn tất |
@@ -38,7 +40,7 @@ Yêu cầu: Flutter **3.35+** (máy build 3.47.3), Dart 3, Android SDK 36, `minS
 ```powershell
 flutter pub get
 flutter analyze     # No issues found!
-flutter test        # 21/21 pass
+flutter test        # 43/43 pass
 flutter run
 ```
 
@@ -62,14 +64,14 @@ Mặc định app gọi backend Render. Muốn đổi: màn đăng nhập → **
 lib/
 ├── main.dart                 # MaterialApp, locale vi, điều hướng khi hết phiên
 ├── core/
-│   ├── api_service.dart      # GET/POST/PATCH/DELETE/multipart, token, timeout 90s, UTF-8, 401
+│   ├── api_service.dart      # GET/POST/PUT/PATCH/DELETE/multipart, token, timeout 90s, UTF-8, 401
 │   ├── api_exception.dart
 │   └── dinh_dang.dart        # tiền, ngày, tháng, nhắc hạn
-├── models/                   # 8 model đọc JSON backend + tiện ích chuyển kiểu
+├── models/                   # 10 model đọc JSON backend + tiện ích chuyển kiểu (có luu_tru.dart)
 └── ui/
-    ├── theme.dart            # theme Material 3 + màu trạng thái
-    ├── widgets/              # AnhMang (loading/error), NhanTrangThai, KhungDangTai/ManHinhLoi/MucRong/DongThongTin/TheSoLieu
-    └── screens/              # 18 màn hình
+    ├── theme.dart            # theme Material 3 + màu trạng thái (DA_DUYET, CHO_DUYET, CHO_CHAM_DUT, DA_XEM, DA_CHAM_DUT, DA_ROI…)
+    ├── widgets/              # AnhMang (loading/error), BoSuuTapAnh (PageView + chấm trang), NhanTrangThai, KhungDangTai/ManHinhLoi/MucRong/DongThongTin/TheSoLieu
+    └── screens/              # 19 tệp màn hình (có luu_tru_screen.dart: LuuTruScreen + FormKhaiBaoLuuTru)
 ```
 
 ## API sử dụng
@@ -77,14 +79,17 @@ lib/
 | Màn hình | Endpoint |
 |---|---|
 | Đăng nhập / đăng ký | `POST /auth/dang-nhap`, `POST /auth/dang-ky`, `GET /auth/toi` |
-| Tìm phòng | `GET /phong`, `GET /phong/:id` |
+| Tìm phòng | `GET /khu-vuc`, `GET /phong?khuVuc=…`, `GET /phong/:id` (kèm `anh_phong`) |
 | Đặt / hủy lịch | `POST /lich-xem-phong`, `GET /lich-xem-phong/cua-toi`, `DELETE /lich-xem-phong/:id` |
-| Hợp đồng | `GET /hop-dong/cua-toi` |
+| Hợp đồng | `GET /hop-dong/cua-toi` (mặc định `HIEU_LUC`/`CHO_CHAM_DUT`/`DA_CHAM_DUT`; `?tatCa=1` lấy tất cả) |
+| Khai báo lưu trú | `GET /luu-tru/cua-toi`, `POST /luu-tru`, `PUT /luu-tru/:id` |
 | Hóa đơn | `GET /hoa-don/cua-toi` |
 | Thanh toán | `POST /thanh-toan` (multipart, field ảnh `anh`), `GET /thanh-toan/cua-toi` |
 | Sự cố | `POST /bao-su-co` (JSON hoặc multipart), `GET /bao-su-co/cua-toi` |
 | Nhắc hạn | `GET /nhac-han` |
 | Kiểm tra backend | `GET /health` |
+
+Chi tiết request/response từng endpoint: [`../backend/api.md`](../backend/api.md) (mục 4, 5, 17, 18).
 
 ## Kiểm thử
 
@@ -95,8 +100,11 @@ flutter test
 | Tệp | Số test | Nội dung |
 |---|---|---|
 | `test/dinh_dang_test.dart` | 8 | Tiền VND, triệu/tỷ, ngày, tháng, nhắc hạn, rút gọn |
-| `test/models_test.dart` | 8 | Đọc JSON thật: NUMERIC dạng chuỗi, null, mảng lồng, nhãn trạng thái |
+| `test/models_test.dart` | 12 | Đọc JSON thật: NUMERIC dạng chuỗi, null, mảng lồng, nhãn trạng thái; `anh_phong` + thứ tự ảnh; chấm dứt/bàn giao hợp đồng; `DA_XEM`/ghi chú; màu trạng thái mới |
 | `test/login_screen_test.dart` | 5 | Validator đăng nhập/đăng ký, điền tài khoản demo, `Navigator.pop` |
+| `test/luu_tru_test.dart` | 7 | `laCccdHopLe` (9/12 số), `laNgaySinhHopLe`, `NguoiLuuTru` (vai trò/trạng thái), chuẩn hoá `ngay_sinh` ISO → `YYYY-MM-DD`, `LuuTru.tuDanhSach` (gom nhóm, đại diện đầu, điều kiện được sửa) |
+| `test/form_luu_tru_test.dart` | 11 | Form khai báo lưu trú: validate bắt buộc/CCCD/ngày sinh/trùng CCCD, payload `GIA_DINH` + `O_GHEP`, sửa & gửi lại `PUT /luu-tru/:id`, lỗi API + SnackBar, mất kết nối, chưa có hợp đồng; `BoSuuTapAnh` (vuốt `1/3→3/3`, 1 ảnh ẩn bộ đếm, rỗng) |
+| **Tổng** | **43** | `flutter test` đạt 43/43 |
 
 Chi tiết 10 ca kiểm thử chức năng: [`../docs/bao-cao-muc-7-kiem-thu-client.md`](../docs/bao-cao-muc-7-kiem-thu-client.md).
 
@@ -125,4 +133,8 @@ Copy-Item build\app\outputs\flutter-apk\app-release.apk `
 - Mọi `setState`/`Navigator` sau `await` đều kiểm tra `mounted`.
 - Cờ `_dangGui` chống bấm gửi hai lần; server cũng chặn giao dịch chờ trùng (`409`).
 - `IndexedStack` giữ trạng thái 5 tab; `ListView.builder` cho danh sách dài.
-- Ảnh mạng đi qua widget `AnhMang` (bọc duy nhất `Image.network`): `loadingBuilder` hiện vòng xoay, `errorBuilder`/URL rỗng hiện khung nền `AppColors.nen` + icon `Icons.image_not_supported_outlined`, không làm văng app.
+- Ảnh mạng đi qua widget `AnhMang` (bọc duy nhất `Image.network`): `loadingBuilder` hiện vòng xoay, `errorBuilder`/URL rỗng hiện khung nền `AppColors.nen` + icon `Icons.image_not_supported_outlined` (kèm `thongDiepRong`, mặc định “Chưa có ảnh”), không làm văng app.
+- `BoSuuTapAnh` nhận `dsAnh` đã sắp xếp (đại diện → `thu_tu` → `id`, fallback `anh_url`): `PageView` + chấm trang, bộ đếm `1/n` khi có từ 2 ảnh, `AnhMang` khi rỗng/1 ảnh.
+- Form khai báo lưu trú kiểm tra phía app (bắt buộc họ tên, CCCD 9/12 số, ngày sinh `YYYY-MM-DD` có thật, CCCD không trùng trong cùng khai báo) trước khi gọi API; lỗi `ApiException` từ backend hiện trong khung `loi_gui_luu_tru` + SnackBar và cho gửi lại; mọi quyết định nghiệp vụ (hợp đồng hiệu lực, trùng CCCD, khóa nhóm) vẫn do backend kiểm tra.
+- Màn Khai báo lưu trú mở từ Drawer và tab Tài khoản; khi mở form lấy hợp đồng còn hiệu lực từ `GET /hop-dong/cua-toi` để chọn phòng (rỗng thì báo chưa có hợp đồng và không cho gửi).
+- `NguoiLuuTru.tuJson` chuẩn hoá `ngay_sinh` về `YYYY-MM-DD` (backend trả sẵn; nếu gặp ISO timestamp từ bản backend cũ như `1998-03-11T17:00:00.000Z` thì quy theo UTC+7 thành `1998-03-12`) để ô ngày sinh trong form sửa hợp lệ và gửi lại được ngay.

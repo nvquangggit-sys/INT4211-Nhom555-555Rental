@@ -182,3 +182,37 @@ adb pull /sdcard/shot.png docs\minh-chung\client-04-tim-phong.png
 Sau khi có ảnh: chèn vào báo cáo mục 5/7, tick `docs/checklist-18-muc.md` mục 8, 12, 17
 (video Client đã có `client-demo.mp4`; phần Admin đã có `admin-demo.mp4`),
 và cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md` (mục 8.C.6).
+
+### 6.4. Minh chứng bổ sung cho phần cải tiến sau A15 (nhánh `feat/client-cai-tien`)
+
+Bổ sung **17 ảnh** `client-13..18c-*.png` (giữ nguyên 14 ảnh cũ ở mục 6.1–6.2; tổng cộng 31 ảnh `client-*.png`).
+
+**Thiết bị và môi trường (trung thực):**
+
+- Chụp bằng **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi** (không phải điện thoại thật).
+- APK cài là bản release build từ nhánh `feat/client-cai-tien` (chưa thay file `client-flutter/releases/555Rental-Khach-v1.0.0.apk` giữ nguyên theo mốc A15).
+- Backend chạy **local (PGlite, `http://127.0.0.1:3100`, `adb reverse tcp:3100 tcp:3100`)** vì backend Render trả `429 Too Many Requests`/Cloudflare challenge khi kiểm thử; đăng nhập `nguoithue01@555rental.vn` / `123456`.
+- Dữ liệu chuẩn bị trên DB local: thêm 2 ảnh vào phòng 116 (id 16) để có bộ sưu tập 3 ảnh; tạo lịch xem phòng 116 rồi chủ trọ chuyển `DA_XAC_NHAN` → `DA_XEM` kèm ghi chú; chủ trọ từ chối nhóm `GIA_DINH` (lý do “Ảnh CCCD bị mờ, vui lòng gửi lại rõ hơn”); gọi API chủ trọ `POST /hop-dong/1/cham-dut` (ngày mong kết thúc `2027-01-10`) rồi `POST /hop-dong/1/ban-giao` sau khi đưa `ngay_mong_ket_thuc` về ngày hiện tại trên DB local.
+- Với ảnh phòng rỗng (`client-14d`): tạm gỡ ảnh của phòng 118 trên DB local để thấy trạng thái “Chưa có ảnh”, sau đó đã khôi phục lại dữ liệu.
+
+| Tên file | Nội dung chụp | Phục vụ |
+|---|---|---|
+| `client-13-chip-khu-vuc.png` | Tab Tìm phòng: chip khu vực (Tất cả, Bình Thạnh, Gò Vấp, …), chọn **Tất cả** → “9 phòng trống phù hợp” | C4, C5 |
+| `client-13b-chip-khu-vuc-binh-thanh.png` | Chọn chip **Bình Thạnh** → lọc lại còn “3 phòng trống phù hợp” (API `GET /phong?khuVuc=`) | C4, C5 |
+| `client-14-bo-suu-tap-anh-phong.png` | Chi tiết Phòng 116: bộ sưu tập ảnh `1/3` + chấm chỉ báo trang | C6, C7, C8 |
+| `client-14b-bo-suu-tap-anh-phong-trang-2.png` | Vuốt ngang sang ảnh thứ hai `2/3`, chấm trang đổi theo | C7, C8 |
+| `client-14c-phong-mot-anh.png` | Chi tiết Phòng 117 chỉ có 1 ảnh: hiện ảnh, không hiện bộ đếm/chấm trang | C7, C8 |
+| `client-14d-phong-chua-co-anh.png` | Chi tiết Phòng 118 không có ảnh: khung “Chưa có ảnh” (fallback) | C7, C8 |
+| `client-15-lich-xem-da-xem.png` | Lịch xem phòng: nhãn **Đã xem** + ghi chú từ chủ trọ cho phòng 116 | C9 |
+| `client-16-khai-bao-luu-tru.png` | Danh sách Khai báo lưu trú 3 nhóm: Ở ghép (Chờ duyệt), Gia đình (Bị từ chối), Gia đình (Đã duyệt) | C1, C2 |
+| `client-16b-khai-bao-luu-tru-tu-choi.png` | Cuộn xuống: lý do từ chối + nút **Sửa & gửi lại**; nhóm Gia đình **Đã duyệt** kèm người duyệt | C2, C3 |
+| `client-16c-form-khai-bao-gia-dinh.png` | Form Khai báo lưu trú mới, hình thức **Gia đình** (đại diện + thành viên) | C2, C3 |
+| `client-16d-form-khai-bao-o-ghep.png` | Form Khai báo lưu trú mới, hình thức **Ở ghép** (1 người bản thân) | C2, C3 |
+| `client-17-form-sua-luu-tru.png` | Mở **Sửa & gửi lại** nhóm bị từ chối: thông báo lý do + form prefill đại diện, ngày sinh hiển thị đúng `1998-03-12` (không còn ISO timestamp) | C2, C3 + sửa lỗi `ngay_sinh` |
+| `client-17b-form-sua-luu-tru-thanh-vien.png` | Form sửa: thành viên Trần Hà prefill đúng ngày sinh `1999-07-20` | C2, C3 |
+| `client-17c-gui-lai-luu-tru.png` | Bấm **Gửi lại khai báo** thành công (SnackBar “Đã gửi lại khai báo lưu trú.”), nhóm chuyển về **Chờ duyệt** | C1, C2, C3 |
+| `client-18-hop-dong-hieu-luc.png` | Hợp đồng phòng 101 trạng thái **Đang hiệu lực** | C11 |
+| `client-18b-hop-dong-cho-cham-dut.png` | Hợp đồng sau khi chủ trọ báo chấm dứt: nhãn **Sắp kết thúc**, khối cam “còn 18 ngày”, ngày dự kiến kết thúc `10/01/2027` + lý do | C11 |
+| `client-18c-hop-dong-da-cham-dut.png` | Hợp đồng sau khi bàn giao: nhãn **Đã kết thúc**, khối “Hợp đồng đã kết thúc”, thời điểm bàn giao + lý do | C11 |
+
+> Lưu ý: ảnh `client-17*` chụp lại trên APK đã sửa lỗi `ngay_sinh` (backend trả `YYYY-MM-DD`, client phòng thủ chuẩn hoá ISO theo UTC+7); ảnh cũ `client-09-hop-dong.png` vẫn giữ nguyên làm minh chứng mốc A15.
