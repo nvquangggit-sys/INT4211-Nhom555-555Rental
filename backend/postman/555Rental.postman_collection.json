@@ -132,7 +132,7 @@
           "name": "Tìm phòng theo khu vực + giá",
           "request": {
             "method": "GET",
-            "description": "khuVuc lọc theo cột khu_tro.khu_vuc (ILIKE, khớp một phần); danh sách chip lấy từ GET /khu-vuc.",
+            "description": "khuVuc lọc khớp đúng btrim(khu_tro.khu_vuc), không phân biệt hoa thường (bỏ khoảng trắng đầu/cuối; % và _ là ký tự thường, không phải wildcard); danh sách chip lấy từ GET /khu-vuc.",
             "url": {
               "raw": "{{baseUrl}}/phong?khuVuc=Th%E1%BB%A7%20%C4%90%E1%BB%A9c&giaTu=2000000&giaDen=5000000",
               "host": ["{{baseUrl}}"],
@@ -209,7 +209,7 @@
           "name": "Hợp đồng của tôi",
           "request": {
             "method": "GET",
-            "description": "Mặc định gồm HIEU_LUC, CHO_CHAM_DUT, DA_CHAM_DUT; kèm so_ngay_con_lai, so_ngay_toi_mong_ket_thuc, ngay_mong_ket_thuc, ly_do_cham_dut, ngay_bao_cham_dut, da_ban_giao, ban_giao_luc. Thứ tự HIEU_LUC → CHO_CHAM_DUT → DA_CHAM_DUT → khác.",
+            "description": "Mặc định gồm HIEU_LUC, CHO_CHAM_DUT, DA_CHAM_DUT; kèm so_ngay_con_lai, so_ngay_toi_mong_ket_thuc, ngay_mong_ket_thuc, ly_do_cham_dut, ngay_bao_cham_dut, da_ban_giao, ban_giao_luc. Cột DATE (bat_dau, ket_thuc, ngay_mong_ket_thuc, ngay_bao_cham_dut) trả chuỗi YYYY-MM-DD; ban_giao_luc (TIMESTAMPTZ) trả ISO 8601. Thứ tự HIEU_LUC → CHO_CHAM_DUT → DA_CHAM_DUT → khác.",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
             "url": { "raw": "{{baseUrl}}/hop-dong/cua-toi", "host": ["{{baseUrl}}"], "path": ["hop-dong", "cua-toi"] }
           }
@@ -290,6 +290,7 @@
           "name": "Hóa đơn của tôi",
           "request": {
             "method": "GET",
+            "description": "Hóa đơn của chính mình kèm chi_tiet, thanh_toan, con_no; han_thanh_toan trả chuỗi YYYY-MM-DD (thanh_toan[].thoi_diem vẫn ISO 8601).",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
             "url": { "raw": "{{baseUrl}}/hoa-don/cua-toi", "host": ["{{baseUrl}}"], "path": ["hoa-don", "cua-toi"] }
           }
@@ -340,6 +341,7 @@
           "name": "Nhắc hạn",
           "request": {
             "method": "GET",
+            "description": "Trả hoa_don (còn nợ, đến hạn trong 7 ngày hoặc quá hạn; han_thanh_toan YYYY-MM-DD) và hop_dong (còn hiệu lực, hết hạn trong 30 ngày; ket_thuc YYYY-MM-DD).",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
             "url": { "raw": "{{baseUrl}}/nhac-han", "host": ["{{baseUrl}}"], "path": ["nhac-han"] }
           }

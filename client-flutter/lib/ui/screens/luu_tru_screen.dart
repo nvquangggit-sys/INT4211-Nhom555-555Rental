@@ -64,10 +64,9 @@ class _LuuTruScreenState extends State<LuuTruScreen> {
       );
       return;
     }
-    final conHieuLuc = hopDongs
-        .where((h) => h.trangThai == 'HIEU_LUC' || h.trangThai == 'CHO_CHAM_DUT')
-        .toList();
-    final dsDung = conHieuLuc.isNotEmpty ? conHieuLuc : hopDongs;
+    // Chỉ dùng hợp đồng còn hiệu lực (HIEU_LUC/CHO_CHAM_DUT) để chọn phòng;
+    // hợp đồng DA_CHAM_DUT/HET_HAN/DA_HUY không được khai báo lưu trú (backend trả 403).
+    final dsDung = hopDongs.where((h) => h.conHieuLuc).toList();
     if (!mounted) {
       return;
     }
@@ -431,12 +430,15 @@ class _FormKhaiBaoLuuTruState extends State<FormKhaiBaoLuuTru> {
           _thanhVien.add(dong);
         }
       }
-    } else if (widget.hopDongs.isNotEmpty) {
-      final uuTien = widget.hopDongs.firstWhere(
-        (h) => h.trangThai == 'HIEU_LUC',
-        orElse: () => widget.hopDongs.first,
-      );
-      _phongId = uuTien.phongId;
+    } else {
+      final hdHopLe = widget.hopDongs.where((h) => h.conHieuLuc).toList();
+      if (hdHopLe.isNotEmpty) {
+        final uuTien = hdHopLe.firstWhere(
+          (h) => h.trangThai == 'HIEU_LUC',
+          orElse: () => hdHopLe.first,
+        );
+        _phongId = uuTien.phongId;
+      }
     }
   }
 
@@ -456,6 +458,9 @@ class _FormKhaiBaoLuuTruState extends State<FormKhaiBaoLuuTru> {
     final daCo = <int>{};
     final ds = <HopDong>[];
     for (final h in widget.hopDongs) {
+      if (!h.conHieuLuc) {
+        continue;
+      }
       if (daCo.add(h.phongId)) {
         ds.add(h);
       }
@@ -764,7 +769,7 @@ class _FormKhaiBaoLuuTruState extends State<FormKhaiBaoLuuTru> {
                           value: h.phongId,
                           child: Text(
                             'Phòng ${h.soPhong} · ${h.tenKhu}'
-                            '${h.trangThai == 'HIEU_LUC' || h.trangThai.isEmpty ? '' : ' (${h.nhanTrangThai})'}',
+                            '${h.trangThai.isEmpty || h.trangThai == 'HIEU_LUC' ? '' : ' (${h.nhanTrangThai})'}',
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

@@ -66,6 +66,22 @@ function chuanHoaNgaySinh(row) {
   return { ...row, ngay_sinh: ngayDangChuoi(row.ngay_sinh) };
 }
 
+// Chuẩn hoá các cột DATE của bản ghi (vd bat_dau, ket_thuc, han_thanh_toan) về
+// chuỗi YYYY-MM-DD; cột TIMESTAMPTZ (ban_giao_luc, thoi_diem...) giữ nguyên ISO.
+function chuanHoaCacNgay(row, dsCot) {
+  if (!row) return row;
+  const kq = { ...row };
+  for (const cot of dsCot) {
+    if (cot in kq) kq[cot] = ngayDangChuoi(kq[cot]);
+  }
+  return kq;
+}
+
+// Thoát ký tự đại diện của LIKE/ILIKE để lọc theo giá trị đúng (không hiểu % _ là wildcard).
+function thoatMauLike(s) {
+  return String(s).replace(/[\\%_]/g, '\\$&');
+}
+
 const CCCD_HOP_LE = /^(?:[0-9]{9}|[0-9]{12})$/;
 
 // Đọc 1 người trong khai báo lưu trú (đại diện / thành viên / bản thân).
@@ -230,10 +246,13 @@ router.get('/phong', asyncHandler(async (req, res) => {
   const ts = [];
   const them = (dieuKien, giaTri) => { ts.push(giaTri); dk.push(dieuKien.replace('?', `$${ts.length}`)); };
 
-  if (req.query.khuVuc) {
-    const tuKhoa = `%${String(req.query.khuVuc).trim()}%`;
-    ts.push(tuKhoa);
-    dk.push(`k.khu_vuc ILIKE $${ts.length}`);
+  if (req.query.khuVuc !== undefined) {
+    const khuVuc = String(req.query.khuVuc).trim();
+    if (khuVuc !== '') {
+      // Khớp đúng giá trị khu_vuc (sau khi bỏ khoảng trắng đầu/cuối), không phân biệt hoa thường.
+      ts.push(thoatMauLike(khuVuc));
+      dk.push(`btrim(k.khu_vuc) ILIKE $${ts.length} ESCAPE '\\'`);
+    }
   }
   if (req.query.giaTu) them('p.gia_thue >= ?', soNguyen(req.query.giaTu, { min: 0, ten: 'Giá từ' }));
   if (req.query.giaDen) them('p.gia_thue <= ?', soNguyen(req.query.giaDen, { min: 0, ten: 'Giá đến' }));
@@ -424,7 +443,9 @@ router.get('/hop-dong/cua-toi', xacThuc, choPhep('NGUOI_THUE'), asyncHandler(asy
                END, h.bat_dau DESC, h.id DESC`,
     [req.nguoiDung.id]
   );
-  res.json(r.rows);
+  res.json(r.rows.map((x) => chuanHoaCacNgay(x, [
+    'bat_dau', 'ket_thuc', 'ngay_mong_ket_thuc', 'ngay_bao_cham_dut',
+  ])));
 }));
 
 // ---------------------------------------------------------------------
@@ -628,7 +649,7 @@ router.get('/hoa-don/cua-toi', xacThuc, choPhep('NGUOI_THUE'), asyncHandler(asyn
       ORDER BY hd.thang DESC`,
     ts
   );
-  res.json(r.rows);
+  res.json(r.rows.map((x) => chuanHoaCacNgay(x, ['han_thanh_toan'])));
 }));
 
 // ---------------------------------------------------------------------
@@ -840,7 +861,10 @@ router.get('/nhac-han', xacThuc, choPhep('NGUOI_THUE'), asyncHandler(async (req,
     [req.nguoiDung.id]
   );
 
-  res.json({ hoa_don: hoaDon.rows, hop_dong: hopDong.rows });
+  res.json({
+    hoa_don: hoaDon.rows.map((x) => chuanHoaCacNgay(x, ['han_thanh_toan'])),
+    hop_dong: hopDong.rows.map((x) => chuanHoaCacNgay(x, ['ket_thuc'])),
+  });
 }));
 
 // ---------------------------------------------------------------------

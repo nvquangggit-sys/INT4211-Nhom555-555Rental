@@ -295,6 +295,9 @@ function kiemTra(ten, dieuKien, chiTiet) {
 
     r = await goi('GET', '/hoa-don/cua-toi', { token: tenant });
     kiemTra('Người thuê xem hóa đơn của mình', r.status === 200 && r.body.length >= 1 && Array.isArray(r.body[0].chi_tiet), () => JSON.stringify(r.body && r.body.length));
+    kiemTra('GET /hoa-don/cua-toi trả han_thanh_toan dạng YYYY-MM-DD',
+      r.status === 200 && r.body.length >= 1 && r.body.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.han_thanh_toan)),
+      () => JSON.stringify(r.body && r.body.map((x) => x.han_thanh_toan)));
     const hoaDonCuaToi = r.body.find((x) => x.tong_tien > x.da_thu && !x.thanh_toan.some((y) => y.xac_nhan_boi === null));
     kiemTra('Có hóa đơn còn nợ để test thanh toán', !!hoaDonCuaToi, () => JSON.stringify(r.body && r.body.map((x) => ({ id: x.id, con: x.tong_tien - x.da_thu }))));
 
@@ -360,9 +363,21 @@ function kiemTra(ten, dieuKien, chiTiet) {
     // 13. Hợp đồng / nhắc hạn client
     r = await goi('GET', '/hop-dong/cua-toi', { token: tenant });
     kiemTra('Người thuê xem hợp đồng của tôi', r.status === 200 && r.body.length === 1 && r.body[0].so_ngay_con_lai !== undefined, () => JSON.stringify(r.body));
+    kiemTra('GET /hop-dong/cua-toi trả cột DATE dạng YYYY-MM-DD',
+      r.status === 200 && r.body.length === 1
+      && /^\d{4}-\d{2}-\d{2}$/.test(r.body[0].bat_dau) && /^\d{4}-\d{2}-\d{2}$/.test(r.body[0].ket_thuc)
+      && (r.body[0].ngay_mong_ket_thuc === null || /^\d{4}-\d{2}-\d{2}$/.test(r.body[0].ngay_mong_ket_thuc))
+      && (r.body[0].ngay_bao_cham_dut === null || /^\d{4}-\d{2}-\d{2}$/.test(r.body[0].ngay_bao_cham_dut))
+      && (r.body[0].ban_giao_luc === null || /^\d{4}-\d{2}-\d{2}T/.test(r.body[0].ban_giao_luc)),
+      () => JSON.stringify({ bat_dau: r.body && r.body[0] && r.body[0].bat_dau, ket_thuc: r.body && r.body[0] && r.body[0].ket_thuc, ban_giao_luc: r.body && r.body[0] && r.body[0].ban_giao_luc }));
 
     r = await goi('GET', '/nhac-han', { token: tenant });
     kiemTra('Nhắc hạn trả hóa đơn + hợp đồng', r.status === 200 && Array.isArray(r.body.hoa_don) && Array.isArray(r.body.hop_dong), () => JSON.stringify(r.body));
+    kiemTra('GET /nhac-han trả han_thanh_toan và ket_thuc dạng YYYY-MM-DD',
+      r.status === 200
+      && r.body.hoa_don.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.han_thanh_toan))
+      && r.body.hop_dong.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.ket_thuc)),
+      () => JSON.stringify({ hoa_don: r.body && r.body.hoa_don && r.body.hoa_don.map((x) => x.han_thanh_toan), hop_dong: r.body && r.body.hop_dong && r.body.hop_dong.map((x) => x.ket_thuc) }));
 
     // 14. Báo cáo
     r = await goi('GET', '/bao-cao/cong-no', { token: admin });
@@ -1194,6 +1209,30 @@ function kiemTra(ten, dieuKien, chiTiet) {
     kiemTra('GET /phong?khuVuc=Khác không trả phòng khu B đang DA_THUE',
       r.status === 200 && Array.isArray(r.body) && r.body.length === 0, () => JSON.stringify(r.body));
 
+    const demThongThuong = demTd.rows[0].n;
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('Thủ')}`);
+    kiemTra('GET /phong?khuVuc=Thủ khớp đúng giá trị nên trả 0 phòng',
+      r.status === 200 && Array.isArray(r.body) && r.body.length === 0, () => JSON.stringify(r.body && r.body.length));
+
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('Thủ Đức  ')}`);
+    kiemTra('GET /phong?khuVuc=Thủ Đức (kèm khoảng trắng) trả đúng số phòng như Thủ Đức',
+      r.status === 200 && Array.isArray(r.body) && r.body.length === demThongThuong && r.body.length >= 1
+      && r.body.every((x) => x.khu_tro_id === khuThuDucId),
+      () => JSON.stringify({ n: r.body && r.body.length, mong: demThongThuong }));
+
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('thủ đức')}`);
+    kiemTra('GET /phong?khuVuc không phân biệt hoa thường',
+      r.status === 200 && Array.isArray(r.body) && r.body.length === demThongThuong,
+      () => JSON.stringify({ n: r.body && r.body.length, mong: demThongThuong }));
+
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('%')}`);
+    kiemTra('GET /phong?khuVuc=% không bị hiểu là wildcard LIKE',
+      r.status === 200 && Array.isArray(r.body) && r.body.length === 0, () => JSON.stringify(r.body && r.body.length));
+
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('Thủ_Đức')}`);
+    kiemTra('GET /phong?khuVuc=Thủ_Đức không bị hiểu là wildcard _',
+      r.status === 200 && Array.isArray(r.body) && r.body.length === 0, () => JSON.stringify(r.body && r.body.length));
+
     // 20.2 C6: GET /phong/:id trả mảng anh_phong + giữ anh_url; GET /phong giữ ảnh bìa
     r = await goi('GET', '/phong/16');
     const dsAnhSeed = Array.isArray(r.body.anh_phong) ? r.body.anh_phong : [];
@@ -1722,8 +1761,8 @@ function kiemTra(ten, dieuKien, chiTiet) {
     kiemTra('Mặc định trả HĐ CHO_CHAM_DUT kèm ngày/lý do/số ngày tới mốc, xếp sau HIEU_LUC',
       r.status === 200 && r.body.length === 2 && !!hdChoC11
       && hdChoC11.trang_thai === 'CHO_CHAM_DUT' && hdChoC11.so_ngay_toi_mong_ket_thuc === 7
-      && typeof hdChoC11.ngay_mong_ket_thuc === 'string' && /^\d{4}-\d{2}-\d{2}/.test(hdChoC11.ngay_mong_ket_thuc) && hdChoC11.ly_do_cham_dut === 'Test C11 báo trước 7 ngày'
-      && hdChoC11.nguoi_yeu_cau_id === adminId && !!hdChoC11.ngay_bao_cham_dut
+      && typeof hdChoC11.ngay_mong_ket_thuc === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(hdChoC11.ngay_mong_ket_thuc) && hdChoC11.ly_do_cham_dut === 'Test C11 báo trước 7 ngày'
+      && hdChoC11.nguoi_yeu_cau_id === adminId && typeof hdChoC11.ngay_bao_cham_dut === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(hdChoC11.ngay_bao_cham_dut)
       && hdChoC11.da_ban_giao === false && idxPhu1 === 0 && idxCho1 === 1,
       () => JSON.stringify({ ds: (r.body || []).map((x) => ({ id: x.id, tt: x.trang_thai, n: x.so_ngay_toi_mong_ket_thuc })) }));
 
@@ -1740,7 +1779,11 @@ function kiemTra(ten, dieuKien, chiTiet) {
     kiemTra('Mặc định trả HĐ DA_CHAM_DUT kèm bàn giao, so_ngay_toi_mong_ket_thuc = 0, xếp sau HIEU_LUC',
       r.status === 200 && r.body.length === 2 && !!hdDaC11
       && hdDaC11.trang_thai === 'DA_CHAM_DUT' && hdDaC11.so_ngay_toi_mong_ket_thuc === 0
-      && hdDaC11.da_ban_giao === true && !!hdDaC11.ban_giao_luc && hdDaC11.ban_giao_boi === adminId
+      && hdDaC11.da_ban_giao === true && typeof hdDaC11.ban_giao_luc === 'string'
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(hdDaC11.ban_giao_luc)
+      && hdDaC11.ban_giao_boi === adminId
+      && typeof hdDaC11.ngay_mong_ket_thuc === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(hdDaC11.ngay_mong_ket_thuc)
+      && typeof hdDaC11.ngay_bao_cham_dut === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(hdDaC11.ngay_bao_cham_dut)
       && idxPhu2 === 0 && idxDa2 === 1,
       () => JSON.stringify(hdDaC11));
 

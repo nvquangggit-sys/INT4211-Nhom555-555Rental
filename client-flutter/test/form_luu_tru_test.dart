@@ -405,6 +405,54 @@ void main() {
     expect(dsGoi, isEmpty);
   });
 
+  testWidgets('Form chỉ cho chọn phòng có hợp đồng còn hiệu lực', (tester) async {
+    await moForm(
+      tester,
+      FormKhaiBaoLuuTru(
+        hopDongs: [
+          hopDong(id: 1, phongId: 2, soPhong: '102', trangThai: 'DA_CHAM_DUT'),
+          hopDong(id: 2, phongId: 3, soPhong: '103', trangThai: 'HET_HAN'),
+          hopDong(id: 3, phongId: 4, soPhong: '104', trangThai: 'CHO_CHAM_DUT'),
+          hopDong(id: 4, phongId: 5, soPhong: '105', trangThai: 'HIEU_LUC'),
+        ],
+      ),
+    );
+
+    expect(find.byKey(const Key('chua_co_hop_dong')), findsNothing);
+    expect(find.byKey(const Key('chon_phong')), findsOneWidget);
+    // Phòng của hợp đồng DA_CHAM_DUT/HET_HAN không có trong dropdown.
+    await tester.tap(find.byKey(const Key('chon_phong')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Phòng 102'), findsNothing);
+    expect(find.textContaining('Phòng 103'), findsNothing);
+    expect(find.textContaining('Phòng 104'), findsWidgets);
+    expect(find.textContaining('Phòng 105'), findsWidgets);
+  });
+
+  testWidgets('Form chỉ có hợp đồng đã kết thúc/hết hạn thì báo chưa có hợp đồng',
+      (tester) async {
+    final dsGoi = <Map<String, dynamic>>[];
+    await moForm(
+      tester,
+      FormKhaiBaoLuuTru(
+        hopDongs: [
+          hopDong(id: 1, phongId: 2, trangThai: 'DA_CHAM_DUT'),
+          hopDong(id: 2, phongId: 3, soPhong: '103', trangThai: 'HET_HAN'),
+        ],
+        gui: (method, path, body) async {
+          dsGoi.add({'method': method, 'path': path, 'body': body});
+        },
+      ),
+    );
+
+    expect(find.byKey(const Key('chua_co_hop_dong')), findsOneWidget);
+    expect(find.byKey(const Key('chon_phong')), findsNothing);
+    expect(find.textContaining('Phòng 102'), findsNothing);
+    await dienDaiDien(tester);
+    await bam(tester, find.byKey(const Key('gui_luu_tru')));
+    expect(dsGoi, isEmpty);
+  });
+
   group('BoSuuTapAnh', () {
     Future<void> moAnh(WidgetTester tester, Widget widget) async {
       tester.view.physicalSize = const Size(800, 1200);
