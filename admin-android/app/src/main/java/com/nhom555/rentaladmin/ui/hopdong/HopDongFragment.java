@@ -58,6 +58,14 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
     private final List<KhuTro> dsKhu = new ArrayList<>();
     private final List<Phong> dsPhongTrong = new ArrayList<>();
     private final List<NguoiDung> dsNguoiThue = new ArrayList<>();
+    private boolean dangTaiPhongTrong;
+    private boolean dangTaiNguoiThue;
+    private boolean daTaiPhongTrong;
+    private boolean daTaiNguoiThue;
+    @Nullable
+    private String loiPhongTrong;
+    @Nullable
+    private String loiNguoiThue;
     private boolean laChuTro;
     private boolean dangKhoiTao = true;
 
@@ -156,24 +164,58 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
     }
 
     private void taiDuLieuPhu() {
+        dangTaiPhongTrong = true;
+        loiPhongTrong = null;
         ApiClient.get(requireContext()).dsPhong(null, "TRONG", null, 100)
                 .enqueue(new ApiCallback<List<Phong>>(this) {
                     @Override
                     public void khiThanhCong(List<Phong> duLieu) {
+                        dangTaiPhongTrong = false;
+                        daTaiPhongTrong = true;
+                        loiPhongTrong = null;
                         dsPhongTrong.clear();
                         if (duLieu != null) {
                             dsPhongTrong.addAll(duLieu);
                         }
                     }
+
+                    @Override
+                    public void khiLoi(String thongDiep, int maHttp) {
+                        dangTaiPhongTrong = false;
+                        loiPhongTrong = thongDiep;
+                    }
+
+                    @Override
+                    public void khiMatKetNoi(String thongDiep) {
+                        dangTaiPhongTrong = false;
+                        loiPhongTrong = thongDiep;
+                    }
                 });
+        dangTaiNguoiThue = true;
+        loiNguoiThue = null;
         ApiClient.get(requireContext()).dsNguoiDung("NGUOI_THUE", null)
                 .enqueue(new ApiCallback<List<NguoiDung>>(this) {
                     @Override
                     public void khiThanhCong(List<NguoiDung> duLieu) {
+                        dangTaiNguoiThue = false;
+                        daTaiNguoiThue = true;
+                        loiNguoiThue = null;
                         dsNguoiThue.clear();
                         if (duLieu != null) {
                             dsNguoiThue.addAll(duLieu);
                         }
+                    }
+
+                    @Override
+                    public void khiLoi(String thongDiep, int maHttp) {
+                        dangTaiNguoiThue = false;
+                        loiNguoiThue = thongDiep;
+                    }
+
+                    @Override
+                    public void khiMatKetNoi(String thongDiep) {
+                        dangTaiNguoiThue = false;
+                        loiNguoiThue = thongDiep;
                     }
                 });
     }
@@ -182,8 +224,9 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         if (!keoXuong.isRefreshing()) {
             trangThai.dangTai();
         }
-        Integer khuId = spKhu.getSelectedItemPosition() > 0
-                ? dsKhu.get(spKhu.getSelectedItemPosition() - 1).id : null;
+        int vtKhu = spKhu.getSelectedItemPosition();
+        Integer khuId = vtKhu > 0 && vtKhu <= dsKhu.size()
+                ? dsKhu.get(vtKhu - 1).id : null;
         String trangThaiChon = String.valueOf(spTrangThai.getSelectedItem());
         String ma = TrangThai.maTrangThaiHopDong(trangThaiChon);
         String q = edTim.getText() == null ? "" : edTim.getText().toString().trim();
@@ -215,11 +258,35 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
     }
 
     private void moHopThoaiTao() {
-        if (dsPhongTrong.isEmpty() || dsNguoiThue.isEmpty()) {
-            GiaoDien.snack(requireView(), "Đang tải danh sách phòng trống / người thuê, thử lại sau ít giây.");
+        if (dangTaiPhongTrong || dangTaiNguoiThue) {
+            GiaoDien.snack(requireView(),
+                    "Đang tải danh sách phòng trống / người thuê, vui lòng thử lại sau ít giây.");
+            return;
+        }
+        if (loiPhongTrong != null || loiNguoiThue != null) {
+            String chiTiet = loiPhongTrong != null ? loiPhongTrong : loiNguoiThue;
+            GiaoDien.snack(requireView(),
+                    "Không tải được danh sách phòng trống / người thuê: " + chiTiet);
             taiDuLieuPhu();
             return;
         }
+        if (!daTaiPhongTrong || !daTaiNguoiThue) {
+            GiaoDien.snack(requireView(),
+                    "Đang tải danh sách phòng trống / người thuê, vui lòng thử lại sau ít giây.");
+            taiDuLieuPhu();
+            return;
+        }
+        if (dsPhongTrong.isEmpty()) {
+            GiaoDien.snack(requireView(),
+                    "Chưa có phòng trống để tạo hợp đồng. Hãy thêm phòng hoặc kết thúc/bàn giao hợp đồng cũ.");
+            return;
+        }
+        if (dsNguoiThue.isEmpty()) {
+            GiaoDien.snack(requireView(), "Chưa có tài khoản người thuê để tạo hợp đồng.");
+            return;
+        }
+        final List<Phong> dsPhong = new ArrayList<>(dsPhongTrong);
+        final List<NguoiDung> dsNguoi = new ArrayList<>(dsNguoiThue);
         View v = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_hop_dong, null);
         Spinner spPhong = v.findViewById(R.id.sp_phong);
         Spinner spNguoiThue = v.findViewById(R.id.sp_nguoi_thue);
@@ -231,17 +298,18 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         EditText edKetThuc = v.findViewById(R.id.ed_ket_thuc);
         EditText edTienCoc = v.findViewById(R.id.ed_tien_coc);
         EditText edSoNguoi = v.findViewById(R.id.ed_so_nguoi);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
 
-        String[] tenPhong = new String[dsPhongTrong.size()];
-        for (int i = 0; i < dsPhongTrong.size(); i++) {
-            Phong p = dsPhongTrong.get(i);
+        String[] tenPhong = new String[dsPhong.size()];
+        for (int i = 0; i < dsPhong.size(); i++) {
+            Phong p = dsPhong.get(i);
             tenPhong[i] = "Phòng " + p.so_phong + " · " + p.ten_khu
                     + " · " + DinhDang.tien(p.gia_thue);
         }
         spPhong.setAdapter(mau(tenPhong));
-        String[] tenNguoi = new String[dsNguoiThue.size()];
-        for (int i = 0; i < dsNguoiThue.size(); i++) {
-            NguoiDung n = dsNguoiThue.get(i);
+        String[] tenNguoi = new String[dsNguoi.size()];
+        for (int i = 0; i < dsNguoi.size(); i++) {
+            NguoiDung n = dsNguoi.get(i);
             tenNguoi[i] = n.ho_ten + " · " + n.email;
         }
         spNguoiThue.setAdapter(mau(tenNguoi));
@@ -259,7 +327,10 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
         spPhong.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view1, int position, long id) {
-                Phong p = dsPhongTrong.get(position);
+                if (position < 0 || position >= dsPhong.size()) {
+                    return;
+                }
+                Phong p = dsPhong.get(position);
                 TextViewGoiY(v, "Sức chứa tối đa " + p.suc_chua
                         + " người · Giá thuê " + DinhDang.tien(p.gia_thue));
             }
@@ -281,6 +352,7 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                     oKetThuc.setError(null);
                     oTienCoc.setError(null);
                     oSoNguoi.setError(null);
+                    txtLoi.setVisibility(View.GONE);
                     String batDau = chuoi(edBatDau);
                     String ketThuc = chuoi(edKetThuc);
                     boolean hopLe = true;
@@ -306,20 +378,32 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                         hopLe = false;
                     } else {
                         int vt = spPhong.getSelectedItemPosition();
-                        if (vt >= 0 && vt < dsPhongTrong.size()
-                                && soNguoi > dsPhongTrong.get(vt).suc_chua) {
+                        if (vt >= 0 && vt < dsPhong.size()
+                                && soNguoi > dsPhong.get(vt).suc_chua) {
                             oSoNguoi.setError("Vượt sức chứa tối đa "
-                                    + dsPhongTrong.get(vt).suc_chua + " người");
+                                    + dsPhong.get(vt).suc_chua + " người");
                             hopLe = false;
                         }
                     }
                     if (!hopLe) {
                         return;
                     }
+                    int vtPhong = spPhong.getSelectedItemPosition();
+                    if (vtPhong < 0 || vtPhong >= dsPhong.size()) {
+                        txtLoi.setText("Vui lòng chọn phòng trống.");
+                        txtLoi.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    int vtNguoi = spNguoiThue.getSelectedItemPosition();
+                    if (vtNguoi < 0 || vtNguoi >= dsNguoi.size()) {
+                        txtLoi.setText("Vui lòng chọn người thuê.");
+                        txtLoi.setVisibility(View.VISIBLE);
+                        return;
+                    }
 
                     YeuCauHopDong body = new YeuCauHopDong();
-                    body.phong_id = dsPhongTrong.get(spPhong.getSelectedItemPosition()).id;
-                    body.nguoi_thue_id = dsNguoiThue.get(spNguoiThue.getSelectedItemPosition()).id;
+                    body.phong_id = dsPhong.get(vtPhong).id;
+                    body.nguoi_thue_id = dsNguoi.get(vtNguoi).id;
                     body.bat_dau = batDau;
                     body.ket_thuc = ketThuc;
                     body.tien_coc = tienCoc;
@@ -338,9 +422,18 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
+                                    khiLoi(thongDiep, maHttp, null);
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp, String truong) {
                                     dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
-                                    oBatDau.setError(thongDiep);
+                                    if (!ganLoiHopDong(truong, thongDiep,
+                                            oBatDau, oKetThuc, oTienCoc, oSoNguoi)) {
+                                        txtLoi.setText(thongDiep);
+                                        txtLoi.setVisibility(View.VISIBLE);
+                                    }
                                 }
 
                                 @Override
@@ -351,6 +444,51 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
                             });
                 }));
         dialog.show();
+    }
+
+    /**
+     * Tô đỏ đúng ô của hộp thoại tạo hợp đồng theo trường backend báo hoặc đầu thông điệp 400.
+     * Trả về true nếu đã gắn lỗi vào một ô.
+     */
+    private static boolean ganLoiHopDong(String truong, String thongDiep,
+                                         TextInputLayout oBatDau, TextInputLayout oKetThuc,
+                                         TextInputLayout oTienCoc, TextInputLayout oSoNguoi) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        if (t.contains("batdau")) {
+            oBatDau.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("ketthuc")) {
+            oKetThuc.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("tiencoc")) {
+            oTienCoc.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("songuoi")) {
+            oSoNguoi.setError(thongDiep);
+            return true;
+        }
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(Locale.ROOT);
+        if (msg.startsWith("ngày bắt đầu") || msg.startsWith("thiếu ngày bắt đầu")) {
+            oBatDau.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("ngày kết thúc") || msg.startsWith("thiếu ngày kết thúc")) {
+            oKetThuc.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("tiền cọc") || msg.startsWith("thiếu tiền cọc")) {
+            oTienCoc.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("số người")) {
+            oSoNguoi.setError(thongDiep);
+            return true;
+        }
+        return false;
     }
 
     private void TextViewGoiY(View root, String noiDung) {
@@ -562,15 +700,26 @@ public class HopDongFragment extends Fragment implements HopDongAdapter.ThaoTac 
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
+                                    khiLoi(thongDiep, maHttp, null);
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp, String truong) {
                                     if (!conSong()) {
                                         return;
                                     }
                                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                                     if (maHttp == 400) {
                                         // Backend báo lỗi theo trường (ngày hoặc lý do).
-                                        if (thongDiep.toLowerCase(Locale.ROOT).contains("ngày")) {
+                                        String t = truong == null ? "" : truong.trim()
+                                                .toLowerCase(Locale.ROOT)
+                                                .replace("_", "").replace("-", "").replace(" ", "");
+                                        String msg = thongDiep == null ? ""
+                                                : thongDiep.trim().toLowerCase(Locale.ROOT);
+                                        if (t.contains("ngay") || msg.startsWith("ngày")) {
                                             oNgay.setError(thongDiep);
-                                        } else if (thongDiep.toLowerCase(Locale.ROOT).contains("lý do")) {
+                                        } else if (t.contains("lydo") || msg.startsWith("lý do")
+                                                || msg.startsWith("thiếu lý do")) {
                                             oLyDo.setError(thongDiep);
                                         }
                                     }

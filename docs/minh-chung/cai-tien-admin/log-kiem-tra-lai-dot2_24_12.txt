@@ -1,0 +1,182 @@
+# Log rà soát/sửa sạn đợt 2 + build lại release + test lại trên APK cuối - 24/12/2026
+
+Người thực hiện: Trần Phước Vinh (B - 231A290104) - phần App Admin (admin-android)
+Thời điểm (local): 2026-12-24 02:21 - 02:58 | UTC: 2026-12-23T19:21Z - 19:58Z
+Thiết bị: emulator AVD Pixel_6 - Android 15 (API 35): ro.product.model=sdk_gphone64_x86_64, ro.build.version.release=15,
+  ro.build.version.sdk=35, ro.product.cpu.abi=x86_64, 1080x2400 @420 dpi - KHÔNG phải điện thoại thật
+APK cuối: com.nhom555.rentaladmin versionName=1.1.0 versionCode=2, minSdk=24, targetSdk=37, compileSdk=37
+  admin-android/releases/555Rental-Admin-v1.1.0.apk - 6.125.502 bytes
+  SHA-256 3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13
+  Ký v2 bằng chứng thư Admin: CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN
+  SHA-256 chứng thư 50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c (giống v1.0.0)
+  Cài trên emulator: adb install -r lúc 02:38:19 (dumpsys package lastUpdateTime=2026-12-24 02:38:18,
+  versionCode=2, versionName=1.1.0)
+  Lịch sử build trong đợt rà soát 24/12 (cùng versionCode=2/versionName=1.1.0/keystore Admin):
+    - Bản trung gian 1 (sau các sửa ban đầu): 6.125.110 bytes, SHA-256 0A1955F1... (không dùng làm minh chứng)
+    - Bản trung gian 2 (thêm TextView txt_loi inline trong 4 dialog): 6.125.482 bytes,
+      SHA-256 3DA0C9621CD47EA61A8A83ACDAB28E4DABAFA96FB9254877693DB1DCEF545906 (không dùng làm minh chứng)
+    - Bản cuối (thêm AnhPhongDialog.dong() + PhongFragment.onDestroyView()): 6.125.502 bytes,
+      SHA-256 3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13
+      Gradle: BUILD SUCCESSFUL in 7s; mtime file release 2026-12-24 02:38:19.
+Backend: local PGlite trong RAM dựng từ backend main e0183c1 (schema.sql + seed.sql), app trỏ http://10.0.2.2:3000/
+  - KHÔNG phải Render production.
+  - B2 upload bình thường (mục 2a): backend PID 14212 (pglite-final2.out.log), fresh seed lúc 19:33:25Z.
+  - B2 hủy upload (mục 2b) + test lại UI cuối (mục 3-7): backend PID 25400 (pglite-cancel2.out.log) khởi động lại
+    fresh seed lúc 19:43:22Z, bật UPLOAD_DELAY_MS=2000 chỉ trong wrapper local (pglite-backend.js đặt ngoài repo;
+    không sửa mã nguồn backend trong repo) để tạo độ trễ 2 giây cho POST /phong/:id/anh; FORCE_401_UPLOAD=false.
+  - Backend local chạy trong RAM: dừng tiến trình node là mất dữ liệu; dữ liệu dưới đây chỉ của phiên test này.
+
+## 1. Sạn code/layout đã sửa trong đợt rà soát (15 file dưới admin-android/app/src/main + APK release)
+
+- AnhPhongDialog.java: hủy upload khi dialog bị đóng/Activity bị hủy (cờ daDong, huyTaiLen(), bắt
+  RejectedExecutionException, callback khiThayDoi chỉ cập nhật khi dialog còn hiệu lực); thêm public void dong()
+  gọi huyTaiLen() + dismiss() an toàn (bắt IllegalArgumentException nếu cửa sổ đã bị hệ thống gỡ).
+- PhongFragment.java: thêm onDestroyView() gọi anhDialog.dong(); anhDialog = null; snapshot danh sách khu cho
+  dialog; guard spinner; map lỗi 400 vào đúng trường (ganLoiPhong) + fallback txtLoi, clear lỗi trước khi submit.
+- HopDongFragment.java: phân biệt đang tải / đã tải / lỗi với rỗng thật cho danh sách phòng trống & người thuê;
+  snapshot danh sách; guard spinner; map lỗi 400 3 trường (ganLoiHopDong) + fallback txtLoi; dialog báo chấm dứt
+  map lỗi theo 3 tham số (truong/thông điệp); kiểm tra biên danh sách khi tải hợp đồng.
+- KhuTroFragment.java: bieuGia clear lỗi, map lỗi (ganLoiBieuGia) + fallback txtLoi; dialog thêm/sửa map lỗi
+  400 theo trường + fallback txtLoi.
+- HoaDonFragment.java: dialog phát hành clear lỗi + guard spinner; ganLoiPhatHanh map lỗi tháng vào o_thang,
+  còn lại hiển thị inline txtLoi (thay snackbar ngoài dialog). Lỗi chọn khu/mất kết nối cũng hiện txtLoi.
+- LichXemFragment.java: ganLoiGhiChu map 400 vào o_ghi_chu, còn lại hiện txtLoi; giữ nguyên nhánh 409.
+- LuuTruFragment.java: ganLoiLyDo map 400 vào o_ly_do, còn lại hiện txtLoi; giữ refresh 409/403.
+- AnhPhongCache.java: cập nhật comment (backend e0183c1 đã trả anh_phong; cache chỉ dự phòng/phiên).
+- Layout: bỏ android:maxLength ở dialog_cham_dut.xml, dialog_tu_choi_luu_tru.xml, dialog_cap_nhat_lich_xem.xml
+  (ô lý do/ghi chú, vẫn giữ counterMaxLength=500) và bỏ android:maxLength="80" ở dialog_khu_tro.xml (ed_khu_vuc,
+  vẫn giữ counterMaxLength=80); thêm TextView id=txt_loi (màu @color/danger, 13sp, visibility=gone,
+  marginTop=8dp) vào dialog_hop_dong.xml, dialog_phong.xml, dialog_phat_hanh.xml, dialog_khu_tro.xml.
+- Kết quả: các nhánh validate local >500 (>80 với Khu vực) nay chạm được qua UI (trước đây maxLength chặn);
+  lỗi 400 không map được trường sẽ hiện inline trong dialog thay vì snackbar phía sau dialog.
+
+## 2. B2 - Ảnh phòng trên APK cuối (3D186...)
+
+### 2a. Upload bình thường 2 ảnh (backend PID 14212, fresh seed 19:33:25Z)
+- Mở Phòng, lọc 101, mở Ảnh phòng 101: dialog "1/8 ảnh", nút "THÊM ẢNH (7)" (rs24_b2_dialog_anh_truoc_upload.png).
+- Bấm THÊM ẢNH -> Photo Picker hệ thống (rs24_b2_photo_picker_mo.png); chọn ảnh "ANH 1" + "ANH 2" -> nút
+  "Add (2)" (rs24_b2_photo_picker_da_chon_2_anh.png).
+- Bấm Add lúc 02:39:43 local: app nén 800x600 JPEG 82% (18 KB từ 27 KB; 18 KB từ 25 KB); backend log
+  POST /phong/1/anh -> 201 lúc 2026-12-23T19:39:43.201Z (20ms) và 19:39:43.449Z (15ms); DB phòng 1 thêm id 61, 62.
+- Kết quả: dialog "Đã tải lên 2/2 ảnh." và log trong dialog "Hoàn tất: 2/2 ảnh tải lên thành công", nền dialog
+  "3/8 ảnh", nút "THÊM ẢNH (5)" (rs24_b2_ket_qua_tai_2_anh.png).
+- Ghi chú trung thực: ảnh temp final2_b2_dang_tai_2_anh.png (chụp sau khi bấm Add ~500ms) thực tế đã ở trạng thái
+  hoàn tất do backend local quá nhanh -> KHÔNG dùng làm ảnh "đang tải", không copy vào thư mục minh chứng.
+
+### 2b. Hủy upload giữa chừng khi Activity bị hủy (backend PID 25400, UPLOAD_DELAY_MS=2000)
+- Khởi động lại backend fresh seed lúc 19:43:22Z (PID 25400, wrapper local trễ 2 giây cho POST /phong/:id/anh).
+- Force-stop app, mở lại, đăng nhập chutro, mở Phòng 101 -> Ảnh phòng: "1/8 ảnh", "THÊM ẢNH (7)".
+- Bấm THÊM ẢNH -> Photo Picker, chọn 5 ảnh "ANH 1".."ANH 5" -> nút "Add (5)"
+  (rs24_b2_chon_5_anh_truoc_khi_doi_cau_hinh.png).
+- Bấm Add lúc 02:44:09.715; khi request upload đang trong 2 giây trễ của wrapper, lúc 02:44:10.466 chạy
+  "adb shell cmd uimode night yes" (đổi Dark theme; MainActivity không khai báo configChanges cho uiMode nên
+  Activity bị hủy/tạo lại).
+- Backend log (19:44Z):
+    19:44:10.699Z [req] GET /khu-tro -> 200 (4ms)
+    19:44:10.724Z [req] GET /thong-bao/khong-doc -> 200 (6ms)
+    19:44:10.830Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (3ms)
+    19:44:10.873Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (3ms)
+    19:44:10.931Z [req] GET /thong-bao/khong-doc -> 200 (5ms)
+    19:44:12.034Z [delay 2000ms] chuyen tiep POST /phong/1/anh
+    (sau đó POST /phong/1/anh -> 201; không có request POST /phong/1/anh / 400 / 409 nào tiếp theo)
+- Kết quả: chỉ ảnh đầu tiên được chuyển tiếp tới backend và ghi anh_phong id=61 (url
+  http://10.0.2.2:3000/uploads/phong/1798055052043-c67b2bb9-f4ca-44a8-86e2-63c6f6889cec.jpg, la_dai_dien=false,
+  thu_tu=2); 4 ảnh còn lại KHÔNG gửi. PhongFragment.onDestroyView() -> AnhPhongDialog.dong() -> huyTaiLen() hủy
+  vòng lặp upload khi Fragment/Activity bị hủy.
+- Ghi chú trung thực: ảnh đầu tiên đã kịp tới server/ghi DB trước khi lệnh đổi ui mode có hiệu lực (1 ảnh lọt
+  lưới), không phải "0 ảnh lọt lưới"; 4 ảnh sau bị hủy. Độ trễ 2 giây chỉ nằm trong wrapper local để test race,
+  không sửa backend.
+- Sau 6 giây: UI ở danh sách Phòng (Activity mới), không còn dialog upload cũ
+  (rs24_b2_sau_khi_doi_ui_mode_huy_upload.png). Chờ > 10 giây, DB phòng 1 vẫn đúng 2 ảnh (id 1 seed + id 61),
+  không tăng thêm.
+- Mở lại Phòng 101 -> Ảnh phòng: dialog "2/8 ảnh", nút "THÊM ẢNH (6)", không còn trạng thái "Đang xử lý"
+  (rs24_b2_sau_khi_huy_mo_lai_dialog_2_anh.png); DB phòng 1 vẫn id 1 (đại diện) + id 61.
+- adb logcat -d -b crash rỗng; main buffer không có FATAL EXCEPTION / WindowLeaked / RejectedExecutionException
+  (kiểm tra lúc 02:56 local).
+- Test phụ bị loại (KHÔNG dùng minh chứng, không copy ảnh): thử lúc 02:41 với
+  "settings put global always_finish_activities 1" + Home -> Activity chỉ bị STOPPED (không destroy), tiến trình
+  bị freeze giữa upload; backend nhận 3 ảnh id 61-63 và khi mở lại dialog kẹt "Đang xử lý ảnh 3/5..." -> không
+  chứng minh được hủy upload; đã khôi phục always_finish_activities=0 và cmd uimode night no.
+- Chi tiết riêng: log-b2_huy_upload_24_12.txt.
+
+## 3. Hóa đơn - lỗi 400 hiển thị inline txt_loi trong dialog phát hành (final APK)
+- Xóa tạm bieu_gia khu 1 qua /__test/sql lúc 19:46:02.054Z; mở Hóa đơn (tháng 2026-12) -> PHÁT HÀNH -> chọn
+  Khu trọ 555 Bình Thạnh, giữ tháng 2026-12 -> PHÁT HÀNH.
+- Backend: POST /hoa-don/phat-hanh?thang=2026-12&khuTro=1 -> 400 lúc 19:46:07.689Z.
+- UI: lỗi hiện inline màu đỏ ngay trong dialog tại txt_loi: "Khu trọ chưa có biểu giá, không thể phát hành hóa đơn"
+  (không còn snackbar che ngoài dialog) (rs24_b3_hoadon_phathanh_loi_txt_loi.png); đóng dialog.
+- Khôi phục bieu_gia khu 1 (3800/18000/30000/100000) lúc 19:46:11.635Z.
+
+## 4. Hợp đồng - dialog mới, map lỗi sức chứa 400, tạo hợp đồng thành công (final APK)
+- Mở Hợp đồng -> FAB "Tạo hợp đồng thuê": dialog hiện đủ trường, gợi ý "Sức chứa tối đa 2 người · Giá thuê
+  3.700.000 đ" (rs24_b10_hopdong_dialog_moi.png).
+- Fixture SQL: UPDATE phong SET suc_chua=1 WHERE id=16 (Phòng 116) lúc 19:47:46.546Z; nhập ed_so_nguoi=2; bấm TẠO
+  -> POST /hop-dong -> 400 lúc 19:47:52.635Z -> lỗi map đúng vào ed_so_nguoi: "Số người ở vượt sức chứa (tối đa 1)"
+  (rs24_b10_hopdong_loi_suc_chua.png).
+- Khôi phục suc_chua=2 lúc 19:48:02.215Z; nhập so_nguoi=1; bấm TẠO -> POST /hop-dong -> 201 lúc 19:48:08.251Z,
+  GET /hop-dong -> 200; tạo hop_dong id=46 (phong_id=16, nguoi_thue_id=10 Bùi Hùng, trang_thai=HIEU_LUC,
+  so_nguoi=1, tien_coc=0); danh sách hiện thẻ "Phòng 116 · Khu trọ 555 Bình Thạnh / Người thuê: Bùi Hùng ·
+  0901000008 / 24/12/2026 → 24/12/2027 / Còn 366 ngày · Cọc 0 đ · 1 người", badge "Hiệu lực"
+  (rs24_b10_hopdong_tao_thanh_cong.png); phòng 16 chuyển trang_thai=DA_THUE.
+
+## 5. Phòng - map lỗi 400 số phòng >10 ký tự (final APK)
+- Mở Phòng -> FAB "Thêm phòng": nhập ed_so_phong="PHONG101-DAI", ed_dien_tich=20, ed_suc_chua=2,
+  ed_gia_thue=3000000, trạng thái Trống -> LƯU.
+- Backend: POST /phong -> 400 lúc 19:48:45.085Z (bấm LƯU thử lại lúc 19:48:51.339Z -> 400 lần 2 do ảnh chụp đầu
+  đã ở trạng thái lỗi; ảnh minh chứng rs24_b6_phong_loi_so_phong.png).
+- UI: lỗi map đúng ô ed_so_phong: "Số phòng tối đa 10 ký tự", các ô khác bình thường. Hủy dialog; DB phong vẫn
+  60 dòng (không tạo phòng mới).
+
+## 6. Khu trọ - khu_vuc 81 ký tự (đã bỏ maxLength) (final APK)
+- Mở Khu trọ -> FAB "Thêm khu trọ": nhập Tên "KhuTest80", Địa chỉ "12Test", Phường/xã "Phuong1", Khu vực "A"x81
+  (gõ 81 ký tự qua adb shell input text; trước đây maxLength=80 chặn không nhập được) -> bộ đếm "81/80"
+  ("Character limit exceeded 81 of 80") (rs24_b3_khu_vuc_81_truoc_luu.png).
+- Bấm LƯU: validate local báo đúng ô ed_khu_vuc "Khu vực tối đa 80 ký tự", bộ đếm 81/80; backend KHÔNG nhận
+  POST /khu-tro (log chỉ có GET /thong-bao/khong-doc) (rs24_b3_khu_vuc_81_loi.png). Hủy dialog; DB khu_tro vẫn
+  3 dòng seed.
+
+## 7. Lịch xem / Lưu trú / Báo chấm dứt - validate 501 ký tự (đã bỏ maxLength) (final APK)
+- Lịch xem phòng (khoảng 19:52Z): "XỬ LÝ LỊCH" lịch đầu tiên (Lê Châu, Phòng 118, Chờ xác nhận) -> nhập
+  ed_ghi_chu = "B"x500 + "C" (501 ký tự) -> bộ đếm 501/500 (rs24_b7_lichxem_501_truoc_luu.png); bấm LƯU -> lỗi
+  local đúng ô o_ghi_chu "Ghi chú tối đa 500 ký tự", không gọi backend (rs24_b7_lichxem_501_loi.png). Hủy dialog;
+  DB lich_xem_phong vẫn 9 dòng, không đổi ghi_chu.
+- Lưu trú (khoảng 19:53Z): "TỪ CHỐI" thẻ đầu tiên (Phạm Lan, Phòng 103, Chờ duyệt) -> nhập ed_ly_do = "D"x500 +
+  "E" (501 ký tự) -> bộ đếm 501/500 (rs24_b1_luutru_501_truoc_luu.png); bấm TỪ CHỐI -> lỗi local đúng ô o_ly_do
+  "Lý do tối đa 500 ký tự", không gọi backend (rs24_b1_luutru_501_loi.png). Hủy dialog; DB nguoi_luu_tru vẫn
+  id 4, 5, 6 ở CHO_DUYET.
+- Hợp đồng - Báo chấm dứt (khoảng 19:54Z): "BÁO CHẤM DỨT" thẻ đầu tiên (Phòng 116, Hiệu lực) -> nhập ed_ly_do =
+  "F"x500 + "G" (501 ký tự; ngày mặc định 2027-01-23 giữ nguyên) -> bộ đếm 501/500
+  (rs24_b10_chamdut_501_truoc_luu.png); bấm GỬI BÁO CHẤM DỨT -> lỗi local đúng ô o_ly_do "Lý do tối đa 500 ký tự",
+  không gọi backend (rs24_b10_chamdut_501_loi.png). Hủy dialog; hop_dong không đổi (chỉ còn bản ghi id 46 đã tạo
+  ở mục 4).
+
+## 8. Trạng thái DB local cuối phiên (backend PID 25400, query qua /__test/sql lúc ~02:55 local)
+- anh_phong phòng 1: id 1 (seed, la_dai_dien=true, thu_tu=1) + id 61 (la_dai_dien=false, thu_tu=2, url
+  http://10.0.2.2:3000/uploads/phong/1798055052043-c67b2bb9-f4ca-44a8-86e2-63c6f6889cec.jpg) - tổng 2/8 ảnh.
+- bieu_gia khu 1: id 1, 3800/18000/30000/100000 (đã khôi phục sau test mục 3).
+- phong: 60 dòng; id 16 (Phòng 116) suc_chua=2 (đã khôi phục), trang_thai=DA_THUE.
+- hop_dong: id 45 HIEU_LUC (seed); id 46 (phong_id=16, nguoi_thue_id=10 Bùi Hùng) HIEU_LUC, so_nguoi=1,
+  tien_coc=0.
+- khu_tro: 3 dòng seed (không tạo khu mới); lich_xem_phong: 9 dòng không đổi; nguoi_luu_tru: id 4, 5, 6 vẫn
+  CHO_DUYET.
+- Toàn bộ dữ liệu trên nằm trong RAM backend local, không phải production.
+
+## 9. Giới hạn / ghi chú trung thực
+- Toàn bộ ảnh chụp trên emulator AVD Pixel_6 (Android 15 API 35), không phải điện thoại thật; backend local
+  PGlite dựng từ backend main e0183c1, không phải Render production.
+- Backend 400 không trả chi_tiet.truong; app map theo truong nếu có + đầu thông điệp 400 (các lỗi đã map ở mục
+  4, 5, 6, 7 đều đúng ô).
+- Wrapper local trễ 2 giây cho POST /phong/:id/anh chỉ dùng test hủy upload (mục 2b); ảnh đầu tiên lọt lưới
+  1 ảnh (id 61) như đã ghi rõ.
+- Production Render vẫn bị 429/Cloudflare lúc 2026-12-23T17:47:24Z (log-b2_production_429_24_12.txt) - không
+  smoke production trực tiếp.
+- Chưa quay video B5; thông báo cục bộ (không FCM); QUAN_LY không có UI mở Phòng/Ảnh (giữ 6 mục drawer).
+- Fixture SQL dùng cho test: xóa tạm/khôi phục bieu_gia khu 1; đổi suc_chua phòng 16 = 1 rồi trả lại 2.
+- Ảnh không dùng/không copy vào thư mục minh chứng: final_* (build trung gian 6.125.110), final2_* (build
+  trung gian 3DA0C962...), final2_b2_sau_khi_home_huy_giua_chung.png + final2_b2_sau_khi_mo_lai_upload_co_tiep_tuc.png
+  (test always_finish_activities bị loại), final2_b2_dang_tai_2_anh.png (chụp sau 500ms đã hoàn tất),
+  final3_b6_phong_dialog_moi.png (trùng byte ảnh lỗi rs24_b6_phong_loi_so_phong.png), final2_recents.png.
+- adb logcat -d -b crash: 0 dòng; main buffer không có FATAL EXCEPTION / Process: com.nhom555 /
+  WindowLeaked / RejectedExecutionException (kiểm tra lúc 02:56 local).
+- Minh chứng đợt này: 20 ảnh rs24_* + 2 log (log-kiem-tra-lai-dot2_24_12.txt, log-b2_huy_upload_24_12.txt);
+  nâng tổng thư mục lên 174 PNG + 17 log + release-info.txt.

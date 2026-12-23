@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -71,6 +72,8 @@ public class AnhPhongDialog {
     private int soAnh;
     private boolean dangTai;
     private boolean coThayDoi;
+    private volatile boolean daDong;
+    private volatile Call<AnhPhong> callDangChay;
     private AlertDialog dialog;
     private AnhPhongAdapter adapter;
     private TextView txtDemAnh;
@@ -128,7 +131,23 @@ public class AnhPhongDialog {
         return dialog != null && dialog.isShowing();
     }
 
+    /** Đóng hộp thoại và hủy vòng lặp tải ảnh (gọi khi Fragment/Activity bị hủy). */
+    public void dong() {
+        huyTaiLen();
+        if (dialog != null && dialog.isShowing()) {
+            try {
+                dialog.dismiss();
+            } catch (IllegalArgumentException ignored) {
+                // Cửa sổ đã bị hệ thống gỡ khi Activity bị hủy.
+            }
+        }
+    }
+
     public void show() {
+        if (executor.isShutdown()) {
+            return;
+        }
+        daDong = false;
         View v = LayoutInflater.from(activity).inflate(R.layout.dialog_anh_phong, null);
         RecyclerView rv = v.findViewById(R.id.rv_anh);
         txtDemAnh = v.findViewById(R.id.txt_dem_anh);
@@ -169,13 +188,24 @@ public class AnhPhongDialog {
                 .setView(v)
                 .setNegativeButton("Đóng", null)
                 .create();
-        dialog.setOnDismissListener(d -> executor.shutdown());
+        dialog.setOnDismissListener(d -> huyTaiLen());
         dialog.show();
         refreshUi();
     }
 
+    /** Hủy vòng lặp tải ảnh còn lại khi hộp thoại đóng hoặc Activity bị hủy. */
+    private void huyTaiLen() {
+        daDong = true;
+        Call<AnhPhong> call = callDangChay;
+        if (call != null) {
+            call.cancel();
+        }
+        executor.shutdownNow();
+        main.removeCallbacksAndMessages(null);
+    }
+
     private void refreshUi() {
-        if (dialog == null || !dialog.isShowing()) {
+        if (daDong || dialog == null || !dialog.isShowing()) {
             return;
         }
         adapter.capNhat(ds);
@@ -227,7 +257,7 @@ public class AnhPhongDialog {
 
     /** Gọi từ PhongFragment sau khi người dùng chọn ảnh bằng Photo Picker. */
     public void nhanAnhDaChon(List<Uri> uris) {
-        if (dangTai || !laChuTro) {
+        if (dangTai || !laChuTro || daDong || executor.isShutdown() || !conSong()) {
             return;
         }
         if (uris == null || uris.isEmpty()) {
@@ -260,103 +290,141 @@ public class AnhPhongDialog {
 
         final int tong = seXuLy.size();
         final int phongId = phong.id;
-        executor.execute(() -> {
-            int thanhCong = 0;
-            boolean hetPhien = false;
-            List<String> dsLoi = new ArrayList<>();
-            for (int i = 0; i < tong; i++) {
-                final int stt = i + 1;
-                final Uri uri = seXuLy.get(i);
-                final int phanTram = (int) (i * 100f / tong);
-                main.post(() -> {
-                    if (conSong()) {
-                        txtTienDo.setText("Đang xử lý ảnh " + stt + "/" + tong + "…");
-                        progressAnh.setProgress(phanTram);
+        try {
+            executor.execute(() -> {
+                int thanhCong = 0;
+                boolean hetPhien = false;
+                List<String> dsLoi = new ArrayList<>();
+                for (int i = 0; i < tong; i++) {
+                    if (daDong) {
+                        break;
                     }
-                });
-                try {
-                    NenAnh.KetQua kq = NenAnh.nen(activity, uri);
-                    if (kq.duLieu.length > NenAnh.KICH_THUOC_TOI_DA) {
-                        throw new NenAnh.LoiAnh("Ảnh sau khi nén vẫn vượt 5 MB.");
-                    }
-                    final String moTaNen = "Ảnh " + stt + ": nén " + kq.rong + "x" + kq.cao
-                            + " px, " + kb(kq.duLieu.length) + " (gốc " + kb(kq.kichThuocGoc)
-                            + "), JPEG " + kq.chatLuong + "%";
-                    main.post(() -> themLog(moTaNen));
+                    final int stt = i + 1;
+                    final Uri uri = seXuLy.get(i);
+                    final int phanTram = (int) (i * 100f / tong);
+                    main.post(() -> {
+                        if (!daDong && conSong()) {
+                            txtTienDo.setText("Đang xử lý ảnh " + stt + "/" + tong + "…");
+                            progressAnh.setProgress(phanTram);
+                        }
+                    });
+                    try {
+                        NenAnh.KetQua kq = NenAnh.nen(activity, uri);
+                        if (daDong) {
+                            break;
+                        }
+                        if (kq.duLieu.length > NenAnh.KICH_THUOC_TOI_DA) {
+                            throw new NenAnh.LoiAnh("Ảnh sau khi nén vẫn vượt 5 MB.");
+                        }
+                        final String moTaNen = "Ảnh " + stt + ": nén " + kq.rong + "x" + kq.cao
+                                + " px, " + kb(kq.duLieu.length) + " (gốc " + kb(kq.kichThuocGoc)
+                                + "), JPEG " + kq.chatLuong + "%";
+                        main.post(() -> themLog(moTaNen));
 
-                    RequestBody body = RequestBody.create(
-                            MediaType.parse("image/jpeg"), kq.duLieu);
-                    String ten = "anh_" + stt + "_" + System.currentTimeMillis() + ".jpg";
-                    MultipartBody.Part part = MultipartBody.Part.createFormData("anh", ten, body);
-                    Call<AnhPhong> call = ApiClient.get(activity).themAnhPhong(phongId, part);
-                    Response<AnhPhong> resp = call.execute();
-                    if (resp.isSuccessful()) {
-                        AnhPhong moi = resp.body();
-                        if (moi == null) {
-                            dsLoi.add("Ảnh " + stt + ": máy chủ không trả dữ liệu ảnh.");
-                            main.post(() -> themLog("Ảnh " + stt + ": lỗi - máy chủ không trả dữ liệu ảnh."));
+                        RequestBody body = RequestBody.create(
+                                MediaType.parse("image/jpeg"), kq.duLieu);
+                        String ten = "anh_" + stt + "_" + System.currentTimeMillis() + ".jpg";
+                        MultipartBody.Part part = MultipartBody.Part.createFormData("anh", ten, body);
+                        Call<AnhPhong> call = ApiClient.get(activity).themAnhPhong(phongId, part);
+                        Response<AnhPhong> resp;
+                        callDangChay = call;
+                        try {
+                            resp = call.execute();
+                        } finally {
+                            callDangChay = null;
+                        }
+                        if (resp.isSuccessful()) {
+                            AnhPhong moi = resp.body();
+                            if (moi == null) {
+                                dsLoi.add("Ảnh " + stt + ": máy chủ không trả dữ liệu ảnh.");
+                                main.post(() -> themLog("Ảnh " + stt + ": lỗi - máy chủ không trả dữ liệu ảnh."));
+                            } else {
+                                thanhCong++;
+                                if (daDong) {
+                                    break;
+                                }
+                                final String dong = "Ảnh " + stt + ": tải lên thành công (id=" + moi.id
+                                        + ", " + (moi.la_dai_dien ? "đại diện" : "ảnh phụ")
+                                        + ", tổng " + (moi.so_anh != null ? moi.so_anh : "?") + "/8)";
+                                final AnhPhong banSao = AnhPhongCache.saoChep(moi);
+                                main.post(() -> {
+                                    themLog(dong);
+                                    themAnhThanhCong(banSao);
+                                });
+                            }
                         } else {
-                            thanhCong++;
-                            final String dong = "Ảnh " + stt + ": tải lên thành công (id=" + moi.id
-                                    + ", " + (moi.la_dai_dien ? "đại diện" : "ảnh phụ")
-                                    + ", tổng " + (moi.so_anh != null ? moi.so_anh : "?") + "/8)";
-                            final AnhPhong banSao = AnhPhongCache.saoChep(moi);
-                            main.post(() -> {
-                                themLog(dong);
-                                themAnhThanhCong(banSao);
-                            });
+                            int ma = resp.code();
+                            String thongDiep = ApiCallback.docThongDiepLoi(resp);
+                            dsLoi.add("Ảnh " + stt + " (" + ma + "): " + thongDiep);
+                            final String dong = "Ảnh " + stt + ": LỖI " + ma + " - " + thongDiep;
+                            main.post(() -> themLog(dong));
+                            if (ma == 401) {
+                                main.post(() -> themLog("Phiên đăng nhập hết hạn, dừng tải ảnh."));
+                                hetPhien = true;
+                                break;
+                            }
+                            if (ma == 403) {
+                                main.post(() -> themLog("Lỗi 403: tài khoản không có quyền thêm ảnh, dừng tải."));
+                                break;
+                            }
                         }
-                    } else {
-                        int ma = resp.code();
-                        String thongDiep = ApiCallback.docThongDiepLoi(resp);
-                        dsLoi.add("Ảnh " + stt + " (" + ma + "): " + thongDiep);
-                        final String dong = "Ảnh " + stt + ": LỖI " + ma + " - " + thongDiep;
-                        main.post(() -> themLog(dong));
-                        if (ma == 401) {
-                            main.post(() -> themLog("Phiên đăng nhập hết hạn, dừng tải ảnh."));
-                            hetPhien = true;
+                    } catch (NenAnh.LoiAnh e) {
+                        if (daDong) {
                             break;
                         }
-                        if (ma == 403) {
-                            main.post(() -> themLog("Lỗi 403: tài khoản không có quyền thêm ảnh, dừng tải."));
+                        String msg = e.getMessage() == null ? "Ảnh không hợp lệ." : e.getMessage();
+                        dsLoi.add("Ảnh " + stt + ": " + msg);
+                        main.post(() -> themLog("Ảnh " + stt + ": " + msg));
+                    } catch (IOException e) {
+                        if (daDong) {
                             break;
                         }
+                        String msg = "Không kết nối được máy chủ.";
+                        dsLoi.add("Ảnh " + stt + ": " + msg);
+                        main.post(() -> themLog("Ảnh " + stt + ": " + msg));
+                    } catch (RuntimeException e) {
+                        if (daDong) {
+                            break;
+                        }
+                        String msg = "Không xử lý được ảnh (" + e.getClass().getSimpleName() + ").";
+                        dsLoi.add("Ảnh " + stt + ": " + msg);
+                        main.post(() -> themLog("Ảnh " + stt + ": " + msg));
                     }
-                } catch (NenAnh.LoiAnh e) {
-                    String msg = e.getMessage() == null ? "Ảnh không hợp lệ." : e.getMessage();
-                    dsLoi.add("Ảnh " + stt + ": " + msg);
-                    main.post(() -> themLog("Ảnh " + stt + ": " + msg));
-                } catch (IOException e) {
-                    String msg = "Không kết nối được máy chủ.";
-                    dsLoi.add("Ảnh " + stt + ": " + msg);
-                    main.post(() -> themLog("Ảnh " + stt + ": " + msg));
-                } catch (RuntimeException e) {
-                    String msg = "Không xử lý được ảnh (" + e.getClass().getSimpleName() + ").";
-                    dsLoi.add("Ảnh " + stt + ": " + msg);
-                    main.post(() -> themLog("Ảnh " + stt + ": " + msg));
+                    if (daDong) {
+                        break;
+                    }
+                    final int xong = (int) ((i + 1) * 100f / tong);
+                    main.post(() -> {
+                        if (!daDong && conSong()) {
+                            progressAnh.setProgress(xong);
+                        }
+                    });
                 }
-                final int xong = (int) ((i + 1) * 100f / tong);
+                final int tc = thanhCong;
+                final boolean hetPhienCuoi = hetPhien;
+                final List<String> loi = new ArrayList<>(dsLoi);
                 main.post(() -> {
-                    if (conSong()) {
-                        progressAnh.setProgress(xong);
+                    if (daDong) {
+                        dangTai = false;
+                        if (tc > 0) {
+                            khiThayDoi.run();
+                        }
+                        return;
+                    }
+                    if (hetPhienCuoi) {
+                        ketThucTaiHetPhien();
+                    } else {
+                        ketThucTai(tc, tong, loi);
                     }
                 });
-            }
-            final int tc = thanhCong;
-            final boolean hetPhienCuoi = hetPhien;
-            final List<String> loi = new ArrayList<>(dsLoi);
-            main.post(() -> {
-                if (hetPhienCuoi) {
-                    ketThucTaiHetPhien();
-                } else {
-                    ketThucTai(tc, tong, loi);
-                }
             });
-        });
+        } catch (RejectedExecutionException e) {
+            dangTai = false;
+        }
     }
 
     private void themAnhThanhCong(AnhPhong moi) {
-        if (!conSong()) {
+        if (daDong || !conSong()) {
             return;
         }
         if (moi.la_dai_dien) {
@@ -391,6 +459,9 @@ public class AnhPhongDialog {
     /** Dừng tải ảnh giữa chừng khi backend trả 401: đưa về đăng nhập, không hiện hộp thoại kết quả. */
     private void ketThucTaiHetPhien() {
         dangTai = false;
+        if (daDong) {
+            return;
+        }
         if (dialog != null && dialog.isShowing()) {
             dialog.setCancelable(true);
             dialog.setCanceledOnTouchOutside(true);
@@ -545,7 +616,7 @@ public class AnhPhongDialog {
     }
 
     private void baoLoi(String thongDiep) {
-        if (!conSong() || thongDiep == null) {
+        if (daDong || !conSong() || thongDiep == null) {
             return;
         }
         Toast.makeText(activity, thongDiep, Toast.LENGTH_LONG).show();
@@ -553,7 +624,7 @@ public class AnhPhongDialog {
     }
 
     private void themLog(String dong) {
-        if (!conSong() || txtLog == null) {
+        if (daDong || !conSong() || txtLog == null) {
             return;
         }
         CharSequence cu = txtLog.getText();

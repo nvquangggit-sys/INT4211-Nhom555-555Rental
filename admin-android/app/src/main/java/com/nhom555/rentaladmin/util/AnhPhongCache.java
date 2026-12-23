@@ -13,10 +13,11 @@ import java.util.Map;
 /**
  * Cache tạm danh sách ảnh phòng trong phiên làm việc, khóa theo userId + phòng.
  *
- * Lý do: backend hiện chưa có API trả danh sách ảnh phòng (GET /phong/:id không kèm
- * anh_phong), nên nếu chỉ dựa vào phong.anh_url thì sau khi tải lên/xóa/đặt đại diện
- * không thể hiển thị đủ ảnh hiện có. Cache này giữ các ảnh vừa thao tác trong phiên;
- * khi đăng xuất sẽ xóa sạch (TokenStore.dangXuat gọi xoaTatCa).
+ * Từ backend main e0183c1, GET /phong/:id đã trả kèm anh_phong (tối đa 8 ảnh)
+ * nên nguồn dữ liệu chính là phản hồi backend. Cache này chỉ là dự phòng và giữ
+ * các ảnh vừa thao tác trong phiên (tải lên/xóa/đặt đại diện) để hiển thị ngay
+ * mà không phải chờ tải lại chi tiết phòng; khi đăng xuất sẽ xóa sạch
+ * (TokenStore.dangXuat gọi xoaTatCa).
  */
 public final class AnhPhongCache {
 

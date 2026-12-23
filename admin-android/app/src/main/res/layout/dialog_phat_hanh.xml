@@ -48,4 +48,13 @@
         android:text="Hệ thống bỏ qua phòng đã có hóa đơn hoặc chưa ghi chỉ số, và trả về danh sách cảnh báo điện bất thường."
         android:textColor="@color/text_secondary"
         android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/txt_loi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/danger"
+        android:textSize="13sp"
+        android:visibility="gone" />
 </LinearLayout>

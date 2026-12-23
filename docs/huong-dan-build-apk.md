@@ -48,11 +48,13 @@ cd admin-android
 .\gradlew.bat clean assembleRelease
 ```
 
-APK: `app/build/outputs/apk/release/app-release.apk`. Bản v1.1.0 hiện tại đã **build lại ngày 23/12/2026** sau khi rà soát/sửa sạn code,
-kích thước **6.122.450 bytes**, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`
+APK: `app/build/outputs/apk/release/app-release.apk`. Bản v1.1.0 hiện tại đã **build lại lần 3 ngày 24/12/2026** sau khi rà soát/sửa sạn đợt 2
+(15 file code/layout), kích thước **6.125.502 bytes**, SHA-256 `3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13`
 (`aapt2` badging: `versionCode=2 versionName=1.1.0`), đã sao chép thành `admin-android/releases/555Rental-Admin-v1.1.0.apk`.
-Bản build lần đầu 22/12/2026 (6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`)
-đã được thay thế nhưng vẫn ghi lại trong `docs/minh-chung/cai-tien-admin/release-info.txt` để đối chiếu.
+Các bản trước đều cùng version/chữ ký và đã được thay thế (vẫn ghi lại trong `docs/minh-chung/cai-tien-admin/release-info.txt` để đối chiếu):
+bản 23/12/2026 (6.122.450 bytes, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`) và bản build lần đầu 22/12/2026
+(6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`). Trong đợt build 24/12 có 2 bản trung gian
+không dùng làm minh chứng: `6.125.110` bytes / `0A1955F1…` và `6.125.482` bytes / `3DA0C962…F545906`.
 
 > Khóa ký và mật khẩu **không nằm trong repo**. Mỗi người tự tạo khóa và điền mật khẩu riêng vào `keystore.properties` (đã gitignore); khi triển khai thật, dùng biến môi trường hoặc `~/.gradle/gradle.properties`.
 >
@@ -124,7 +126,7 @@ Chứng chỉ hiện tại (khóa mới sau khi thay khóa) có SHA-256 `50a8f12
 
 | APK trong `admin-android/releases/` | Kích thước | SHA-256 | Ghi chú |
 |---|---|---|---|
-| `555Rental-Admin-v1.1.0.apk` | 6.122.450 bytes | `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E` | Bản hiện tại, `versionCode 2`, `versionName 1.1.0` (build lại 23/12/2026 sau rà soát; thay bản 22/12 `6.121.494` bytes, `A33738C4…A465`) |
+| `555Rental-Admin-v1.1.0.apk` | 6.125.502 bytes | `3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13` | Bản hiện tại, `versionCode 2`, `versionName 1.1.0` (build lại lần 3 ngày 24/12/2026 sau rà soát/sửa sạn đợt 2; thay bản 23/12 `6.122.450` bytes, `8A239FAB…198E` và bản 22/12 `6.121.494` bytes, `A33738C4…A465`) |
 | `555Rental-Admin-v1.0.0.apk` | 6.068.453 bytes | `3E679685988D1D464FBE55DFF9777119DABE53A6EED3C6FBED3C827EB1E0E11B` | Bản cũ (build lại 18/12/2026), vẫn giữ để đối chiếu |
 
 Chi tiết kiểm chứng chữ ký, badging và cài đặt trên emulator nằm trong

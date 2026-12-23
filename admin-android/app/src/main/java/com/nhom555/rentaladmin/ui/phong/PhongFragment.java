@@ -9,6 +9,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -222,10 +223,12 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
         EditText edDienTich = v.findViewById(R.id.ed_dien_tich);
         EditText edGiaThue = v.findViewById(R.id.ed_gia_thue);
         EditText edSucChua = v.findViewById(R.id.ed_suc_chua);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
 
-        String[] tenKhu = new String[dsKhu.size()];
-        for (int i = 0; i < dsKhu.size(); i++) {
-            tenKhu[i] = dsKhu.get(i).ten;
+        final List<KhuTro> dsKhuDialog = new ArrayList<>(dsKhu);
+        String[] tenKhu = new String[dsKhuDialog.size()];
+        for (int i = 0; i < dsKhuDialog.size(); i++) {
+            tenKhu[i] = dsKhuDialog.get(i).ten;
         }
         spKhuDialog.setAdapter(mau(tenKhu));
         spTrangThaiDialog.setAdapter(mau(TrangThai.dsTrangThaiPhong()));
@@ -233,8 +236,8 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
 
         boolean taoMoi = phong == null;
         if (!taoMoi) {
-            for (int i = 0; i < dsKhu.size(); i++) {
-                if (dsKhu.get(i).id == phong.khu_tro_id) {
+            for (int i = 0; i < dsKhuDialog.size(); i++) {
+                if (dsKhuDialog.get(i).id == phong.khu_tro_id) {
                     spKhuDialog.setSelection(i);
                     break;
                 }
@@ -268,6 +271,7 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
                     oDienTich.setError(null);
                     oGiaThue.setError(null);
                     oSucChua.setError(null);
+                    txtLoi.setVisibility(View.GONE);
 
                     String soPhong = chuoi(edSoPhong);
                     boolean hopLe = true;
@@ -293,9 +297,15 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
                     if (!hopLe) {
                         return;
                     }
+                    int vtKhu = spKhuDialog.getSelectedItemPosition();
+                    if (vtKhu < 0 || vtKhu >= dsKhuDialog.size()) {
+                        txtLoi.setText("Vui lòng chọn khu trọ.");
+                        txtLoi.setVisibility(View.VISIBLE);
+                        return;
+                    }
 
                     YeuCauPhong body = new YeuCauPhong();
-                    body.khu_tro_id = dsKhu.get(spKhuDialog.getSelectedItemPosition()).id;
+                    body.khu_tro_id = dsKhuDialog.get(vtKhu).id;
                     body.so_phong = soPhong;
                     body.dien_tich = dienTich;
                     body.gia_thue = giaThue;
@@ -319,9 +329,18 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
 
                                     @Override
                                     public void khiLoi(String thongDiep, int maHttp) {
+                                        khiLoi(thongDiep, maHttp, null);
+                                    }
+
+                                    @Override
+                                    public void khiLoi(String thongDiep, int maHttp, String truong) {
                                         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                                 .setEnabled(true);
-                                        oSoPhong.setError(thongDiep);
+                                        if (!ganLoiPhong(truong, thongDiep,
+                                                oSoPhong, oDienTich, oGiaThue, oSucChua)) {
+                                            txtLoi.setText(thongDiep);
+                                            txtLoi.setVisibility(View.VISIBLE);
+                                        }
                                     }
 
                                     @Override
@@ -343,9 +362,18 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
 
                                     @Override
                                     public void khiLoi(String thongDiep, int maHttp) {
+                                        khiLoi(thongDiep, maHttp, null);
+                                    }
+
+                                    @Override
+                                    public void khiLoi(String thongDiep, int maHttp, String truong) {
                                         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                                 .setEnabled(true);
-                                        oSoPhong.setError(thongDiep);
+                                        if (!ganLoiPhong(truong, thongDiep,
+                                                oSoPhong, oDienTich, oGiaThue, oSucChua)) {
+                                            txtLoi.setText(thongDiep);
+                                            txtLoi.setVisibility(View.VISIBLE);
+                                        }
                                     }
 
                                     @Override
@@ -358,6 +386,48 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
                     }
                 }));
         dialog.show();
+    }
+
+    /** Tô đỏ đúng ô của hộp thoại phòng theo trường backend báo hoặc đầu thông điệp 400. */
+    private static boolean ganLoiPhong(String truong, String thongDiep,
+                                       TextInputLayout oSoPhong, TextInputLayout oDienTich,
+                                       TextInputLayout oGiaThue, TextInputLayout oSucChua) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(java.util.Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        if (t.contains("sophong")) {
+            oSoPhong.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("dientich")) {
+            oDienTich.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("giathue")) {
+            oGiaThue.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("succhua")) {
+            oSucChua.setError(thongDiep);
+            return true;
+        }
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(java.util.Locale.ROOT);
+        if (msg.startsWith("số phòng")) {
+            oSoPhong.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("diện tích")) {
+            oDienTich.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("giá thuê")) {
+            oGiaThue.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("sức chứa")) {
+            oSucChua.setError(thongDiep);
+            return true;
+        }
+        return false;
     }
 
     private static String chuoi(EditText ed) {
@@ -444,6 +514,15 @@ public class PhongFragment extends Fragment implements PhongAdapter.ThaoTac, Anh
                     }
                 });
         anhDialog.show();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (anhDialog != null) {
+            anhDialog.dong();
+            anhDialog = null;
+        }
+        super.onDestroyView();
     }
 
     @Override

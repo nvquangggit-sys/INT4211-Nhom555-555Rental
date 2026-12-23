@@ -1,0 +1,86 @@
+# Log B2 - Upload ảnh phòng bình thường & hủy upload giữa chừng trên APK cuối - 24/12/2026
+
+Người thực hiện: Trần Phước Vinh (B - 231A290104) - phần App Admin (admin-android)
+Thời điểm (local): 2026-12-24 02:33 - 02:56 | UTC: 2026-12-23T19:33Z - 19:56Z
+Thiết bị: emulator AVD Pixel_6 - Android 15 (API 35): ro.product.model=sdk_gphone64_x86_64, ro.build.version.release=15,
+  ro.build.version.sdk=35, ro.product.cpu.abi=x86_64, 1080x2400 @420 dpi - KHÔNG phải điện thoại thật
+APK: com.nhom555.rentaladmin versionName=1.1.0 versionCode=2 (minSdk=24, targetSdk=37)
+  admin-android/releases/555Rental-Admin-v1.1.0.apk - 6.125.502 bytes
+  SHA-256 3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13
+  Ký v2 bằng chứng thư Admin: CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN
+  SHA-256 chứng thư 50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c (giống v1.0.0)
+  Cài lại trên emulator lúc 02:38:19 (dumpsys package lastUpdateTime=2026-12-24 02:38:18)
+Backend: local PGlite trong RAM dựng từ backend main e0183c1 (schema.sql + seed.sql), app trỏ http://10.0.2.2:3000/
+  - KHÔNG phải Render production.
+  - Mục 1 (upload bình thường): backend PID 14212 (pglite-final2.out.log), fresh seed lúc 19:33:25Z.
+  - Mục 2 (hủy upload): backend PID 25400 (pglite-cancel2.out.log), fresh seed lúc 19:43:22Z, wrapper local bật
+    UPLOAD_DELAY_MS=2000 (chỉ trễ 2 giây POST /phong/:id/anh trong wrapper đặt ngoài repo; không sửa backend repo);
+    FORCE_401_UPLOAD=false.
+
+## 1. Upload bình thường 2 ảnh (backend PID 14212, fresh seed 19:33:25Z)
+
+- Mở Phòng, lọc 101, mở Phòng 101 -> Ảnh phòng: dialog "1/8 ảnh", nút "THÊM ẢNH (7)"
+  (rs24_b2_dialog_anh_truoc_upload.png).
+- Bấm THÊM ẢNH -> Photo Picker hệ thống (rs24_b2_photo_picker_mo.png); chọn ảnh "ANH 1" + "ANH 2" -> nút "Add (2)"
+  (rs24_b2_photo_picker_da_chon_2_anh.png).
+- Bấm Add lúc 02:39:43 local: app nén ảnh 800x600 JPEG 82% (18 KB từ 27 KB; 18 KB từ 25 KB).
+- Backend log:
+    2026-12-23T19:39:43.201Z [req] POST /phong/1/anh -> 201 (20ms)
+    2026-12-23T19:39:43.297Z [req] GET /uploads/phong/1798054783193-9def7eb1-4c0a-4da1-8f32-e46ae267e31f.jpg -> 200 (4ms)
+    2026-12-23T19:39:43.449Z [req] POST /phong/1/anh -> 201 (15ms)
+    2026-12-23T19:39:43.470Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (5ms)
+    2026-12-23T19:39:43.534Z [req] GET /uploads/phong/1798054783445-2a632fad-b16a-45ff-9e6f-757d46a56c25.jpg -> 200 (1ms)
+- DB anh_phong phòng 1 sau đó: id 1 (seed, la_dai_dien=true) + id 61, 62 (la_dai_dien=false).
+- Kết quả UI: dialog "Đã tải lên 2/2 ảnh." và log trong dialog "Hoàn tất: 2/2 ảnh tải lên thành công", nền dialog
+  "3/8 ảnh", nút "THÊM ẢNH (5)" (rs24_b2_ket_qua_tai_2_anh.png).
+- Ghi chú trung thực: ảnh temp final2_b2_dang_tai_2_anh.png (chụp sau khi bấm Add ~500ms) thực tế đã ở trạng thái hoàn tất
+  do backend local quá nhanh -> KHÔNG dùng làm ảnh "đang tải", không copy vào thư mục minh chứng.
+
+## 2. Hủy upload giữa chừng khi Activity bị hủy (backend PID 25400, UPLOAD_DELAY_MS=2000)
+
+- Khởi động lại backend fresh seed lúc 19:43:22Z (PID 25400, wrapper local trễ 2 giây cho POST /phong/:id/anh).
+- Force-stop app, mở lại, đăng nhập chutro, mở Phòng 101 -> Ảnh phòng: "1/8 ảnh", "THÊM ẢNH (7)".
+- Bấm THÊM ẢNH -> Photo Picker, chọn 5 ảnh "ANH 1".."ANH 5" -> nút "Add (5)"
+  (rs24_b2_chon_5_anh_truoc_khi_doi_cau_hinh.png).
+- Bấm Add lúc 02:44:09.715; khi request upload đang trong 2 giây trễ của wrapper, lúc 02:44:10.466 chạy
+  "adb shell cmd uimode night yes" (đổi Dark theme; MainActivity không khai báo configChanges cho uiMode nên
+  Activity bị hủy/tạo lại).
+- Backend log (19:44Z):
+    2026-12-23T19:44:09.681Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+    2026-12-23T19:44:09.843Z [req] GET /thong-bao/khong-doc -> 200 (5ms)
+    2026-12-23T19:44:10.699Z [req] GET /khu-tro -> 200 (4ms)
+    2026-12-23T19:44:10.724Z [req] GET /thong-bao/khong-doc -> 200 (6ms)
+    2026-12-23T19:44:10.830Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (3ms)
+    2026-12-23T19:44:10.873Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (3ms)
+    2026-12-23T19:44:10.931Z [req] GET /thong-bao/khong-doc -> 200 (5ms)
+    2026-12-23T19:44:12.034Z [delay 2000ms] chuyen tiep POST /phong/1/anh
+  (sau đó không có request POST /phong/1/anh / 400 / 409 nào tiếp theo trong log)
+- Kết quả: chỉ ảnh đầu tiên được chuyển tiếp tới backend và ghi anh_phong id=61 (url
+  http://10.0.2.2:3000/uploads/phong/1798055052043-c67b2bb9-f4ca-44a8-86e2-63c6f6889cec.jpg, la_dai_dien=false,
+  thu_tu=2); 4 ảnh còn lại KHÔNG gửi. PhongFragment.onDestroyView() -> AnhPhongDialog.dong() -> huyTaiLen() hủy
+  vòng lặp upload khi Fragment/Activity bị hủy.
+- Ghi chú trung thực: ảnh đầu tiên đã kịp tới server/ghi DB trước khi lệnh đổi ui mode có hiệu lực (1 ảnh lọt
+  lưới), không phải "0 ảnh lọt lưới"; 4 ảnh sau bị hủy. Độ trễ 2 giây chỉ nằm trong wrapper local để test race,
+  không sửa backend.
+- Sau 6 giây: UI ở danh sách Phòng (Activity mới), không còn dialog upload cũ
+  (rs24_b2_sau_khi_doi_ui_mode_huy_upload.png). Chờ > 10 giây, query DB phòng 1 vẫn đúng 2 ảnh (id 1 seed + id 61),
+  không tăng thêm.
+- Mở lại Phòng 101 -> Ảnh phòng: dialog "2/8 ảnh", nút "THÊM ẢNH (6)", không còn trạng thái "Đang xử lý"
+  (rs24_b2_sau_khi_huy_mo_lai_dialog_2_anh.png); DB phòng 1 vẫn id 1 (đại diện) + id 61.
+- adb logcat -d -b crash rỗng (0 dòng); main buffer không có FATAL EXCEPTION / WindowLeaked /
+  RejectedExecutionException (kiểm tra lúc 02:56 local).
+- Test phụ bị loại (KHÔNG dùng minh chứng, không copy ảnh): thử lúc 02:41 với
+  "settings put global always_finish_activities 1" + Home -> Activity chỉ bị STOPPED (không destroy), tiến trình
+  bị freeze giữa upload; backend nhận 3 ảnh id 61-63 và khi mở lại dialog kẹt "Đang xử lý ảnh 3/5..." -> không
+  chứng minh được hủy upload; đã khôi phục always_finish_activities=0 và cmd uimode night no.
+- Ảnh không dùng/không copy: final2_b2_dang_tai_2_anh.png (đã hoàn tất khi chụp), final2_b2_sau_khi_home_huy_giua_chung.png
+  + final2_b2_sau_khi_mo_lai_upload_co_tiep_tuc.png (test always_finish_activities bị loại), final2_recents.png.
+
+## 3. Ảnh minh chứng của mục này (20 ảnh rs24_* trong docs/minh-chung/cai-tien-admin/)
+
+- B2 upload bình thường: rs24_b2_dialog_anh_truoc_upload.png, rs24_b2_photo_picker_mo.png,
+  rs24_b2_photo_picker_da_chon_2_anh.png, rs24_b2_ket_qua_tai_2_anh.png.
+- B2 hủy upload: rs24_b2_chon_5_anh_truoc_khi_doi_cau_hinh.png,
+  rs24_b2_sau_khi_doi_ui_mode_huy_upload.png, rs24_b2_sau_khi_huy_mo_lai_dialog_2_anh.png.
+- Các mục test lại khác trên cùng APK cuối (Hóa đơn, Hợp đồng, Phòng, Khu trọ, Lịch xem, Lưu trú, Báo chấm dứt):
+  13 ảnh rs24_* còn lại, chi tiết trong log-kiem-tra-lai-dot2_24_12.txt.

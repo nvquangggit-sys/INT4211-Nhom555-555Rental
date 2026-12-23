@@ -260,10 +260,18 @@ public class LichXemFragment extends Fragment implements LichXemAdapter.ThaoTac 
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
+                                    khiLoi(thongDiep, maHttp, null);
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp, String truong) {
                                     if (!conSong()) {
                                         return;
                                     }
                                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                                    if (maHttp == 400 && ganLoiGhiChu(truong, thongDiep, oGhiChu)) {
+                                        return;
+                                    }
                                     txtLoi.setText(thongDiep);
                                     txtLoi.setVisibility(View.VISIBLE);
                                     if (maHttp == 409) {
@@ -284,5 +292,17 @@ public class LichXemFragment extends Fragment implements LichXemAdapter.ThaoTac 
                             });
                 }));
         dialog.show();
+    }
+
+    /** Lỗi 400 thuộc trường ghi chú thì tô đỏ ô ghi chú; còn lại hiện ở txtLoi. */
+    private static boolean ganLoiGhiChu(String truong, String thongDiep, TextInputLayout oGhiChu) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(java.util.Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("ghichu") || msg.startsWith("ghi chú") || msg.startsWith("thiếu ghi chú")) {
+            oGhiChu.setError(thongDiep);
+            return true;
+        }
+        return false;
     }
 }

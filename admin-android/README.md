@@ -8,13 +8,14 @@
 - Gọi API backend qua Retrofit; token lưu `SharedPreferences`, tự đăng xuất khi `401`.
 - APK đã build sẵn:
   - `releases/555Rental-Admin-v1.1.0.apk` – **bản hiện tại** (`versionName 1.1.0`, `versionCode 2`),
-    6.122.450 bytes, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`,
+    6.125.502 bytes, SHA-256 `3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13`,
     ký bằng keystore Admin hiện có (chứng thư SHA-256 `50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c`, giống v1.0.0).
-    Bản này **build lại ngày 23/12/2026** sau khi rà soát/sửa sạn code, thay bản build 22/12/2026
+    Bản này **build lại lần 3 ngày 24/12/2026** sau rà soát/sửa sạn đợt 2, thay bản build lại 23/12/2026
+    (6.122.450 bytes, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`) và bản build 22/12/2026
     (6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`; xem `docs/minh-chung/cai-tien-admin/release-info.txt`).
   - `releases/555Rental-Admin-v1.0.0.apk` – bản cũ (6.068.453 bytes), vẫn giữ trong repo.
 
-## Cập nhật v1.1.0 – phần cải tiến B1–B11 (22/12/2026, rà soát lại 23/12/2026)
+## Cập nhật v1.1.0 – phần cải tiến B1–B11 (22/12/2026, rà soát lại 23/12/2026 và 24/12/2026)
 
 - **Lưu trú (B1/B2):** thêm màn `LuuTruFragment` + model `LuuTru`, `YeuCauDuyetLuuTru`; danh sách có lọc theo khu,
   trạng thái và hình thức (Hộ gia đình / Ở ghép). Duyệt cả nhóm `GIA_DINH` hoặc duyệt riêng từng người `O_GHEP`;
@@ -40,13 +41,24 @@
   `Thanh toán`, `Báo cáo`); drawer còn 6 mục: **Lưu trú, Ghi chỉ số, Sự cố, Lịch xem phòng, Địa chỉ API, Đăng xuất**.
   Đây chỉ là lớp bảo vệ giao diện, backend vẫn chặn quyền thật bằng `403`.
 - **Release (B11):** tăng `versionCode 2` / `versionName 1.1.0`, build `assembleRelease`, ký bằng keystore hiện có,
-  cài và kiểm thử thật trên emulator Pixel 6 (Android 15 API 35). Build lại lần 2 ngày 23/12/2026 sau rà soát (cùng version/signature).
+  cài và kiểm thử thật trên emulator Pixel 6 (Android 15 API 35). Build lại lần 2 ngày 23/12/2026 và lần 3 ngày 24/12/2026 sau rà soát (cùng version/signature).
 - **Rà soát 23/12/2026 (sạn đã sửa):** `HopDongAdapter` ưu tiên `so_ngay_toi_mong_ket_thuc` khi xét “đến ngày bàn giao”;
   `HopDongFragment` chống bấm trùng `banGiao` và gọi lại `khiMatKetNoi` cho `moHopThoaiTao`/`giaHan`; `PhongFragment` thêm `khiMatKetNoi`
   cho `taoPhong`/`suaPhong`; `ThongBaoActivity` đếm chưa đọc theo server (`soChuaDoc`) sau “ĐỌC TẤT CẢ”; `AnhPhongDialog` xử lý `401`
   khi upload (dừng tải, gọi `PhienDangNhap.hetHan()`); `NenAnh` đọc `width`/`height` trước `recycle()`; `KhuTroFragment` + `dialog_khu_tro.xml`
   thêm `o_tien_ich` (ẩn khi mở dialog Biểu giá), map lỗi `400` theo `truong`/đầu thông điệp để chỉ đúng ô lỗi, thêm `khiMatKetNoi`.
   Đã build lại, cài lại release và smoke các màn chính (ghi trong `docs/minh-chung/cai-tien-admin/log-kiem-tra-lai_23_12.txt`).
+- **Rà soát đợt 2 ngày 24/12/2026 (sạn đã sửa, 15 file code/layout + build lại APK release lần 3 `6.125.502` bytes / `3D18659C…DBD13`):**
+  `AnhPhongDialog` thêm `dong()` (gọi `huyTaiLen()` + `dismiss()` an toàn, bắt `IllegalArgumentException`, cờ `daDong`, bắt
+  `RejectedExecutionException`, callback `khiThayDoi` chỉ cập nhật khi dialog còn hiệu lực) và `PhongFragment.onDestroyView()` gọi
+  `anhDialog.dong(); anhDialog = null;` để hủy upload khi Fragment/Activity bị hủy; `HopDongFragment`/`KhuTroFragment`/`PhongFragment`/
+  `HoaDonFragment`/`LichXemFragment`/`LuuTruFragment` map lỗi `400` đúng trường (`ganLoi*`) + fallback inline, clear lỗi trước khi submit,
+  guard spinner, snapshot danh sách (phân biệt đang tải/đã tải/lỗi với rỗng thật); bỏ `android:maxLength` ở `dialog_cham_dut.xml`,
+  `dialog_tu_choi_luu_tru.xml`, `dialog_cap_nhat_lich_xem.xml` (vẫn giữ `counterMaxLength=500`) và bỏ `android:maxLength="80"` ở
+  `dialog_khu_tro.xml` (`ed_khu_vuc`, vẫn giữ `counterMaxLength=80`) để chạm được nhánh validate local; thêm `TextView id=txt_loi` vào
+  `dialog_hop_dong.xml`, `dialog_phong.xml`, `dialog_phat_hanh.xml`, `dialog_khu_tro.xml`; cập nhật comment `AnhPhongCache`.
+  Đã test lại trên APK cuối (emulator AVD `Pixel_6` Android 15 API 35, backend local `main` e0183c1): 20 ảnh `rs24_*`,
+  `docs/minh-chung/cai-tien-admin/log-kiem-tra-lai-dot2_24_12.txt`, `log-b2_huy_upload_24_12.txt`.
 
 ### Giới hạn / phụ thuộc backend đã ghi nhận
 
@@ -86,9 +98,9 @@ và đổi địa chỉ API.
 
 ## Minh chứng và báo cáo
 
-- Báo cáo kiểm thử phần cải tiến B1–B11 (22/12/2026, cập nhật rà soát 23/12/2026 và rebase/test lại 24/12/2026):
+- Báo cáo kiểm thử phần cải tiến B1–B11 (22/12/2026, cập nhật rà soát 23/12/2026, rebase/test lại 24/12/2026 và rà soát sạn đợt 2 + build lại APK cuối 24/12/2026):
   [`../docs/bao-cao-cai-tien-admin.md`](../docs/bao-cao-cai-tien-admin.md)
-- Minh chứng chi tiết (154 PNG + 15 log + `release-info.txt`):
+- Minh chứng chi tiết (174 PNG + 17 log + `release-info.txt`):
   [`../docs/minh-chung/cai-tien-admin/README.md`](../docs/minh-chung/cai-tien-admin/README.md)
 - Ảnh/video demo cũ và ghi chú đính chính thiết bị emulator:
   [`../docs/minh-chung/README.md`](../docs/minh-chung/README.md)

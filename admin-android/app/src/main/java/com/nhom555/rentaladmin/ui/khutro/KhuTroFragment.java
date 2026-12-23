@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -119,6 +120,7 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
         EditText edGiaNuoc = v.findViewById(R.id.ed_gia_nuoc);
         EditText edPhiRac = v.findViewById(R.id.ed_phi_rac);
         EditText edPhiGuiXe = v.findViewById(R.id.ed_phi_gui_xe);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
 
         boolean taoMoi = khu == null;
         v.findViewById(R.id.nhan_bieu_gia).setVisibility(taoMoi ? View.VISIBLE : View.GONE);
@@ -155,6 +157,7 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                     oGiaNuoc.setError(null);
                     oPhiRac.setError(null);
                     oPhiGuiXe.setError(null);
+                    txtLoi.setVisibility(View.GONE);
 
                     String ten = chuoi(edTen);
                     String diaChi = chuoi(edDiaChi);
@@ -240,7 +243,8 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                                                 .setEnabled(true);
                                         if (!ganLoiTheoTruong(truong, thongDiep, oTen, oDiaChi, oPhuongXa,
                                                 oKhuVuc, oTienIch, oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe)) {
-                                            GiaoDien.snack(requireView(), thongDiep);
+                                            txtLoi.setText(thongDiep);
+                                            txtLoi.setVisibility(View.VISIBLE);
                                         }
                                     }
 
@@ -267,7 +271,8 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                                                 .setEnabled(true);
                                         if (!ganLoiTheoTruong(truong, thongDiep, oTen, oDiaChi, oPhuongXa,
                                                 oKhuVuc, oTienIch, oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe)) {
-                                            GiaoDien.snack(requireView(), thongDiep);
+                                            txtLoi.setText(thongDiep);
+                                            txtLoi.setVisibility(View.VISIBLE);
                                         }
                                     }
 
@@ -434,6 +439,7 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
         EditText edGiaNuoc = v.findViewById(R.id.ed_gia_nuoc);
         EditText edPhiRac = v.findViewById(R.id.ed_phi_rac);
         EditText edPhiGuiXe = v.findViewById(R.id.ed_phi_gui_xe);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
         edGiaDien.setText(String.valueOf(khu.gia_dien == null ? 0 : khu.gia_dien));
         edGiaNuoc.setText(String.valueOf(khu.gia_nuoc == null ? 0 : khu.gia_nuoc));
         edPhiRac.setText(String.valueOf(khu.phi_rac == null ? 0 : khu.phi_rac));
@@ -447,6 +453,11 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(x -> {
+                    oGiaDien.setError(null);
+                    oGiaNuoc.setError(null);
+                    oPhiRac.setError(null);
+                    oPhiGuiXe.setError(null);
+                    txtLoi.setVisibility(View.GONE);
                     Integer giaDien = so(edGiaDien);
                     Integer giaNuoc = so(edGiaNuoc);
                     Integer phiRac = so(edPhiRac);
@@ -484,9 +495,18 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
+                                    khiLoi(thongDiep, maHttp, null);
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp, String truong) {
                                     dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
-                                    oGiaDien.setError(thongDiep);
+                                    if (!ganLoiBieuGia(truong, thongDiep,
+                                            oGiaDien, oGiaNuoc, oPhiRac, oPhiGuiXe)) {
+                                        txtLoi.setText(thongDiep);
+                                        txtLoi.setVisibility(View.VISIBLE);
+                                    }
                                 }
 
                                 @Override
@@ -498,5 +518,47 @@ public class KhuTroFragment extends Fragment implements KhuTroAdapter.ThaoTac {
                             });
                 }));
         dialog.show();
+    }
+
+    /** Tô đỏ đúng ô biểu giá theo trường backend báo hoặc đầu thông điệp 400. */
+    private static boolean ganLoiBieuGia(String truong, String thongDiep,
+                                         TextInputLayout oGiaDien, TextInputLayout oGiaNuoc,
+                                         TextInputLayout oPhiRac, TextInputLayout oPhiGuiXe) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        if (t.contains("giadien")) {
+            oGiaDien.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("gianuoc")) {
+            oGiaNuoc.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("phirac")) {
+            oPhiRac.setError(thongDiep);
+            return true;
+        }
+        if (t.contains("phiguixe")) {
+            oPhiGuiXe.setError(thongDiep);
+            return true;
+        }
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(Locale.ROOT);
+        if (msg.startsWith("giá điện") || msg.startsWith("thiếu giá điện")) {
+            oGiaDien.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("giá nước") || msg.startsWith("thiếu giá nước")) {
+            oGiaNuoc.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("phí rác") || msg.startsWith("thiếu phí rác")) {
+            oPhiRac.setError(thongDiep);
+            return true;
+        }
+        if (msg.startsWith("phí gửi xe") || msg.startsWith("thiếu phí gửi xe")) {
+            oPhiGuiXe.setError(thongDiep);
+            return true;
+        }
+        return false;
     }
 }

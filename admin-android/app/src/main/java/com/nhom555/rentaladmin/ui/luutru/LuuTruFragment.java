@@ -300,12 +300,17 @@ public class LuuTruFragment extends Fragment implements LuuTruAdapter.ThaoTac {
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
+                                    khiLoi(thongDiep, maHttp, null);
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp, String truong) {
                                     if (!conSong()) {
                                         return;
                                     }
                                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
-                                    if (maHttp == 400) {
-                                        oLyDo.setError(thongDiep);
+                                    if (maHttp == 400 && ganLoiLyDo(truong, thongDiep, oLyDo)) {
+                                        return;
                                     }
                                     txtLoi.setText(thongDiep);
                                     txtLoi.setVisibility(View.VISIBLE);
@@ -453,5 +458,17 @@ public class LuuTruFragment extends Fragment implements LuuTruAdapter.ThaoTac {
                 .setView(v)
                 .setPositiveButton("Đóng", null)
                 .show();
+    }
+
+    /** Lỗi 400 thuộc lý do từ chối thì tô đỏ ô lý do; còn lại hiện ở txtLoi. */
+    private static boolean ganLoiLyDo(String truong, String thongDiep, TextInputLayout oLyDo) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(java.util.Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("lydo") || msg.startsWith("lý do") || msg.startsWith("thiếu lý do")) {
+            oLyDo.setError(thongDiep);
+            return true;
+        }
+        return false;
     }
 }
