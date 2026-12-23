@@ -157,7 +157,7 @@ Query:
 
 | Tham số | Kiểu | Mô tả |
 |---|---|---|
-| `khuVuc` | string | Lọc theo `khu_tro.khu_vuc` (ILIKE, khớp một phần) |
+| `khuVuc` | string | Lọc khớp đúng `btrim(khu_tro.khu_vuc)` (không phân biệt hoa thường; bỏ khoảng trắng đầu/cuối; `%`/`_` là ký tự thường, không phải wildcard) |
 | `giaTu`, `giaDen` | int | Khoảng giá thuê |
 | `dienTichTu`, `dienTichDen` | number | Khoảng diện tích |
 | `sucChua` | int | Sức chứa tối thiểu |
@@ -223,12 +223,14 @@ Hợp đồng của chính mình. Mặc định gồm `HIEU_LUC`, `CHO_CHAM_DUT`
 
 - Kèm `so_ngay_con_lai` (tới `ket_thuc`) và `so_ngay_toi_mong_ket_thuc` (tới `ngay_mong_ket_thuc`, `null` nếu chưa báo chấm dứt).
 - Kèm thông tin chấm dứt/bàn giao: `ngay_mong_ket_thuc`, `ly_do_cham_dut`, `ngay_bao_cham_dut`, `da_ban_giao`, `ban_giao_luc`.
+- Cột DATE (`bat_dau`, `ket_thuc`, `ngay_mong_ket_thuc`, `ngay_bao_cham_dut`) trả chuỗi `YYYY-MM-DD` (hoặc `null`); riêng `ban_giao_luc` là TIMESTAMPTZ nên trả ISO 8601 (vd `2026-12-15T03:00:00.000Z`).
 - Thứ tự: `HIEU_LUC` → `CHO_CHAM_DUT` → `DA_CHAM_DUT` → trạng thái khác; sau đó `bat_dau` giảm dần.
 
 ### `GET /hoa-don/cua-toi` - `NGUOI_THUE`
 
 Hóa đơn của mình, mỗi hóa đơn có `chi_tiet`, `thanh_toan`, `con_no`, chỉ số điện nước của tháng. Lọc thêm `?thang=YYYY-MM`.
 
+- `han_thanh_toan` trả chuỗi `YYYY-MM-DD`; `thanh_toan[].thoi_diem` là TIMESTAMPTZ nên vẫn dạng ISO 8601.
 - `200`, `400` nếu tháng sai.
 
 ### `GET /thanh-toan/cua-toi` - `NGUOI_THUE`
@@ -292,8 +294,8 @@ Danh sách sự cố do mình báo. `200`.
 
 Trả hai mảng:
 
-- `hoa_don`: hóa đơn còn nợ, đến hạn trong 7 ngày tới hoặc đã quá hạn.
-- `hop_dong`: hợp đồng còn hiệu lực, hết hạn trong 30 ngày tới.
+- `hoa_don`: hóa đơn còn nợ, đến hạn trong 7 ngày tới hoặc đã quá hạn; `han_thanh_toan` dạng `YYYY-MM-DD`.
+- `hop_dong`: hợp đồng còn hiệu lực, hết hạn trong 30 ngày tới; `ket_thuc` dạng `YYYY-MM-DD`.
 
 ### `GET /luu-tru/cua-toi` - `NGUOI_THUE`
 
@@ -1013,7 +1015,7 @@ app.use('/auth', require('./routes/auth'));
 |---|---|---|---|
 | `GET /health`, `GET /` | `src/index.js` | Public | Health check và thông tin phiên bản |
 | `POST /auth/dang-ky`, `POST /auth/dang-nhap`, `GET /auth/toi` | `src/routes/auth.js` | Public / đã đăng nhập | Cấp và kiểm tra JWT |
-| `GET /phong`, `GET /phong/:id`, `GET /khu-vuc` | `src/routes/khach.js` | Public | Tìm phòng (`khuVuc` lọc theo `khu_tro.khu_vuc`), chi tiết kèm `anh_phong`, danh sách khu vực cho chip lọc |
+| `GET /phong`, `GET /phong/:id`, `GET /khu-vuc` | `src/routes/khach.js` | Public | Tìm phòng (`khuVuc` lọc khớp đúng `btrim(khu_tro.khu_vuc)`, không phân biệt hoa thường, không hiểu wildcard), chi tiết kèm `anh_phong`, danh sách khu vực cho chip lọc |
 | `POST /lich-xem-phong`, `GET /lich-xem-phong/cua-toi`, `DELETE /lich-xem-phong/:id` | `src/routes/khach.js` | `NGUOI_THUE` | Đặt / xem / huỷ lịch xem; khóa dòng phòng/lịch + thông báo khu |
 | `GET /hop-dong/cua-toi` | `src/routes/khach.js` | `NGUOI_THUE` | Hợp đồng của chính mình; mặc định `HIEU_LUC`/`CHO_CHAM_DUT`/`DA_CHAM_DUT` (`tatCa=1` lấy hết), kèm thông tin chấm dứt/bàn giao |
 | `GET /luu-tru/cua-toi`, `POST /luu-tru`, `PUT /luu-tru/:id` | `src/routes/khach.js` | `NGUOI_THUE` | Người thuê xem / khai mới / sửa & gửi lại lưu trú; khóa phòng + dòng nhóm, thông báo khu |

@@ -60,6 +60,28 @@ void main() {
     expect(hopDong.sapHetHan, isTrue);
     expect(hopDong.dienTich, 15.0);
     expect(hopDong.ketThuc, isNotNull);
+    expect(hopDong.conHieuLuc, isTrue);
+
+    // Backend hiện trả cột DATE dạng chuỗi YYYY-MM-DD (không còn ISO timestamp).
+    final theoNgay = HopDong.tuJson({
+      'id': 2,
+      'phong_id': 2,
+      'nguoi_thue_id': 3,
+      'bat_dau': '2026-01-01',
+      'ket_thuc': '2026-12-31',
+      'ngay_mong_ket_thuc': '2026-12-15',
+      'ngay_bao_cham_dut': '2026-12-08',
+      'trang_thai': 'CHO_CHAM_DUT',
+      'ban_giao_luc': '2026-12-15T03:00:00.000Z',
+      'so_ngay_con_lai': 8,
+    });
+    expect(theoNgay.batDau, DateTime(2026, 1, 1));
+    expect(theoNgay.ketThuc, DateTime(2026, 12, 31));
+    expect(theoNgay.ngayMongKetThuc, DateTime(2026, 12, 15));
+    expect(theoNgay.ngayBaoChamDut, DateTime(2026, 12, 8));
+    expect(theoNgay.banGiaoLuc?.isUtc, isTrue);
+    expect(theoNgay.conHieuLuc, isTrue);
+    expect(theoNgay.choChamDut, isTrue);
   });
 
   test('HoaDon đọc chi tiết, thanh toán và tính tiêu thụ điện nước', () {

@@ -1,6 +1,9 @@
 import 'ho_tro.dart';
 
 /// Hợp đồng thuê của chính người đang đăng nhập (GET /hop-dong/cua-toi).
+///
+/// Các cột DATE (`bat_dau`, `ket_thuc`, `ngay_mong_ket_thuc`, `ngay_bao_cham_dut`)
+/// backend trả chuỗi `YYYY-MM-DD`; riêng `ban_giao_luc` là TIMESTAMPTZ dạng ISO.
 class HopDong {
   const HopDong({
     required this.id,
@@ -63,6 +66,10 @@ class HopDong {
   bool get sapHetHan => soNgayConLai >= 0 && soNgayConLai <= 30;
   bool get choChamDut => trangThai == 'CHO_CHAM_DUT';
   bool get daChamDut => trangThai == 'DA_CHAM_DUT';
+
+  /// Hợp đồng còn hiệu lực theo backend: `HIEU_LUC` hoặc `CHO_CHAM_DUT`
+  /// (chỉ các trạng thái này mới được khai báo lưu trú / báo sự cố).
+  bool get conHieuLuc => trangThai == 'HIEU_LUC' || trangThai == 'CHO_CHAM_DUT';
 
   /// Đã có thông tin chấm dứt (chủ trọ báo hoặc đã kết thúc) thì không hiện
   /// cảnh báo "sắp/đã hết hạn hợp đồng" theo ngày kết thúc cũ nữa.

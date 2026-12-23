@@ -216,3 +216,5 @@ Bổ sung **17 ảnh** `client-13..18c-*.png` (giữ nguyên 14 ảnh cũ ở m�
 | `client-18c-hop-dong-da-cham-dut.png` | Hợp đồng sau khi bàn giao: nhãn **Đã kết thúc**, khối “Hợp đồng đã kết thúc”, thời điểm bàn giao + lý do | C11 |
 
 > Lưu ý: ảnh `client-17*` chụp lại trên APK đã sửa lỗi `ngay_sinh` (backend trả `YYYY-MM-DD`, client phòng thủ chuẩn hoá ISO theo UTC+7); ảnh cũ `client-09-hop-dong.png` vẫn giữ nguyên làm minh chứng mốc A15.
+>
+> Rà soát sau merge (nhánh `fix/client-loc-san`): chỉ sửa lọc `khuVuc` khớp đúng (escape `%`/`_`), chuẩn hoá các cột DATE còn lại về `YYYY-MM-DD` và ẩn hợp đồng không còn hiệu lực khỏi form khai báo lưu trú; không đổi giao diện nên vẫn dùng 17 ảnh trên (không chụp lại, tổng vẫn 31 ảnh `client-*.png`).

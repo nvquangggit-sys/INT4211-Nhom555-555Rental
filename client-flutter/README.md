@@ -40,7 +40,7 @@ Yêu cầu: Flutter **3.35+** (máy build 3.47.3), Dart 3, Android SDK 36, `minS
 ```powershell
 flutter pub get
 flutter analyze     # No issues found!
-flutter test        # 43/43 pass
+flutter test        # 45/45 pass
 flutter run
 ```
 
@@ -100,11 +100,11 @@ flutter test
 | Tệp | Số test | Nội dung |
 |---|---|---|
 | `test/dinh_dang_test.dart` | 8 | Tiền VND, triệu/tỷ, ngày, tháng, nhắc hạn, rút gọn |
-| `test/models_test.dart` | 12 | Đọc JSON thật: NUMERIC dạng chuỗi, null, mảng lồng, nhãn trạng thái; `anh_phong` + thứ tự ảnh; chấm dứt/bàn giao hợp đồng; `DA_XEM`/ghi chú; màu trạng thái mới |
+| `test/models_test.dart` | 12 | Đọc JSON thật: NUMERIC dạng chuỗi, null, mảng lồng, nhãn trạng thái; `anh_phong` + thứ tự ảnh; ngày cột DATE `YYYY-MM-DD` lẫn ISO, `conHieuLuc`; chấm dứt/bàn giao hợp đồng; `DA_XEM`/ghi chú; màu trạng thái mới |
 | `test/login_screen_test.dart` | 5 | Validator đăng nhập/đăng ký, điền tài khoản demo, `Navigator.pop` |
 | `test/luu_tru_test.dart` | 7 | `laCccdHopLe` (9/12 số), `laNgaySinhHopLe`, `NguoiLuuTru` (vai trò/trạng thái), chuẩn hoá `ngay_sinh` ISO → `YYYY-MM-DD`, `LuuTru.tuDanhSach` (gom nhóm, đại diện đầu, điều kiện được sửa) |
-| `test/form_luu_tru_test.dart` | 11 | Form khai báo lưu trú: validate bắt buộc/CCCD/ngày sinh/trùng CCCD, payload `GIA_DINH` + `O_GHEP`, sửa & gửi lại `PUT /luu-tru/:id`, lỗi API + SnackBar, mất kết nối, chưa có hợp đồng; `BoSuuTapAnh` (vuốt `1/3→3/3`, 1 ảnh ẩn bộ đếm, rỗng) |
-| **Tổng** | **43** | `flutter test` đạt 43/43 |
+| `test/form_luu_tru_test.dart` | 13 | Form khai báo lưu trú: validate bắt buộc/CCCD/ngày sinh/trùng CCCD, payload `GIA_DINH` + `O_GHEP`, sửa & gửi lại `PUT /luu-tru/:id`, lỗi API + SnackBar, mất kết nối, chưa có hợp đồng, chỉ hợp đồng `HIEU_LUC`/`CHO_CHAM_DUT` mới chọn được phòng; `BoSuuTapAnh` (vuốt `1/3→3/3`, 1 ảnh ẩn bộ đếm, rỗng) |
+| **Tổng** | **45** | `flutter test` đạt 45/45 |
 
 Chi tiết 10 ca kiểm thử chức năng: [`../docs/bao-cao-muc-7-kiem-thu-client.md`](../docs/bao-cao-muc-7-kiem-thu-client.md).
 
@@ -136,5 +136,6 @@ Copy-Item build\app\outputs\flutter-apk\app-release.apk `
 - Ảnh mạng đi qua widget `AnhMang` (bọc duy nhất `Image.network`): `loadingBuilder` hiện vòng xoay, `errorBuilder`/URL rỗng hiện khung nền `AppColors.nen` + icon `Icons.image_not_supported_outlined` (kèm `thongDiepRong`, mặc định “Chưa có ảnh”), không làm văng app.
 - `BoSuuTapAnh` nhận `dsAnh` đã sắp xếp (đại diện → `thu_tu` → `id`, fallback `anh_url`): `PageView` + chấm trang, bộ đếm `1/n` khi có từ 2 ảnh, `AnhMang` khi rỗng/1 ảnh.
 - Form khai báo lưu trú kiểm tra phía app (bắt buộc họ tên, CCCD 9/12 số, ngày sinh `YYYY-MM-DD` có thật, CCCD không trùng trong cùng khai báo) trước khi gọi API; lỗi `ApiException` từ backend hiện trong khung `loi_gui_luu_tru` + SnackBar và cho gửi lại; mọi quyết định nghiệp vụ (hợp đồng hiệu lực, trùng CCCD, khóa nhóm) vẫn do backend kiểm tra.
-- Màn Khai báo lưu trú mở từ Drawer và tab Tài khoản; khi mở form lấy hợp đồng còn hiệu lực từ `GET /hop-dong/cua-toi` để chọn phòng (rỗng thì báo chưa có hợp đồng và không cho gửi).
+- Màn Khai báo lưu trú mở từ Drawer và tab Tài khoản; khi mở form lấy hợp đồng từ `GET /hop-dong/cua-toi` nhưng **chỉ dùng hợp đồng còn hiệu lực** (`HopDong.conHieuLuc`: `HIEU_LUC` hoặc `CHO_CHAM_DUT`) để chọn phòng — hợp đồng `DA_CHAM_DUT`/`HET_HAN`/`DA_HUY` không hiện (tránh gửi xong mới bị `403`); danh sách rỗng thì hiện `chua_co_hop_dong` và không cho gửi.
+- Ngày dạng cột DATE (`bat_dau`, `ket_thuc`, `ngay_mong_ket_thuc`, `ngay_bao_cham_dut`, `han_thanh_toan`) backend trả chuỗi `YYYY-MM-DD`; `DateTime.tryParse` của Dart hiểu đúng ngày này theo giờ địa phương. Các cột TIMESTAMPTZ (`ban_giao_luc`, `thoi_diem`, `thoi_gian`, `tao_luc`…) vẫn là ISO 8601 và được quy đổi giờ máy khi hiển thị.
 - `NguoiLuuTru.tuJson` chuẩn hoá `ngay_sinh` về `YYYY-MM-DD` (backend trả sẵn; nếu gặp ISO timestamp từ bản backend cũ như `1998-03-11T17:00:00.000Z` thì quy theo UTC+7 thành `1998-03-12`) để ô ngày sinh trong form sửa hợp lệ và gửi lại được ngay.
