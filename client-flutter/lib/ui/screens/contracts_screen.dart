@@ -11,7 +11,9 @@ import '../widgets/trang_thai.dart';
 /// Màn hình "Hợp đồng thuê của tôi" (GET /hop-dong/cua-toi).
 ///
 /// Hợp đồng còn ≤ 30 ngày sẽ hiện cảnh báo màu cam kèm hướng dẫn gia hạn và
-/// thanh tiến trình thời hạn hợp đồng (yêu cầu C3 của đề).
+/// thanh tiến trình thời hạn hợp đồng (yêu cầu C3 của đề). Khi chủ trọ đã báo
+/// chấm dứt (CHO_CHAM_DUT) hoặc đã kết thúc (DA_CHAM_DUT) thì thay cảnh báo hết
+/// hạn bằng thông tin chấm dứt, lý do và tình trạng bàn giao.
 class ContractsScreen extends StatefulWidget {
   const ContractsScreen({super.key});
 
@@ -128,10 +130,24 @@ class _TheHopDong extends StatelessWidget {
     return (daQua / tong).clamp(0.0, 1.0);
   }
 
+  String get _tieuDeChamDut {
+    final conLai = hopDong.soNgayToiMongKetThuc;
+    if (conLai == null) {
+      return 'Sắp kết thúc hợp đồng';
+    }
+    if (conLai <= 0) {
+      return 'Sắp kết thúc hợp đồng – đến ngày kết thúc';
+    }
+    return 'Sắp kết thúc hợp đồng – còn $conLai ngày';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final sapHetHan = _soNgay >= 0 && _soNgay <= 30;
-    final daHetHan = _soNgay < 0;
+    final daKetThucKhac =
+        hopDong.daChamDut || hopDong.trangThai == 'DA_HUY';
+    final sapHetHan =
+        !hopDong.daBaoChamDut && _soNgay >= 0 && _soNgay <= 30;
+    final daHetHan = !daKetThucKhac && !hopDong.daBaoChamDut && _soNgay < 0;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Card(
@@ -293,9 +309,134 @@ class _TheHopDong extends StatelessWidget {
                 giaTri: hopDong.sdtChuTro,
                 icon: Icons.call_outlined,
               ),
+              if (hopDong.choChamDut) ...[
+                const SizedBox(height: 10),
+                Container(
+                  key: const Key('canh_bao_cham_dut'),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.canhBaoNen,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.event_busy,
+                          size: 20, color: AppColors.canhBao),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _tieuDeChamDut,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.canhBao,
+                              ),
+                            ),
+                            if (hopDong.ngayMongKetThuc != null) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                'Dự kiến kết thúc ngày '
+                                '${DinhDang.ngay(hopDong.ngayMongKetThuc)}. '
+                                'Liên hệ chủ trọ ${hopDong.sdtChuTro} để bàn '
+                                'giao phòng hoặc thỏa thuận gia hạn.',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.canhBao,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                            if ((hopDong.lyDoChamDut ?? '')
+                                .trim()
+                                .isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                'Lý do: ${hopDong.lyDoChamDut!.trim()}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.canhBao,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (hopDong.daChamDut) ...[
+                const SizedBox(height: 10),
+                Container(
+                  key: const Key('da_cham_dut_hop_dong'),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.nen,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.task_alt,
+                          size: 20, color: AppColors.chuMo),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Hợp đồng đã kết thúc',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.chu,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              hopDong.daBanGiao
+                                  ? 'Đã bàn giao phòng'
+                                      '${hopDong.banGiaoLuc != null ? ' lúc ${DinhDang.ngayGio(hopDong.banGiaoLuc)}' : ''}.'
+                                  : 'Chưa ghi nhận bàn giao phòng. Liên hệ '
+                                      'chủ trọ ${hopDong.sdtChuTro} nếu cần '
+                                      'hỗ trợ.',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.chuMo,
+                                height: 1.35,
+                              ),
+                            ),
+                            if ((hopDong.lyDoChamDut ?? '')
+                                .trim()
+                                .isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                'Lý do: ${hopDong.lyDoChamDut!.trim()}',
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: AppColors.chuMo,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (sapHetHan) ...[
                 const SizedBox(height: 10),
                 Container(
+                  key: const Key('canh_bao_sap_het_han'),
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -327,6 +468,7 @@ class _TheHopDong extends StatelessWidget {
               if (daHetHan) ...[
                 const SizedBox(height: 10),
                 Container(
+                  key: const Key('canh_bao_het_han'),
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(

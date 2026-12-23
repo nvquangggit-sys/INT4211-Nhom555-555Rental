@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "55555555-5555-4555-8555-555555555555",
     "name": "555Rental - INT4211 - Nhóm 555",
-    "description": "Bộ sưu tập API backend Hệ thống quản lý nhà trọ (Đề 12).\n\nCách dùng:\n1. Chạy backend và import file này.\n2. Chạy lần lượt các request trong folder 0. Auth để tự lưu token vào biến collection.\n3. Các request còn lại dùng token tương ứng.\n4. Folder 9. Lưu trú (chạy theo thứ tự) sinh thông báo cho folder 10. Thông báo; các request ảnh phòng cần chọn 1 tệp JPG/PNG/WEBP.\n\nTài khoản seed: chutro@555rental.vn / quanly@555rental.vn / nguoithue01@555rental.vn / nguoithue03@555rental.vn, mật khẩu 123456.",
+    "description": "Bộ sưu tập API backend Hệ thống quản lý nhà trọ (Đề 12).\n\nCách dùng:\n1. Chạy backend và import file này.\n2. Chạy lần lượt các request trong folder 0. Auth để tự lưu token vào biến collection.\n3. Các request còn lại dùng token tương ứng.\n4. Folder 9. Lưu trú (chạy theo thứ tự) sinh thông báo cho folder 10. Thông báo; các request ảnh phòng cần chọn 1 tệp JPG/PNG/WEBP.\n5. Folder 2. Người thuê (cải tiến phía khách): chạy \"Đặt lịch xem phòng\" → \"Lịch xem của tôi\" → \"Hủy lịch xem của tôi...\"; chạy \"Khai báo lưu trú hộ gia đình\" → \"Sửa & gửi lại khai báo lưu trú (PUT)\" (id được lưu tự động vào biến luuTruCuaToiId).\n\nTài khoản seed: chutro@555rental.vn / quanly@555rental.vn / nguoithue01@555rental.vn / nguoithue03@555rental.vn, mật khẩu 123456.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -22,7 +22,10 @@
     { "key": "anhPhongId", "value": "16" },
     { "key": "thongBaoId", "value": "1" },
     { "key": "ngayMongKetThuc", "value": "" },
-    { "key": "ngayMongKetThuc6", "value": "" }
+    { "key": "ngayMongKetThuc6", "value": "" },
+    { "key": "phongDangThue", "value": "1" },
+    { "key": "luuTruCuaToiId", "value": "" },
+    { "key": "lichXemCuaToiId", "value": "" }
   ],
   "item": [
     {
@@ -129,6 +132,7 @@
           "name": "Tìm phòng theo khu vực + giá",
           "request": {
             "method": "GET",
+            "description": "khuVuc lọc theo cột khu_tro.khu_vuc (ILIKE, khớp một phần); danh sách chip lấy từ GET /khu-vuc.",
             "url": {
               "raw": "{{baseUrl}}/phong?khuVuc=Th%E1%BB%A7%20%C4%90%E1%BB%A9c&giaTu=2000000&giaDen=5000000",
               "host": ["{{baseUrl}}"],
@@ -142,9 +146,18 @@
           }
         },
         {
+          "name": "Danh sách khu vực (chip lọc)",
+          "request": {
+            "method": "GET",
+            "description": "Mảng chuỗi khu vực không trùng (DISTINCT btrim(khu_vuc) từ khu_tro, bỏ rỗng, sắp theo khu_vuc) để app làm chip lọc khu vực.",
+            "url": { "raw": "{{baseUrl}}/khu-vuc", "host": ["{{baseUrl}}"], "path": ["khu-vuc"] }
+          }
+        },
+        {
           "name": "Chi tiết phòng",
           "request": {
             "method": "GET",
+            "description": "Trả kèm mảng anh_phong (ảnh đại diện la_dai_dien = true trước, rồi theo thu_tu, id) và anh_url luôn đồng bộ với ảnh đại diện; phòng chưa có ảnh trả [].",
             "url": { "raw": "{{baseUrl}}/phong/{{phongId}}", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}"] }
           }
         }
@@ -157,6 +170,7 @@
           "name": "Đặt lịch xem phòng",
           "request": {
             "method": "POST",
+            "description": "Khóa dòng phòng (FOR UPDATE OF p) trong transaction; tạo thông báo \"Lịch xem phòng mới\" cho chủ trọ khu + QUAN_LY.",
             "header": [
               { "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" },
               { "key": "Content-Type", "value": "application/json" }
@@ -167,18 +181,109 @@
         },
         {
           "name": "Lịch xem của tôi",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "const j = pm.response.json();", "if (Array.isArray(j)) { const c = j.find((x) => x.trang_thai === 'CHO_XAC_NHAN'); if (c) pm.collectionVariables.set('lichXemCuaToiId', String(c.id)); }"] }
+          }],
           "request": {
             "method": "GET",
+            "description": "Trả kèm nguoi_dan_id (người dẫn đi xem) và ghi_chu (lý do từ chối / dặn dò của chủ trọ). Trạng thái: CHO_XAC_NHAN, DA_XAC_NHAN, DA_XEM, TU_CHOI, DA_HUY. Id lịch CHO_XAC_NHAN đầu tiên được lưu vào biến lichXemCuaToiId.",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
             "url": { "raw": "{{baseUrl}}/lich-xem-phong/cua-toi", "host": ["{{baseUrl}}"], "path": ["lich-xem-phong", "cua-toi"] }
+          }
+        },
+        {
+          "name": "Hủy lịch xem của tôi (chờ xác nhận)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "const j = pm.response.json();", "pm.test('da_huy = true', () => pm.expect(j.da_huy).to.eql(true));"] }
+          }],
+          "request": {
+            "method": "DELETE",
+            "description": "Chỉ hủy được lịch của chính mình đang CHO_XAC_NHAN. Chạy sau \"Đặt lịch xem phòng\" + \"Lịch xem của tôi\". Khóa dòng lịch (FOR UPDATE OF lx) trong transaction và gửi thông báo \"Khách đã hủy lịch xem phòng\" cho chủ trọ khu + QUAN_LY.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
+            "url": { "raw": "{{baseUrl}}/lich-xem-phong/{{lichXemCuaToiId}}", "host": ["{{baseUrl}}"], "path": ["lich-xem-phong", "{{lichXemCuaToiId}}"] }
           }
         },
         {
           "name": "Hợp đồng của tôi",
           "request": {
             "method": "GET",
+            "description": "Mặc định gồm HIEU_LUC, CHO_CHAM_DUT, DA_CHAM_DUT; kèm so_ngay_con_lai, so_ngay_toi_mong_ket_thuc, ngay_mong_ket_thuc, ly_do_cham_dut, ngay_bao_cham_dut, da_ban_giao, ban_giao_luc. Thứ tự HIEU_LUC → CHO_CHAM_DUT → DA_CHAM_DUT → khác.",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
             "url": { "raw": "{{baseUrl}}/hop-dong/cua-toi", "host": ["{{baseUrl}}"], "path": ["hop-dong", "cua-toi"] }
+          }
+        },
+        {
+          "name": "Hợp đồng của tôi (tất cả trạng thái)",
+          "request": {
+            "method": "GET",
+            "description": "Lấy cả hợp đồng HET_HAN / DA_HUY (mặc định không trả các trạng thái này).",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/hop-dong/cua-toi?tatCa=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["hop-dong", "cua-toi"],
+              "query": [
+                { "key": "tatCa", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lưu trú của tôi (gom nhóm theo nhóm_khai)",
+          "request": {
+            "method": "GET",
+            "description": "Mọi dòng nguoi_luu_tru của chính mình (mọi phòng, mọi trạng thái), kèm so_phong, khu_tro_id, ten_khu, khu_vuc, ten_nguoi_duyet. App gom nhóm theo nhom_khai + phong_id; O_GHEP là 1 dòng BAN_THAN.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
+            "url": { "raw": "{{baseUrl}}/luu-tru/cua-toi", "host": ["{{baseUrl}}"], "path": ["luu-tru", "cua-toi"] }
+          }
+        },
+        {
+          "name": "Khai báo lưu trú hộ gia đình",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "const j = pm.response.json();", "if (j.ban_ghi && j.ban_ghi.length) pm.collectionVariables.set('luuTruCuaToiId', String(j.ban_ghi[0].id));"] }
+          }],
+          "request": {
+            "method": "POST",
+            "description": "phong_id = {{phongDangThue}} (mặc định 1 – phòng có hợp đồng HIEU_LUC của nguoithue01). Backend sinh nhom_khai dạng gd-<12 hex>, tạo DAI_DIEN + THANH_VIEN ở CHO_DUYET, chặn trùng CCCD (409) và gửi thông báo \"Khai báo lưu trú mới\" cho chủ trọ khu + QUAN_LY. Id dòng đại diện được lưu vào biến luuTruCuaToiId.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"phong_id\": {{phongDangThue}},\n  \"hinh_thuc\": \"GIA_DINH\",\n  \"dai_dien\": {\n    \"ho_ten\": \"Nguyễn An\",\n    \"cccd\": \"079090000101\",\n    \"ngay_sinh\": \"1998-03-12\",\n    \"sdt\": \"0901000003\"\n  },\n  \"thanh_vien\": [\n    { \"ho_ten\": \"Trần Hà\", \"cccd\": \"079090000102\", \"quan_he\": \"Vợ\", \"ngay_sinh\": \"1999-07-20\" }\n  ]\n}" },
+            "url": { "raw": "{{baseUrl}}/luu-tru", "host": ["{{baseUrl}}"], "path": ["luu-tru"] }
+          }
+        },
+        {
+          "name": "Khai báo lưu trú ở ghép (1 người)",
+          "request": {
+            "method": "POST",
+            "description": "Ở ghép: chỉ 1 người (BAN_THAN), không kèm thanh_vien (nếu gửi thanh_vien khác rỗng → 400). Backend sinh nhom_khai dạng og-<12 hex>; gửi thông báo \"Khai báo lưu trú mới\".",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"phong_id\": {{phongDangThue}},\n  \"hinh_thuc\": \"O_GHEP\",\n  \"ho_ten\": \"Nguyễn An\",\n  \"cccd\": \"079090000201\",\n  \"sdt\": \"0901000003\"\n}" },
+            "url": { "raw": "{{baseUrl}}/luu-tru", "host": ["{{baseUrl}}"], "path": ["luu-tru"] }
+          }
+        },
+        {
+          "name": "Sửa & gửi lại khai báo lưu trú (PUT)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "const j = pm.response.json();", "j.ban_ghi.forEach((x) => pm.test('trang_thai CHO_DUYET', () => pm.expect(x.trang_thai).to.eql('CHO_DUYET')));"] }
+          }],
+          "request": {
+            "method": "PUT",
+            "description": "Sửa và gửi lại cả nhóm khai đang CHO_DUYET/TU_CHOI. :id là dòng đại diện (biến luuTruCuaToiId lưu từ POST /luu-tru). Nếu bất kỳ dòng nào trong nhóm đã DA_DUYET/DA_ROI → 409. Các dòng trở lại CHO_DUYET, xóa lý do từ chối/người duyệt, gửi thông báo \"Khai báo lưu trú được gửi lại\".",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"phong_id\": {{phongDangThue}},\n  \"hinh_thuc\": \"GIA_DINH\",\n  \"dai_dien\": {\n    \"ho_ten\": \"Nguyễn An\",\n    \"cccd\": \"079090000101\",\n    \"ngay_sinh\": \"1998-03-12\",\n    \"sdt\": \"0901000003\"\n  },\n  \"thanh_vien\": [\n    { \"ho_ten\": \"Trần Hà\", \"cccd\": \"079090000102\", \"quan_he\": \"Vợ\", \"ngay_sinh\": \"1999-07-20\" },\n    { \"ho_ten\": \"Nguyễn Bình\", \"cccd\": \"079090000103\", \"quan_he\": \"Con\", \"ngay_sinh\": \"2020-01-05\" }\n  ]\n}" },
+            "url": { "raw": "{{baseUrl}}/luu-tru/{{luuTruCuaToiId}}", "host": ["{{baseUrl}}"], "path": ["luu-tru", "{{luuTruCuaToiId}}"] }
           }
         },
         {
@@ -201,6 +306,7 @@
           "name": "Gửi xác nhận chuyển khoản",
           "request": {
             "method": "POST",
+            "description": "Khóa dòng hóa đơn (FOR UPDATE OF hd) trong transaction; tạo thông báo \"Xác nhận thanh toán mới\" cho chủ trọ khu + QUAN_LY.",
             "header": [
               { "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" },
               { "key": "Content-Type", "value": "application/json" }
@@ -213,6 +319,7 @@
           "name": "Báo sự cố",
           "request": {
             "method": "POST",
+            "description": "Trong transaction kiểm tra hợp đồng HIEU_LUC, khóa phòng; tạo thông báo \"Sự cố mới cần xử lý\" cho chủ trọ khu + QUAN_LY.",
             "header": [
               { "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" },
               { "key": "Content-Type", "value": "application/json" }

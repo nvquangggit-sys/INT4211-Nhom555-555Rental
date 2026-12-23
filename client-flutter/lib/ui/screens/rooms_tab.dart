@@ -10,11 +10,12 @@ import '../widgets/anh_mang.dart';
 import '../widgets/trang_thai.dart';
 import 'room_detail_screen.dart';
 
-/// Tab Tìm phòng: lọc khu vực / khoảng giá / diện tích rồi hiển thị danh sách
-/// bằng `ListView.builder` từ API công khai GET /phong.
+/// Tab Tìm phòng: lọc khu vực (chip lấy từ GET /khu-vuc) / khoảng giá / diện
+/// tích rồi hiển thị danh sách bằng `ListView.builder` từ API công khai
+/// GET /phong (lọc `khuVuc` theo cột `khu_vuc` của khu trọ).
 ///
-/// Future chỉ được tạo trong `initState` và mỗi lần bấm nút "Lọc" (đúng yêu cầu
-/// đề: không gọi lại API ở mỗi lần rebuild).
+/// Future chỉ được tạo trong `initState` và mỗi lần bấm chip khu vực / nút
+/// "Lọc" (đúng yêu cầu đề: không gọi lại API ở mỗi lần rebuild).
 class RoomsTab extends StatefulWidget {
   const RoomsTab({super.key});
 
@@ -23,33 +24,62 @@ class RoomsTab extends StatefulWidget {
 }
 
 class _RoomsTabState extends State<RoomsTab> {
-  final _khuVucController = TextEditingController();
   final _giaTuController = TextEditingController();
   final _giaDenController = TextEditingController();
   final _dienTichController = TextEditingController();
 
+  late Future<List<String>> _futureKhuVuc;
   late Future<List<Phong>> _futurePhong;
   bool _hienBoLoc = false;
   int _soPhong = 0;
+  String _khuVucChon = '';
 
   @override
   void initState() {
     super.initState();
+    _futureKhuVuc = _taiKhuVuc();
     _futurePhong = _taiDanhSach();
   }
 
   @override
   void dispose() {
-    _khuVucController.dispose();
     _giaTuController.dispose();
     _giaDenController.dispose();
     _dienTichController.dispose();
     super.dispose();
   }
 
+  Future<List<String>> _taiKhuVuc() async {
+    final duLieu = await ApiService.instance.get('/khu-vuc');
+    if (duLieu is! List) {
+      return const [];
+    }
+    return duLieu
+        .whereType<String>()
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+
+  void _thuLaiKhuVuc() {
+    setState(() {
+      _futureKhuVuc = _taiKhuVuc();
+    });
+  }
+
+  void _chonKhuVuc(String khuVuc) {
+    if (_khuVucChon == khuVuc) {
+      return;
+    }
+    setState(() {
+      _khuVucChon = khuVuc;
+    });
+    _loc();
+  }
+
   Future<List<Phong>> _taiDanhSach() async {
     final duLieu = await ApiService.instance.get('/phong', query: {
-      'khuVuc': _khuVucController.text.trim(),
+      'khuVuc': _khuVucChon,
       'giaTu': _giaTuController.text.trim(),
       'giaDen': _giaDenController.text.trim(),
       'dienTichTu': _dienTichController.text.trim(),
@@ -79,7 +109,7 @@ class _RoomsTabState extends State<RoomsTab> {
   }
 
   void _xoaBoLoc() {
-    _khuVucController.clear();
+    _khuVucChon = '';
     _giaTuController.clear();
     _giaDenController.clear();
     _dienTichController.clear();
@@ -181,29 +211,27 @@ class _RoomsTabState extends State<RoomsTab> {
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _khuVucController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _loc(),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    hintText: 'Khu vực, tên đường…',
-                    prefixIcon: Icon(Icons.location_on_outlined, size: 20),
+              const Expanded(
+                child: Text(
+                  'Khu vực',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              FilledButton(
+              FilledButton.icon(
                 onPressed: _loc,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(64, 46),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  minimumSize: const Size(64, 38),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
-                child: const Text('Lọc'),
+                icon: const Icon(Icons.filter_alt_outlined, size: 18),
+                label: const Text('Lọc'),
               ),
               IconButton(
                 tooltip: _hienBoLoc ? 'Ẩn bộ lọc' : 'Lọc theo giá, diện tích',
@@ -217,6 +245,8 @@ class _RoomsTabState extends State<RoomsTab> {
               ),
             ],
           ),
+          const SizedBox(height: 2),
+          _dsKhuVuc(),
           if (_hienBoLoc) ...[
             const SizedBox(height: 10),
             Row(
@@ -295,6 +325,87 @@ class _RoomsTabState extends State<RoomsTab> {
       ),
     );
   }
+
+  Widget _dsKhuVuc() {
+    return FutureBuilder<List<String>>(
+      future: _futureKhuVuc,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'Đang tải khu vực…',
+                  style: TextStyle(fontSize: 12.5, color: AppColors.chuMo),
+                ),
+              ],
+            ),
+          );
+        }
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                const Icon(Icons.wifi_off, size: 16, color: AppColors.nguyHiem),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Text(
+                    'Không tải được danh sách khu vực.',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.nguyHiem),
+                  ),
+                ),
+                TextButton(
+                  key: const Key('thu_lai_khu_vuc'),
+                  onPressed: _thuLaiKhuVuc,
+                  child: const Text('Thử lại'),
+                ),
+              ],
+            ),
+          );
+        }
+        final ds = snapshot.data ?? const [];
+        if (ds.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  key: const Key('khu_vuc_tat_ca'),
+                  label: const Text('Tất cả'),
+                  selected: _khuVucChon.isEmpty,
+                  onSelected: (_) => _chonKhuVuc(''),
+                ),
+              ),
+              ...ds.map(
+                (khuVuc) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    key: Key('khu_vuc_$khuVuc'),
+                    label: Text(khuVuc),
+                    selected: _khuVucChon == khuVuc,
+                    onSelected: (_) => _chonKhuVuc(khuVuc),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _ThePhong extends StatelessWidget {
@@ -317,7 +428,7 @@ class _ThePhong extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AnhMang(
-                  url: phong.anhUrl,
+                  url: phong.anhDaiDienUrl,
                   chieuCao: 96,
                   chieuRong: 108,
                   boGoc: 12,

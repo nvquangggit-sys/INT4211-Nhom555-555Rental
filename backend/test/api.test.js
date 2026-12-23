@@ -496,21 +496,24 @@ function kiemTra(ten, dieuKien, chiTiet) {
       [tt.hoa_don_id]
     );
     const tbThanhToan = await client.query(
-      `SELECT * FROM thong_bao WHERE loai = 'THANH_TOAN' AND doi_tuong_id = $1`, [tt.hoa_don_id]
+      `SELECT * FROM thong_bao WHERE loai = 'THANH_TOAN' AND doi_tuong_id = $1 AND nguoi_nhan_id = $2`,
+      [tt.hoa_don_id, hdCuaTt.rows[0].nguoi_thue_id]
     );
     kiemTra('Hook xác nhận thanh toán báo đúng người thuê hóa đơn',
       tbThanhToan.rows.length === 1 && tbThanhToan.rows[0].nguoi_nhan_id === hdCuaTt.rows[0].nguoi_thue_id,
       () => JSON.stringify(tbThanhToan.rows));
 
     const tbSuCo = await client.query(
-      `SELECT * FROM thong_bao WHERE loai = 'SU_CO' AND doi_tuong_id = $1`, [suCoId]
+      `SELECT * FROM thong_bao WHERE loai = 'SU_CO' AND doi_tuong_id = $1 AND nguoi_nhan_id = $2`,
+      [suCoId, tenantId]
     );
     kiemTra('Hook cập nhật sự cố báo người báo sự cố',
       tbSuCo.rows.length === 1 && tbSuCo.rows[0].nguoi_nhan_id === tenantId,
       () => JSON.stringify(tbSuCo.rows));
 
     const tbLich = await client.query(
-      `SELECT * FROM thong_bao WHERE loai = 'LICH_XEM' AND doi_tuong_id = $1`, [lichId]
+      `SELECT * FROM thong_bao WHERE loai = 'LICH_XEM' AND doi_tuong_id = $1 AND nguoi_nhan_id = $2`,
+      [lichId, tenantId]
     );
     kiemTra('Hook xác nhận lịch xem báo khách đặt lịch',
       tbLich.rows.length === 1 && tbLich.rows[0].nguoi_nhan_id === tenantId && /xác nhận/.test(tbLich.rows[0].tieu_de),
@@ -692,7 +695,8 @@ function kiemTra(ten, dieuKien, chiTiet) {
       () => JSON.stringify(r.body));
 
     const tbLich2 = await client.query(
-      `SELECT tieu_de FROM thong_bao WHERE loai = 'LICH_XEM' AND doi_tuong_id = $1 ORDER BY id`, [lich2Id]
+      `SELECT tieu_de FROM thong_bao WHERE loai = 'LICH_XEM' AND doi_tuong_id = $1 AND nguoi_nhan_id = $2 ORDER BY id`,
+      [lich2Id, tenantId]
     );
     kiemTra('Hook lịch xem tạo thông báo xác nhận + đã xem cho khách',
       tbLich2.rows.length === 2 && /xác nhận/.test(tbLich2.rows[0].tieu_de) && tbLich2.rows[1].tieu_de === 'Đã xem phòng',
@@ -1160,6 +1164,598 @@ function kiemTra(ten, dieuKien, chiTiet) {
 
     r = await goi('PATCH', '/thong-bao/doc-tat-ca', { token: tenant });
     kiemTra('Đọc tất cả lần 2 trả da_doc = 0', r.status === 200 && r.body.da_doc === 0, () => JSON.stringify(r.body));
+
+    // ================================================================
+    // 20. CẢI TIẾN PHÍA KHÁCH (C1, C4, C6, C10, C11 - khach.js)
+    // ================================================================
+
+    // 20.1 C4: GET /khu-vuc + lọc GET /phong?khuVuc= theo k.khu_vuc
+    r = await goi('GET', '/khu-vuc');
+    const dsKhuVuc = Array.isArray(r.body) ? r.body : [];
+    kiemTra('GET /khu-vuc công khai trả khu vực không trùng và đã sắp xếp',
+      r.status === 200 && dsKhuVuc.length === new Set(dsKhuVuc).size
+      && ['Bình Thạnh', 'Thủ Đức', 'Gò Vấp', 'Khác'].every((x) => dsKhuVuc.includes(x))
+      && dsKhuVuc.every((x, i) => i === 0 || String(dsKhuVuc[i - 1]).localeCompare(String(x), 'vi') <= 0),
+      () => JSON.stringify(dsKhuVuc));
+
+    const khuThuDucId = (await client.query(
+      "SELECT id FROM khu_tro WHERE khu_vuc = 'Thủ Đức' LIMIT 1"
+    )).rows[0].id;
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('Thủ Đức')}`);
+    const demTd = await client.query(
+      "SELECT count(*)::int AS n FROM phong WHERE khu_tro_id = $1 AND trang_thai = 'TRONG'", [khuThuDucId]
+    );
+    kiemTra('GET /phong?khuVuc= lọc theo khu_tro.khu_vuc (Thủ Đức)',
+      r.status === 200 && r.body.length === demTd.rows[0].n && r.body.length >= 1
+      && r.body.every((x) => x.khu_tro_id === khuThuDucId),
+      () => JSON.stringify({ n: r.body && r.body.length, mong: demTd.rows[0].n }));
+
+    r = await goi('GET', `/phong?khuVuc=${encodeURIComponent('Khác')}`);
+    kiemTra('GET /phong?khuVuc=Khác không trả phòng khu B đang DA_THUE',
+      r.status === 200 && Array.isArray(r.body) && r.body.length === 0, () => JSON.stringify(r.body));
+
+    // 20.2 C6: GET /phong/:id trả mảng anh_phong + giữ anh_url; GET /phong giữ ảnh bìa
+    r = await goi('GET', '/phong/16');
+    const dsAnhSeed = Array.isArray(r.body.anh_phong) ? r.body.anh_phong : [];
+    kiemTra('GET /phong/:id trả anh_phong (ảnh đại diện trước) và giữ anh_url',
+      r.status === 200 && dsAnhSeed.length === 1 && !!r.body.anh_url
+      && dsAnhSeed[0].la_dai_dien === true && dsAnhSeed[0].url === r.body.anh_url,
+      () => JSON.stringify({ anh_url: r.body && r.body.anh_url, anh_phong: r.body && r.body.anh_phong }));
+
+    r = await goi('GET', '/phong?trangThai=ALL&limit=100');
+    kiemTra('GET /phong danh sách vẫn giữ ảnh bìa anh_url',
+      r.status === 200 && r.body.length > 0 && r.body.every((x) => 'anh_url' in x)
+      && r.body.some((x) => !!x.anh_url),
+      () => JSON.stringify(r.body && r.body.length));
+
+    r = await goi('POST', '/phong', {
+      token: admin,
+      body: { khu_tro_id: khuRongId, so_phong: 'C6-ANH', dien_tich: 22, gia_thue: 2500000, suc_chua: 2 },
+    });
+    const phongC6Id = r.body.id;
+    r = await goi('GET', `/phong/${phongC6Id}`);
+    kiemTra('Phòng chưa có ảnh trả anh_phong rỗng và anh_url null',
+      r.status === 200 && Array.isArray(r.body.anh_phong) && r.body.anh_phong.length === 0 && r.body.anh_url === null,
+      () => JSON.stringify({ anh_url: r.body && r.body.anh_url, anh_phong: r.body && r.body.anh_phong }));
+
+    r = await goi('POST', `/phong/${phongC6Id}/anh`, { token: admin, body: fdAnh(anhJpeg, 'image/jpeg', 'c6a.jpg') });
+    const anhC6Dau = r.body;
+    r = await goi('POST', `/phong/${phongC6Id}/anh`, { token: admin, body: fdAnh(anhJpeg, 'image/jpeg', 'c6b.jpg') });
+    const anhC6Hai = r.body;
+    r = await goi('GET', `/phong/${phongC6Id}`);
+    const dsAnhC6 = r.body.anh_phong || [];
+    kiemTra('Phòng nhiều ảnh: anh_phong đủ 2 ảnh, đại diện xếp trước, theo thu_tu',
+      r.status === 200 && dsAnhC6.length === 2
+      && dsAnhC6[0].id === anhC6Dau.id && dsAnhC6[0].la_dai_dien === true
+      && dsAnhC6[1].id === anhC6Hai.id && dsAnhC6[1].la_dai_dien === false
+      && dsAnhC6[0].thu_tu === 1 && dsAnhC6[1].thu_tu === 2
+      && r.body.anh_url === anhC6Dau.url,
+      () => JSON.stringify({ anh_url: r.body && r.body.anh_url, ds: dsAnhC6.map((x) => ({ id: x.id, dd: x.la_dai_dien, tt: x.thu_tu })) }));
+
+    // 20.3 C1: Khai báo lưu trú phía khách (GET cua-toi, POST, PUT)
+    const hdTenant2 = (await client.query(
+      `SELECT h.id, h.phong_id, p.so_phong, p.khu_tro_id, k.ten AS ten_khu
+         FROM hop_dong h
+         JOIN phong p ON p.id = h.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE h.nguoi_thue_id = $1 AND h.trang_thai IN ('HIEU_LUC', 'CHO_CHAM_DUT')
+        ORDER BY h.id LIMIT 1`,
+      [tenant2Id]
+    )).rows[0];
+    kiemTra('Có hợp đồng hiệu lực của người thuê 02 để test lưu trú', !!hdTenant2, () => JSON.stringify(hdTenant2));
+
+    r = await goi('GET', '/luu-tru/cua-toi');
+    kiemTra('GET /luu-tru/cua-toi thiếu token trả 401', r.status === 401, () => JSON.stringify(r.body));
+
+    r = await goi('GET', '/luu-tru/cua-toi', { token: admin });
+    kiemTra('Chủ trọ gọi /luu-tru/cua-toi trả 403', r.status === 403, () => JSON.stringify(r.body));
+
+    r = await goi('GET', '/luu-tru/cua-toi', { token: tenant2 });
+    const ltCuaToi = Array.isArray(r.body) ? r.body : [];
+    const ltSeed = ltCuaToi.find((x) => x.nhom_khai === 'seed-o-ghep-001');
+    kiemTra('GET /luu-tru/cua-toi trả khai báo của chính mình kèm phòng/khu/người duyệt',
+      r.status === 200 && ltCuaToi.length >= 1
+      && ltCuaToi.every((x) => x.nguoi_thue_id === tenant2Id)
+      && !!ltSeed && ltSeed.so_phong === '102' && ltSeed.khu_tro_id === hdTenant2.khu_tro_id
+      && ltSeed.ten_khu === hdTenant2.ten_khu && typeof ltSeed.khu_vuc === 'string'
+      && 'ten_nguoi_duyet' in ltSeed
+      && ltSeed.ngay_sinh === '2001-11-02'
+      && ltCuaToi.every((x) => x.ngay_sinh === null || /^\d{4}-\d{2}-\d{2}$/.test(String(x.ngay_sinh))),
+      () => JSON.stringify(ltCuaToi.map((x) => ({ id: x.id, nhom: x.nhom_khai, phong: x.so_phong, khu: x.ten_khu, ngay_sinh: x.ngay_sinh }))));
+
+    r = await goi('POST', '/luu-tru', {
+      token: admin,
+      body: { phong_id: hdTenant2.phong_id, hinh_thuc: 'O_GHEP', ho_ten: 'Không Đúng Quyền', cccd: '079090000299' },
+    });
+    kiemTra('Chủ trọ gọi POST /luu-tru trả 403', r.status === 403, () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: { hinh_thuc: 'O_GHEP', ho_ten: 'Thiếu Phòng', cccd: '079090000211' },
+    });
+    kiemTra('Khai báo lưu trú thiếu phong_id trả 400', r.status === 400, () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: { phong_id: hdTenant2.phong_id, hinh_thuc: 'O_GHEP', ho_ten: 'CCCD Tám Số', cccd: '12345678' },
+    });
+    kiemTra('POST /luu-tru CCCD 8 số trả 400 tiếng Việt',
+      r.status === 400 && /9 hoặc 12/.test(r.body.loi || ''), () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'GIA_DINH',
+        dai_dien: { ho_ten: 'Trùng Trong Nhóm', cccd: '079090000212' },
+        thanh_vien: [{ ho_ten: 'Cũng Trùng', cccd: '079090000212', quan_he: 'Anh em' }],
+      },
+    });
+    kiemTra('POST /luu-tru CCCD trùng trong payload trả 400',
+      r.status === 400 && /trùng/.test(r.body.loi || ''), () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'O_GHEP',
+        ho_ten: 'Ở Ghép Kèm Thành Viên',
+        cccd: '079090000213',
+        thanh_vien: [{ ho_ten: 'Không Được Kèm', cccd: '079090000214' }],
+      },
+    });
+    kiemTra('POST /luu-tru ở ghép kèm thành viên trả 400', r.status === 400, () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: { phong_id: hdTenant2.phong_id, hinh_thuc: 'TAP_THE', ho_ten: 'Sai Hình Thức', cccd: '079090000215' },
+    });
+    kiemTra('POST /luu-tru hình thức không hợp lệ trả 400', r.status === 400, () => JSON.stringify(r.body));
+
+    const phongKhongThue = (await client.query(
+      'SELECT id FROM phong WHERE id <> $1 ORDER BY id LIMIT 1', [hdTenant2.phong_id]
+    )).rows[0].id;
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: { phong_id: phongKhongThue, hinh_thuc: 'O_GHEP', ho_ten: 'Không Thuê Phòng', cccd: '079090000216' },
+    });
+    kiemTra('POST /luu-tru phòng không có hợp đồng hiệu lực trả 403', r.status === 403, () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: { phong_id: hdTenant2.phong_id, hinh_thuc: 'O_GHEP', ho_ten: 'Trùng CCCD Đang Ở', cccd: '079090000001' },
+    });
+    kiemTra('POST /luu-tru CCCD đã có người đang ở/khai báo trả 409 tiếng Việt',
+      r.status === 409 && /CCCD/.test(r.body.loi || '') && /đang/.test(r.body.loi || ''),
+      () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'GIA_DINH',
+        dai_dien: {
+          ho_ten: 'Trần Gia Đình', cccd: '079090000201', ngay_sinh: '1990-05-10',
+          sdt: '0901234567', quan_he: 'Bản thân',
+        },
+        thanh_vien: [
+          { ho_ten: 'Lê Thành Viên', cccd: '079090000202', ngay_sinh: '1992-08-20', quan_he: 'Vợ/Chồng' },
+          { ho_ten: 'Trần Gia Con', cccd: '079090000203', ngay_sinh: '2015-01-01', quan_he: 'Con' },
+        ],
+      },
+    });
+    const gdC1 = r.body;
+    kiemTra('POST /luu-tru GIA_DINH trả 201: sinh nhóm gd-, đủ 3 bản ghi CHO_DUYET',
+      r.status === 201 && /^gd-[0-9a-f]{12}$/.test(gdC1.nhom_khai || '')
+      && gdC1.hinh_thuc === 'GIA_DINH' && gdC1.phong_id === hdTenant2.phong_id
+      && gdC1.so_phong === hdTenant2.so_phong && gdC1.ten_khu === hdTenant2.ten_khu
+      && gdC1.so_ban_ghi === 3 && Array.isArray(gdC1.ban_ghi) && gdC1.ban_ghi.length === 3
+      && gdC1.ban_ghi.every((x) => x.nhom_khai === gdC1.nhom_khai && x.trang_thai === 'CHO_DUYET' && x.nguoi_thue_id === tenant2Id)
+      && gdC1.ban_ghi[0].vai_tro === 'DAI_DIEN' && gdC1.ban_ghi[0].cccd === '079090000201'
+      && gdC1.ban_ghi[0].quan_he === 'Bản thân'
+      && gdC1.ban_ghi[0].ngay_sinh === '1990-05-10'
+      && gdC1.ban_ghi[1].vai_tro === 'THANH_VIEN' && gdC1.ban_ghi[1].cccd === '079090000202'
+      && gdC1.ban_ghi[1].ngay_sinh === '1992-08-20'
+      && gdC1.ban_ghi[2].vai_tro === 'THANH_VIEN' && gdC1.ban_ghi[2].cccd === '079090000203'
+      && gdC1.ban_ghi[2].ngay_sinh === '2015-01-01',
+      () => JSON.stringify(r.body));
+    const gdC1Id = gdC1.ban_ghi[0].id;
+
+    const tbGdC1 = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, noi_dung, doi_tuong_id
+         FROM thong_bao
+        WHERE loai = 'LUU_TRU' AND doi_tuong_id = $1
+        ORDER BY nguoi_nhan_id`,
+      [gdC1Id]
+    );
+    kiemTra('Hook POST /luu-tru gửi 1 thông báo/nhóm cho chủ trọ + quản lý, doi_tuong_id = đại diện',
+      tbGdC1.rows.length === 2
+      && JSON.stringify(tbGdC1.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbGdC1.rows.every((x) => x.tieu_de === 'Khai báo lưu trú mới' && /3 người/.test(x.noi_dung)),
+      () => JSON.stringify(tbGdC1.rows));
+
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'O_GHEP',
+        ho_ten: 'Phạm Ở Ghép', cccd: '079090000204', ngay_sinh: '2000-02-02', sdt: '0901234568',
+      },
+    });
+    const ogC1 = r.body;
+    kiemTra('POST /luu-tru O_GHEP trả 201: sinh nhóm og-, 1 bản ghi BAN_THAN',
+      r.status === 201 && /^og-[0-9a-f]{12}$/.test(ogC1.nhom_khai || '')
+      && ogC1.hinh_thuc === 'O_GHEP' && ogC1.so_ban_ghi === 1
+      && ogC1.ban_ghi.length === 1 && ogC1.ban_ghi[0].vai_tro === 'BAN_THAN'
+      && ogC1.ban_ghi[0].cccd === '079090000204' && ogC1.ban_ghi[0].trang_thai === 'CHO_DUYET',
+      () => JSON.stringify(r.body));
+    const ogC1Id = ogC1.ban_ghi[0].id;
+    const tbOgC1 = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, doi_tuong_id FROM thong_bao
+        WHERE loai = 'LUU_TRU' AND doi_tuong_id = $1 ORDER BY nguoi_nhan_id`,
+      [ogC1Id]
+    );
+    kiemTra('Hook POST /luu-tru ở ghép báo chủ trọ + quản lý đúng bản ghi',
+      tbOgC1.rows.length === 2
+      && JSON.stringify(tbOgC1.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbOgC1.rows.every((x) => x.tieu_de === 'Khai báo lưu trú mới'),
+      () => JSON.stringify(tbOgC1.rows));
+
+    // Nhóm để test PUT (sửa + gửi lại)
+    r = await goi('POST', '/luu-tru', {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'GIA_DINH',
+        dai_dien: { ho_ten: 'Ngô Văn Sửa', cccd: '079090000205' },
+        thanh_vien: [{ ho_ten: 'Ngô Thị Sửa', cccd: '079090000206', quan_he: 'Vợ' }],
+      },
+    });
+    const nhomPut = r.body.nhom_khai;
+    const anchorPutId = r.body.ban_ghi[0].id;
+    const thanhVienPutId = r.body.ban_ghi[1].id;
+    kiemTra('Tạo nhóm GIA_DINH 2 người để test PUT trả 201',
+      r.status === 201 && r.body.so_ban_ghi === 2 && /^gd-[0-9a-f]{12}$/.test(nhomPut || ''),
+      () => JSON.stringify(r.body));
+
+    const bodyPutHopLe = {
+      phong_id: hdTenant2.phong_id,
+      hinh_thuc: 'GIA_DINH',
+      dai_dien: { ho_ten: 'Ngô Văn Sửa', cccd: '079090000205' },
+      thanh_vien: [{ ho_ten: 'Ngô Thị Sửa', cccd: '079090000206', quan_he: 'Vợ' }],
+    };
+
+    r = await goi('PUT', `/luu-tru/${anchorPutId}`, { token: admin, body: bodyPutHopLe });
+    kiemTra('Chủ trọ gọi PUT /luu-tru/:id trả 403', r.status === 403, () => JSON.stringify(r.body));
+
+    r = await goi('PUT', `/luu-tru/${anchorPutId}`, { token: tenant, body: bodyPutHopLe });
+    kiemTra('Người thuê khác sửa khai báo không phải của mình trả 404', r.status === 404, () => JSON.stringify(r.body));
+
+    r = await goi('PUT', `/luu-tru/${anchorPutId}`, {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'GIA_DINH',
+        dai_dien: { ho_ten: 'Ngô Văn Sửa', cccd: '079090000205' },
+        thanh_vien: [{ ho_ten: 'Trùng Người Khác', cccd: '079090000001' }],
+      },
+    });
+    kiemTra('PUT /luu-tru trùng CCCD người khác trả 409',
+      r.status === 409 && /CCCD/.test(r.body.loi || ''), () => JSON.stringify(r.body));
+
+    r = await goi('PATCH', `/luu-tru/${anchorPutId}/duyet`, {
+      token: admin,
+      body: { trang_thai: 'TU_CHOI', ly_do: 'Thiếu giấy tờ', ca_nhom: true },
+    });
+    kiemTra('Chủ trọ từ chối cả nhóm 2 người trả 200', r.status === 200 && r.body.so_ban_ghi_cap_nhat === 2, () => JSON.stringify(r.body));
+
+    r = await goi('PUT', `/luu-tru/${anchorPutId}`, {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'GIA_DINH',
+        dai_dien: {
+          ho_ten: 'Ngô Văn Sửa', cccd: '079090000206', ngay_sinh: '1988-04-04',
+          sdt: '0901111222', quan_he: 'Bản thân',
+        },
+        thanh_vien: [
+          { ho_ten: 'Ngô Thị Sửa', cccd: '079090000205', quan_he: 'Vợ' },
+          { ho_ten: 'Ngô Gia Bảo', cccd: '079090000208', ngay_sinh: '2016-06-06', quan_he: 'Con' },
+        ],
+      },
+    });
+    const putOk = r.body;
+    kiemTra('PUT /luu-tru sau TU_CHOI: giữ id đại diện, đổi chéo CCCD, thêm thành viên, reset CHO_DUYET',
+      r.status === 200 && putOk.nhom_khai === nhomPut && putOk.hinh_thuc === 'GIA_DINH'
+      && putOk.so_ban_ghi === 3 && putOk.ban_ghi.length === 3
+      && putOk.ban_ghi[0].id === anchorPutId && putOk.ban_ghi[0].vai_tro === 'DAI_DIEN'
+      && putOk.ban_ghi[0].cccd === '079090000206' && putOk.ban_ghi[0].trang_thai === 'CHO_DUYET'
+      && putOk.ban_ghi[0].ngay_sinh === '1988-04-04'
+      && putOk.ban_ghi[1].id === thanhVienPutId && putOk.ban_ghi[1].vai_tro === 'THANH_VIEN'
+      && putOk.ban_ghi[1].cccd === '079090000205' && putOk.ban_ghi[1].ngay_sinh === null
+      && putOk.ban_ghi[2].vai_tro === 'THANH_VIEN' && putOk.ban_ghi[2].cccd === '079090000208'
+      && putOk.ban_ghi[2].ngay_sinh === '2016-06-06'
+      && putOk.ban_ghi.every((x) => x.nhom_khai === nhomPut && x.trang_thai === 'CHO_DUYET'
+        && x.ly_do_tu_choi === null && x.nguoi_duyet_id === null && x.duyet_luc === null),
+      () => JSON.stringify(r.body));
+
+    const nhomSauPut = await client.query(
+      `SELECT id, trang_thai, ly_do_tu_choi, cap_nhat_luc FROM nguoi_luu_tru
+        WHERE nhom_khai = $1 AND phong_id = $2 ORDER BY id`, [nhomPut, hdTenant2.phong_id]
+    );
+    kiemTra('CSDL nhóm sau PUT còn đúng 3 dòng CHO_DUYET, không còn lý do từ chối',
+      nhomSauPut.rows.length === 3 && nhomSauPut.rows.every((x) => x.trang_thai === 'CHO_DUYET' && x.ly_do_tu_choi === null),
+      () => JSON.stringify(nhomSauPut.rows));
+
+    const tbGuiLai = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, noi_dung, doi_tuong_id FROM thong_bao
+        WHERE loai = 'LUU_TRU' AND tieu_de = 'Khai báo lưu trú được gửi lại' AND doi_tuong_id = $1
+        ORDER BY nguoi_nhan_id`,
+      [anchorPutId]
+    );
+    kiemTra('Hook PUT /luu-tru gửi thông báo "gửi lại" cho chủ trọ + quản lý, doi_tuong_id = id đại diện',
+      tbGuiLai.rows.length === 2
+      && JSON.stringify(tbGuiLai.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbGuiLai.rows.every((x) => /gửi lại/.test(x.noi_dung)),
+      () => JSON.stringify(tbGuiLai.rows));
+
+    r = await goi('PUT', `/luu-tru/${anchorPutId}`, {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id,
+        hinh_thuc: 'O_GHEP',
+        ho_ten: 'Ngô Văn Ở Ghép', cccd: '079090000209', sdt: '0901111333',
+      },
+    });
+    kiemTra('PUT /luu-tru đổi hình thức sang O_GHEP: đổi nhóm og-, giữ id đại diện, xóa thành viên cũ',
+      r.status === 200 && /^og-[0-9a-f]{12}$/.test(r.body.nhom_khai || '') && r.body.nhom_khai !== nhomPut
+      && r.body.hinh_thuc === 'O_GHEP' && r.body.so_ban_ghi === 1
+      && r.body.ban_ghi.length === 1 && r.body.ban_ghi[0].id === anchorPutId
+      && r.body.ban_ghi[0].vai_tro === 'BAN_THAN' && r.body.ban_ghi[0].cccd === '079090000209'
+      && r.body.ban_ghi[0].trang_thai === 'CHO_DUYET',
+      () => JSON.stringify(r.body));
+    const conLai = await client.query(
+      'SELECT count(*)::int AS n FROM nguoi_luu_tru WHERE nhom_khai = $1', [nhomPut]
+    );
+    kiemTra('Nhóm cũ không còn dòng thừa sau khi đổi hình thức', conLai.rows[0].n === 0, () => JSON.stringify(conLai.rows[0]));
+
+    r = await goi('PATCH', `/luu-tru/${anchorPutId}/duyet`, { token: admin, body: { trang_thai: 'DA_DUYET' } });
+    kiemTra('Chủ trọ duyệt khai báo ở ghép sau PUT trả 200', r.status === 200 && r.body.trang_thai === 'DA_DUYET', () => JSON.stringify(r.body));
+
+    r = await goi('PUT', `/luu-tru/${anchorPutId}`, {
+      token: tenant2,
+      body: { phong_id: hdTenant2.phong_id, hinh_thuc: 'O_GHEP', ho_ten: 'Sửa Khi Đã Duyệt', cccd: '079090000209' },
+    });
+    kiemTra('PUT /luu-tru khai báo đã DA_DUYET trả 409',
+      r.status === 409 && /không thể sửa|đã được duyệt/.test(r.body.loi || ''), () => JSON.stringify(r.body));
+    const sau409 = await client.query(
+      'SELECT ho_ten, trang_thai FROM nguoi_luu_tru WHERE id = $1', [anchorPutId]
+    );
+    kiemTra('PUT bị 409 không làm thay đổi dữ liệu (rollback)',
+      sau409.rows[0].ho_ten === 'Ngô Văn Ở Ghép' && sau409.rows[0].trang_thai === 'DA_DUYET',
+      () => JSON.stringify(sau409.rows[0]));
+
+    // 20.4 C10: Hook thông báo tại lịch xem, thanh toán, sự cố (đúng khu)
+    const phongTrongC10 = (await client.query(
+      `SELECT p.id, p.so_phong, p.khu_tro_id, k.ten AS ten_khu
+         FROM phong p JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE p.trang_thai = 'TRONG' AND k.chu_tro_id = $1
+        ORDER BY p.id LIMIT 1`,
+      [adminId]
+    )).rows[0];
+    const thoiGianC10 = new Date(Date.now() + 5 * 86400000 + 3600000).toISOString();
+    r = await goi('POST', '/lich-xem-phong', { token: tenant2, body: { phong_id: phongTrongC10.id, thoi_gian: thoiGianC10 } });
+    const lichC10Id = r.body && r.body.id;
+    kiemTra('POST /lich-xem-phong vẫn trả 201 kèm so_phong', r.status === 201 && lichC10Id && r.body.so_phong === phongTrongC10.so_phong && r.body.trang_thai === 'CHO_XAC_NHAN', () => JSON.stringify(r.body));
+
+    const tbLichMoi = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, noi_dung, doi_tuong_id FROM thong_bao
+        WHERE loai = 'LICH_XEM' AND tieu_de = 'Lịch xem phòng mới' AND doi_tuong_id = $1
+        ORDER BY nguoi_nhan_id`,
+      [lichC10Id]
+    );
+    kiemTra('Hook POST /lich-xem-phong báo chủ trọ + quản lý khu, doi_tuong_id = lịch',
+      tbLichMoi.rows.length === 2
+      && JSON.stringify(tbLichMoi.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbLichMoi.rows.every((x) => new RegExp(`phòng ${phongTrongC10.so_phong}`).test(x.noi_dung)
+        && /\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/.test(x.noi_dung)),
+      () => JSON.stringify(tbLichMoi.rows));
+
+    r = await goi('DELETE', `/lich-xem-phong/${lichC10Id}`, { token: tenant2 });
+    kiemTra('DELETE /lich-xem-phong/:id vẫn trả 200 kèm lịch đã hủy',
+      r.status === 200 && r.body.da_huy === true && r.body.lich && r.body.lich.id === lichC10Id, () => JSON.stringify(r.body));
+
+    const tbHuyLich = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, noi_dung, doi_tuong_id FROM thong_bao
+        WHERE loai = 'LICH_XEM' AND tieu_de = 'Khách đã hủy lịch xem phòng' AND doi_tuong_id = $1
+        ORDER BY nguoi_nhan_id`,
+      [lichC10Id]
+    );
+    kiemTra('Hook DELETE /lich-xem-phong báo chủ trọ + quản lý khu là khách đã hủy',
+      tbHuyLich.rows.length === 2
+      && JSON.stringify(tbHuyLich.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbHuyLich.rows.every((x) => new RegExp(`phòng ${phongTrongC10.so_phong}`).test(x.noi_dung)),
+      () => JSON.stringify(tbHuyLich.rows));
+    const lichDaXoa = await client.query('SELECT count(*)::int AS n FROM lich_xem_phong WHERE id = $1', [lichC10Id]);
+    kiemTra('Lịch xem đã bị xóa sau khi khách hủy', lichDaXoa.rows[0].n === 0, () => JSON.stringify(lichDaXoa.rows[0]));
+
+    r = await goi('GET', '/thong-bao?loai=LICH_XEM', { token: chuB });
+    kiemTra('Chủ trọ khu B không nhận thông báo lịch xem khu A',
+      r.status === 200 && Array.isArray(r.body) && !r.body.some((x) => x.doi_tuong_id === lichC10Id),
+      () => JSON.stringify(r.body));
+
+    // Thanh toán: dùng người thuê 03 (có hóa đơn còn nợ, chưa có giao dịch chờ xác nhận)
+    r = await goi('POST', '/auth/dang-nhap', { body: { email: 'nguoithue03@555rental.vn', matKhau: '123456' } });
+    const tenant3 = r.body.token;
+    const tenant3Id = r.body.nguoiDung.id;
+    kiemTra('Đăng nhập người thuê 03 trả 200', r.status === 200 && !!tenant3 && r.body.nguoiDung.vai_tro === 'NGUOI_THUE', () => JSON.stringify(r.body));
+
+    const hdThanhToanC10 = (await client.query(
+      `SELECT hd.id, hd.thang, hd.tong_tien, hd.da_thu, p.so_phong, p.khu_tro_id, k.ten AS ten_khu
+         FROM hoa_don hd
+         JOIN hop_dong h ON h.id = hd.hop_dong_id
+         JOIN phong p ON p.id = h.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE h.nguoi_thue_id = $1 AND hd.tong_tien > hd.da_thu
+          AND NOT EXISTS (
+            SELECT 1 FROM thanh_toan tt WHERE tt.hoa_don_id = hd.id AND tt.xac_nhan_boi IS NULL
+          )
+        ORDER BY hd.id DESC LIMIT 1`,
+      [tenant3Id]
+    )).rows[0];
+    kiemTra('Có hóa đơn còn nợ của người thuê 03 để test thanh toán', !!hdThanhToanC10, () => JSON.stringify(hdThanhToanC10));
+
+    r = await goi('POST', '/thanh-toan', {
+      token: tenant3,
+      body: {
+        hoa_don_id: hdThanhToanC10.id, so_tien: 100000, hinh_thuc: 'CHUYEN_KHOAN',
+        anh_bien_lai: 'https://picsum.photos/seed/c10-thanh-toan/600/800',
+      },
+    });
+    kiemTra('POST /thanh-toan vẫn trả 201 đúng cấu trúc {thanh_toan, hoa_don, thong_diep}',
+      r.status === 201 && r.body.thanh_toan && r.body.thanh_toan.xac_nhan_boi === null
+      && r.body.thanh_toan.hoa_don_id === hdThanhToanC10.id
+      && r.body.hoa_don && r.body.hoa_don.id === hdThanhToanC10.id
+      && r.body.hoa_don.con_no === hdThanhToanC10.tong_tien - hdThanhToanC10.da_thu
+      && typeof r.body.thong_diep === 'string',
+      () => JSON.stringify(r.body));
+
+    const tbThanhToanMoi = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, noi_dung, doi_tuong_id FROM thong_bao
+        WHERE loai = 'THANH_TOAN' AND tieu_de = 'Xác nhận thanh toán mới' AND doi_tuong_id = $1
+        ORDER BY nguoi_nhan_id`,
+      [hdThanhToanC10.id]
+    );
+    kiemTra('Hook POST /thanh-toan báo chủ trọ + quản lý khu, doi_tuong_id = hóa đơn',
+      tbThanhToanMoi.rows.length === 2
+      && JSON.stringify(tbThanhToanMoi.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbThanhToanMoi.rows.every((x) => /100000/.test(x.noi_dung)
+        && x.noi_dung.includes(`phòng ${hdThanhToanC10.so_phong}`)),
+      () => JSON.stringify(tbThanhToanMoi.rows));
+
+    r = await goi('GET', '/thong-bao?loai=THANH_TOAN', { token: admin });
+    kiemTra('Chủ trọ nhận thông báo xác nhận thanh toán mới qua API',
+      r.status === 200 && r.body.some((x) => x.doi_tuong_id === hdThanhToanC10.id && x.tieu_de === 'Xác nhận thanh toán mới'),
+      () => JSON.stringify(r.body && r.body.map((x) => ({ id: x.doi_tuong_id, td: x.tieu_de }))));
+    r = await goi('GET', '/thong-bao?loai=THANH_TOAN', { token: chuB });
+    kiemTra('Chủ trọ khu B không nhận thông báo thanh toán khu A',
+      r.status === 200 && !r.body.some((x) => x.doi_tuong_id === hdThanhToanC10.id), () => JSON.stringify(r.body));
+
+    r = await goi('POST', '/bao-su-co', {
+      token: tenant2,
+      body: {
+        phong_id: hdTenant2.phong_id, loai: 'Hỏng khóa cửa',
+        mo_ta: 'Cửa phòng bị kẹt khóa sau khi mưa lớn',
+      },
+    });
+    const suCoC10 = r.body;
+    kiemTra('POST /bao-su-co vẫn trả 201 bản ghi sự cố MOI',
+      r.status === 201 && suCoC10 && suCoC10.trang_thai === 'MOI'
+      && suCoC10.nguoi_bao_id === tenant2Id && suCoC10.phong_id === hdTenant2.phong_id,
+      () => JSON.stringify(r.body));
+
+    const tbSuCoMoi = await client.query(
+      `SELECT nguoi_nhan_id, tieu_de, noi_dung, doi_tuong_id FROM thong_bao
+        WHERE loai = 'SU_CO' AND tieu_de = 'Sự cố mới cần xử lý' AND doi_tuong_id = $1
+        ORDER BY nguoi_nhan_id`,
+      [suCoC10.id]
+    );
+    kiemTra('Hook POST /bao-su-co báo chủ trọ + quản lý khu, doi_tuong_id = sự cố',
+      tbSuCoMoi.rows.length === 2
+      && JSON.stringify(tbSuCoMoi.rows.map((x) => x.nguoi_nhan_id)) === JSON.stringify([adminId, quanLyId])
+      && tbSuCoMoi.rows.every((x) => /Hỏng khóa cửa/.test(x.noi_dung)
+        && x.noi_dung.includes(`phòng ${hdTenant2.so_phong}`)),
+      () => JSON.stringify(tbSuCoMoi.rows));
+
+    r = await goi('GET', '/thong-bao?loai=SU_CO', { token: quanLy });
+    kiemTra('Quản lý nhận thông báo sự cố mới qua API',
+      r.status === 200 && r.body.some((x) => x.doi_tuong_id === suCoC10.id && x.tieu_de === 'Sự cố mới cần xử lý'),
+      () => JSON.stringify(r.body && r.body.map((x) => ({ id: x.doi_tuong_id, td: x.tieu_de }))));
+    r = await goi('GET', '/thong-bao?loai=SU_CO', { token: chuB });
+    kiemTra('Chủ trọ khu B không nhận thông báo sự cố khu A',
+      r.status === 200 && !r.body.some((x) => x.doi_tuong_id === suCoC10.id), () => JSON.stringify(r.body));
+
+    // 20.5 C11: GET /hop-dong/cua-toi mặc định gồm HIEU_LUC/CHO_CHAM_DUT/DA_CHAM_DUT + trường chấm dứt
+    const hdTenant2C11 = (await client.query(
+      `SELECT h.id, h.phong_id
+         FROM hop_dong h
+         JOIN phong p ON p.id = h.phong_id
+         JOIN khu_tro k ON k.id = p.khu_tro_id
+        WHERE h.nguoi_thue_id = $1 AND h.trang_thai = 'HIEU_LUC' AND k.chu_tro_id = $2
+        ORDER BY h.id LIMIT 1`,
+      [tenant2Id, adminId]
+    )).rows[0];
+    kiemTra('Có hợp đồng HIEU_LUC của người thuê 02 để test C11', !!hdTenant2C11, () => JSON.stringify(hdTenant2C11));
+
+    const phongHdPhu = (await client.query(
+      'SELECT id FROM phong WHERE id <> $1 ORDER BY id DESC LIMIT 1', [hdTenant2C11.phong_id]
+    )).rows[0].id;
+    const hdPhuC11 = (await client.query(
+      `INSERT INTO hop_dong (phong_id, nguoi_thue_id, bat_dau, ket_thuc, tien_coc, so_nguoi, trang_thai)
+       VALUES ($1, $2, CURRENT_DATE - 30, CURRENT_DATE + 180, 0, 1, 'HIEU_LUC') RETURNING id`,
+      [phongHdPhu, tenant2Id]
+    )).rows[0].id;
+
+    r = await goi('GET', '/hop-dong/cua-toi', { token: tenant2 });
+    const hdMainC11 = (r.body || []).find((x) => x.id === hdTenant2C11.id);
+    const hdPhuRow = (r.body || []).find((x) => x.id === hdPhuC11);
+    kiemTra('GET /hop-dong/cua-toi mặc định trả HIEU_LUC kèm đủ trường chấm dứt + so_ngay_toi_mong_ket_thuc',
+      r.status === 200 && !!hdMainC11 && !!hdPhuRow && hdMainC11.trang_thai === 'HIEU_LUC'
+      && hdMainC11.so_ngay_toi_mong_ket_thuc === null && hdPhuRow.so_ngay_toi_mong_ket_thuc === null
+      && 'ngay_mong_ket_thuc' in hdMainC11 && 'ly_do_cham_dut' in hdMainC11
+      && 'da_ban_giao' in hdMainC11 && 'ban_giao_luc' in hdMainC11 && 'ngay_bao_cham_dut' in hdMainC11
+      && hdMainC11.da_ban_giao === false,
+      () => JSON.stringify(hdMainC11));
+
+    r = await goi('POST', `/hop-dong/${hdTenant2C11.id}/cham-dut`, {
+      token: admin,
+      body: { ngay_mong_ket_thuc: ngay7, ly_do: 'Test C11 báo trước 7 ngày' },
+    });
+    kiemTra('Báo chấm dứt hợp đồng người thuê 02 trả 200 (CHO_CHAM_DUT, còn 7 ngày)',
+      r.status === 200 && r.body.trang_thai === 'CHO_CHAM_DUT' && r.body.so_ngay_toi_mong_ket_thuc === 7,
+      () => JSON.stringify(r.body));
+
+    r = await goi('GET', '/hop-dong/cua-toi', { token: tenant2 });
+    const hdChoC11 = (r.body || []).find((x) => x.id === hdTenant2C11.id);
+    const idxPhu1 = (r.body || []).findIndex((x) => x.id === hdPhuC11);
+    const idxCho1 = (r.body || []).findIndex((x) => x.id === hdTenant2C11.id);
+    kiemTra('Mặc định trả HĐ CHO_CHAM_DUT kèm ngày/lý do/số ngày tới mốc, xếp sau HIEU_LUC',
+      r.status === 200 && r.body.length === 2 && !!hdChoC11
+      && hdChoC11.trang_thai === 'CHO_CHAM_DUT' && hdChoC11.so_ngay_toi_mong_ket_thuc === 7
+      && typeof hdChoC11.ngay_mong_ket_thuc === 'string' && /^\d{4}-\d{2}-\d{2}/.test(hdChoC11.ngay_mong_ket_thuc) && hdChoC11.ly_do_cham_dut === 'Test C11 báo trước 7 ngày'
+      && hdChoC11.nguoi_yeu_cau_id === adminId && !!hdChoC11.ngay_bao_cham_dut
+      && hdChoC11.da_ban_giao === false && idxPhu1 === 0 && idxCho1 === 1,
+      () => JSON.stringify({ ds: (r.body || []).map((x) => ({ id: x.id, tt: x.trang_thai, n: x.so_ngay_toi_mong_ket_thuc })) }));
+
+    await client.query('UPDATE hop_dong SET ngay_mong_ket_thuc = CURRENT_DATE WHERE id = $1', [hdTenant2C11.id]);
+    r = await goi('POST', `/hop-dong/${hdTenant2C11.id}/ban-giao`, { token: admin, body: {} });
+    kiemTra('Bàn giao hợp đồng người thuê 02 đúng ngày trả 200 (DA_CHAM_DUT)',
+      r.status === 200 && r.body.trang_thai === 'DA_CHAM_DUT' && r.body.da_ban_giao === true,
+      () => JSON.stringify(r.body));
+
+    r = await goi('GET', '/hop-dong/cua-toi', { token: tenant2 });
+    const hdDaC11 = (r.body || []).find((x) => x.id === hdTenant2C11.id);
+    const idxPhu2 = (r.body || []).findIndex((x) => x.id === hdPhuC11);
+    const idxDa2 = (r.body || []).findIndex((x) => x.id === hdTenant2C11.id);
+    kiemTra('Mặc định trả HĐ DA_CHAM_DUT kèm bàn giao, so_ngay_toi_mong_ket_thuc = 0, xếp sau HIEU_LUC',
+      r.status === 200 && r.body.length === 2 && !!hdDaC11
+      && hdDaC11.trang_thai === 'DA_CHAM_DUT' && hdDaC11.so_ngay_toi_mong_ket_thuc === 0
+      && hdDaC11.da_ban_giao === true && !!hdDaC11.ban_giao_luc && hdDaC11.ban_giao_boi === adminId
+      && idxPhu2 === 0 && idxDa2 === 1,
+      () => JSON.stringify(hdDaC11));
+
+    await client.query("UPDATE hop_dong SET trang_thai = 'DA_HUY' WHERE id = $1", [hdPhuC11]);
+    r = await goi('GET', '/hop-dong/cua-toi', { token: tenant2 });
+    kiemTra('GET /hop-dong/cua-toi mặc định ẩn hợp đồng DA_HUY',
+      r.status === 200 && r.body.length === 1 && r.body[0].id === hdTenant2C11.id,
+      () => JSON.stringify((r.body || []).map((x) => ({ id: x.id, tt: x.trang_thai }))));
+
+    r = await goi('GET', '/hop-dong/cua-toi?tatCa=1', { token: tenant2 });
+    kiemTra('GET /hop-dong/cua-toi?tatCa=1 trả cả DA_HUY, xếp DA_CHAM_DUT trước trạng thái khác',
+      r.status === 200 && r.body.length === 2
+      && r.body[0].id === hdTenant2C11.id && r.body[0].trang_thai === 'DA_CHAM_DUT'
+      && r.body[1].id === hdPhuC11 && r.body[1].trang_thai === 'DA_HUY',
+      () => JSON.stringify((r.body || []).map((x) => ({ id: x.id, tt: x.trang_thai }))));
 
   } catch (e) {
     console.error('LỖI TEST:', e);

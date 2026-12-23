@@ -202,6 +202,19 @@ class ApiService {
     });
   }
 
+  /// PUT: cập nhật toàn bộ tài nguyên (VD: sửa và gửi lại khai báo lưu trú).
+  Future<dynamic> put(String path, {Object? body}) async {
+    await khoiTao();
+    return _goi(() async {
+      final res = await http
+          .put(_uri(path),
+              headers: _headers(),
+              body: jsonEncode(body ?? const <String, dynamic>{}))
+          .timeout(thoiGianCho);
+      return _xuLy(res);
+    });
+  }
+
   Future<dynamic> delete(String path) async {
     await khoiTao();
     return _goi(() async {

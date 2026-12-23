@@ -5,12 +5,12 @@ import '../../core/api_service.dart';
 import '../../core/dinh_dang.dart';
 import '../../models/phong.dart';
 import '../theme.dart';
-import '../widgets/anh_mang.dart';
+import '../widgets/bo_suu_tap_anh.dart';
 import '../widgets/trang_thai.dart';
 import 'booking_screen.dart';
 
-/// Chi tiết phòng: ảnh lớn, thông tin thuê, bảng giá điện nước, tiện ích và nút
-/// đặt lịch xem phòng.
+/// Chi tiết phòng: bộ sưu tập ảnh (vuốt ngang), thông tin thuê, bảng giá
+/// điện nước, tiện ích và nút đặt lịch xem phòng.
 ///
 /// Dữ liệu lấy mới từ GET /phong/:id (có thêm tên/SĐT chủ trọ so với danh sách).
 /// Khi đặt lịch thành công, màn này `Navigator.pop(true)` để tab Tìm phòng tải
@@ -93,8 +93,8 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
             children: [
-              AnhMang(
-                url: phong.anhUrl,
+              BoSuuTapAnh(
+                dsAnh: phong.dsAnhHienThi,
                 chieuCao: 220,
                 boGoc: 18,
               ),
