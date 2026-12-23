@@ -50,18 +50,23 @@
 
 ### Giới hạn / phụ thuộc backend đã ghi nhận
 
-- Backend hiện **chưa có** API trả danh sách ảnh phòng (`GET /phong/:id/anh`); `GET /phong/:id` chỉ trả ảnh đại diện.
-  App dùng cache phiên trong RAM (`AnhPhongCache`, mất khi tiến trình dừng/đăng xuất) + fallback `anh_url`; vì vậy ở
-  phiên mới dialog ảnh chỉ hiển thị 1/8 ảnh đại diện kèm ghi chú. Cần phối hợp backend bổ sung API nếu muốn đủ 8 ảnh
-  sau khi mở lại app.
+- **Backend:** mã nguồn backend nhánh `main` (A phụ trách; PR #16 đã merge `48daf70`, nền hiện tại **e0183c1**) **đã có**
+  các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`, báo chấm dứt/bàn giao hợp đồng, `khu_vuc`, 3 thao tác ảnh phòng và
+  **`GET /phong/:id` trả `anh_phong`** – mảng ảnh phòng). Ngày 24/12/2026 đã rebase nhánh lên `origin/main` e0183c1 và test lại trên
+  **backend local PGlite dựng từ đúng `backend` main e0183c1**, app trỏ `http://10.0.2.2:3000/` – **không phải Render production**.
+  Production Render gọi read-only lúc `2026-12-23T17:47:24Z` bị **429/Cloudflare** (`log-b2_production_429_24_12.txt`), không kiểm thử
+  trực tiếp được; không tạo dữ liệu production. `GET /phong/:id/anh` vẫn không có nhưng `AnhPhongDialog` dùng `chiTiet.anh_phong`
+  nên không cần sửa code, không còn phụ thuộc cache RAM để hiện đủ 8 ảnh sau khi mở lại app. Test lại 24/12 trên APK release v1.1.0:
+  phòng 101 `8/8 ảnh`; force-stop rồi mở lại vẫn hiện đủ 8 ảnh từ server, backend chỉ nhận `GET /phong/1` (`b2_06`–`b2_12`,
+  `docs/minh-chung/cai-tien-admin/log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt`). Ảnh cũ `rel_08`, `rel_22` (1/8 ảnh) là minh chứng
+  lịch sử của backend trước e0183c1. Có dùng fixture SQL (chèn thông báo id 5 ngày 24/12; đổi `hop_dong.ngay_mong_ket_thuc=CURRENT_DATE` cho B10).
 - Backend `400` khi tạo khu trọ không trả `chi_tiet.truong`; app map lỗi theo `truong`/đầu thông điệp nên chỉ đúng ô lỗi
   (tên 101 ký tự chỉ `o_ten` đỏ); đây là hạn chế hiển thị đã ghi nhận.
-- Mã nguồn backend nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`) đã có các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`,
-  báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng); tại thời điểm test (22/12/2026) bản Render production chưa deploy/dữ liệu chưa có
-  nên kiểm thử chạy trên **backend local PGlite dựng từ `backend/schema.sql` + `backend/seed.sql`** (không phải Render production),
-  có dùng fixture SQL chèn thông báo / đổi `ngay_mong_ket_thuc=CURRENT_DATE`. Riêng `GET /phong/:id/anh` backend chưa có.
-- Nhánh xử lý `401` riêng trong `AnhPhongDialog` khi upload đã bổ sung và biên dịch nhưng chưa có minh chứng động cô lập
-  (polling nền cũng đăng xuất ngay khi token hết hạn).
+- Nhánh `401` riêng trong `AnhPhongDialog` khi upload **đã được test cô lập ngày 24/12/2026** bằng middleware test local
+  `FORCE_401_UPLOAD=1` (chỉ `POST /phong/:id/anh` trả 401 sau 1,5 giây, cùng `JWT_SECRET`): app không hiện kết quả upload, xóa phiên và về
+  `LoginActivity`; DB phòng 1 vẫn 1 ảnh (`rel_53`–`rel_56`, `log-b6_401_upload_24_12.txt`).
+- Giới hạn còn lại: thiết bị test chỉ có **Android 15 API 35** (không có system image/AVD API 34 để test B3); **chưa quay video demo B5**
+  (hiện có ảnh + log, chờ nhóm chốt có cần video không); thông báo là cục bộ (không FCM) nên đóng/force-stop app không nhận.
 
 ## Build
 
@@ -77,9 +82,9 @@ và đổi địa chỉ API.
 
 ## Minh chứng và báo cáo
 
-- Báo cáo kiểm thử phần cải tiến B1–B11 (22/12/2026, cập nhật rà soát 23/12/2026):
+- Báo cáo kiểm thử phần cải tiến B1–B11 (22/12/2026, cập nhật rà soát 23/12/2026 và rebase/test lại 24/12/2026):
   [`../docs/bao-cao-cai-tien-admin.md`](../docs/bao-cao-cai-tien-admin.md)
-- Minh chứng chi tiết (108 PNG + 8 log + `release-info.txt`):
+- Minh chứng chi tiết (146 PNG + 14 log + `release-info.txt`):
   [`../docs/minh-chung/cai-tien-admin/README.md`](../docs/minh-chung/cai-tien-admin/README.md)
 - Ảnh/video demo cũ và ghi chú đính chính thiết bị emulator:
   [`../docs/minh-chung/README.md`](../docs/minh-chung/README.md)

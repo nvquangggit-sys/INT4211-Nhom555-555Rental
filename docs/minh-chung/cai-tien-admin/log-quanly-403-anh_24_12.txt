@@ -1,0 +1,11 @@
+# Log kiem tra quyen QUAN_LY voi 3 thao tac anh phong (sau rebase, backend main e0183c1)
+Thoi diem (UTC): 2026-12-23T18:01:19.576Z
+Backend: local PGlite (backend main e0183c1) - KHONG phai Render production
+So file trong backend/uploads/phong truoc test: 23
+LOGIN quanly@555rental.vn: status=200 vaiTro=QUAN_LY hoTen=Trần Thị Quản Lý
+QUAN_LY POST /phong/1/anh: 403 {"loi":"Không có quyền thực hiện chức năng này"}
+QUAN_LY PATCH /phong/1/anh/1/dai-dien: 403 {"loi":"Không có quyền thực hiện chức năng này"}
+QUAN_LY DELETE /phong/1/anh/1: 403 {"loi":"Không có quyền thực hiện chức năng này"}
+DB anh_phong phong 1 sau test: {"ok":true,"rows":[{"id":1,"phong_id":1,"la_dai_dien":true,"thu_tu":1}]}
+DB phong 1 sau test: {"ok":true,"rows":[{"id":1,"so_phong":"101","anh_url":"https://picsum.photos/seed/555phong-1-1/800/600"}]}
+So file trong backend/uploads/phong sau test: 23

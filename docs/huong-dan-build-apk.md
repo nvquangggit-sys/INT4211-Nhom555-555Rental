@@ -67,7 +67,7 @@ Bản build lần đầu 22/12/2026 (6.121.494 bytes, SHA-256 `A33738C4C37BC6FB7
 > **Đính chính thiết bị minh chứng:** AVD `Pixel_6` dùng để kiểm thử thực tế chạy **Android 15 (API 35)**,
 > image `system-images\android-35\google_apis\x86_64` (`ro.build.version.release=15`, `ro.build.version.sdk=35`,
 > `ro.product.model=sdk_gphone64_x86_64`), không phải “Android 14 API 34” như tài liệu cũ ghi. Không có điện thoại thật
-> trong nhóm; mọi ảnh Admin đều chụp trên emulator này, không phải máy thật.
+> trong nhóm; máy cũng không có system image/AVD API 34 nên không có minh chứng chạy trên API 34. Mọi ảnh Admin đều chụp trên emulator này.
 
 ### Nếu muốn dùng keystore khác
 
@@ -181,7 +181,7 @@ Lưu ý:
 
 - Backend Render Free ngủ sau 15 phút. Lần gọi đầu có thể chờ 30–60 giây; app đã đặt timeout 90 giây.
 - App chặn cleartext (`http://`) với mọi tên miền, chỉ mở cho `10.0.2.2`, `localhost`, `127.0.0.1` để tiện debug. Muốn dùng backend local trên điện thoại thật, chạy `adb reverse tcp:3000 tcp:3000` rồi nhập `http://localhost:3000/`; hoặc dùng HTTPS (ví dụ qua tunnel/ngrok). Không dùng trực tiếp `http://192.168.x.x:3000/` vì sẽ bị chặn.
-- Riêng trên **emulator**, backend local chạy trên cùng máy tính có thể nhập thẳng `http://10.0.2.2:3000/` (đây là cách đã dùng để kiểm thử phần cải tiến B1–B11 với backend local PGlite; ảnh `rel_02_dialog_cai_dat_api.png`). Mã nguồn backend nhánh `main` (PR #16 đã merge `48daf70`) đã có các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`, báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng), nhưng tại thời điểm test (22/12/2026) bản Render production chưa deploy/dữ liệu chưa có; riêng `GET /phong/:id/anh` backend chưa có – xem [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md).
+- Riêng trên **emulator**, backend local chạy trên cùng máy tính có thể nhập thẳng `http://10.0.2.2:3000/` (đây là cách đã dùng để kiểm thử phần cải tiến B1–B11 với backend local PGlite; ảnh `rel_02_dialog_cai_dat_api.png`). Mã nguồn backend nhánh `main` (PR #16 đã merge `48daf70`, nền ngày 24/12/2026 là **e0183c1**) đã có các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`, báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng, **`GET /phong/:id` trả `anh_phong`**). Lần test lại 24/12/2026 dùng backend local dựng từ đúng `backend` main e0183c1; gọi read-only production lúc `2026-12-23T17:47:24Z` bị 429/Cloudflare nên không có kết quả trực tiếp trên production – xem [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md).
 
 ## 8. Lỗi thường gặp
 
@@ -210,6 +210,8 @@ Lưu ý:
 10. Tắt Wi-Fi → kéo xuống tải lại → thấy trạng thái lỗi và nút Thử lại, app không văng.
 
 > Lưu ý: các tính năng Lưu trú, Ảnh phòng, Lịch xem (`DA_XEM`), Thông báo/polling, Báo chấm dứt/Bàn giao và thông báo
-> riêng cần backend có API/dữ liệu tương ứng. Mã nguồn backend nhánh `main` đã có các route cải tiến nhưng bản Render production tại thời điểm
-> test (22/12/2026) chưa deploy/dữ liệu chưa có (riêng `GET /phong/:id/anh` chưa có); muốn thử đầy đủ hãy
-> trỏ app tới backend local (mục 7) và xem hướng dẫn/giới hạn trong [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md).
+> riêng cần backend có API/dữ liệu tương ứng. Mã nguồn backend nhánh `main` (nền **e0183c1**) đã có các route cải tiến, gồm
+> `GET /phong/:id` trả `anh_phong` (không cần `GET /phong/:id/anh`); đợt test lại 24/12/2026 chạy trên backend local PGlite dựng từ
+> đúng `backend` main e0183c1, còn production Render gọi read-only bị 429/Cloudflare nên không kiểm thử trực tiếp được. Muốn thử đầy đủ hãy
+> trỏ app tới backend local (mục 7) và xem hướng dẫn/giới hạn trong [`docs/bao-cao-cai-tien-admin.md`](bao-cao-cai-tien-admin.md)
+> (máy test chỉ có Android 15 API 35, không có API 34; chưa quay video B5).

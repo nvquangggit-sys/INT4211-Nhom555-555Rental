@@ -1,13 +1,16 @@
 # Minh chứng phần cải tiến App Admin (B1–B11) – Trần Phước Vinh
 
-Ngày kiểm thử: **22/12/2026**; **rà soát lại, sửa sạn code, build lại release & test bù B2: 23/12/2026** – nhánh `feat/admin-cai-tien`.
+Ngày kiểm thử: **22/12/2026**; **rà soát lại, sửa sạn code, build lại release & test bù B2: 23/12/2026**; **rebase lên `origin/main` e0183c1, test lại theo backend mới & bổ sung minh chứng: 24/12/2026** – nhánh `feat/admin-cai-tien`.
 Người thực hiện: **Trần Phước Vinh (B – 231A290104)** – phần App Admin Android (`admin-android/`).
 Phạm vi: B1–B11 theo `PhanCong-CaiTien-555Rental.docx` (cải tiến Lưu trú, Khu trọ, Ảnh phòng, Lịch xem, Thông báo/polling, Hợp đồng chấm dứt–bàn giao, build release v1.1.0).
 
-**Tổng số minh chứng trong thư mục này:** **108 ảnh PNG**, **8 tệp log** và `release-info.txt`.
+**Tổng số minh chứng trong thư mục này (cập nhật 24/12/2026):** **146 ảnh PNG**, **14 tệp log** và `release-info.txt`.
 Trong đó 16 ảnh `rel_01`–`rel_06`, `rel_08`–`rel_17` chụp trên bản release build 22/12/2026; 8 ảnh `rel_18`–`rel_25` chụp trên bản
-release build lại 23/12/2026; 5 ảnh `b2_*` và các ảnh chụp lại `b3_07`, `b4_14`, `b4_15`, `b7_11`, `b10_13` thuộc lần rà soát 23/12/2026
-(ghi rõ trong từng mục và trong `log-kiem-tra-lai_23_12.txt`). Ảnh `b4_04` cũ (trùng nội dung `b4_05`) đã bị xóa khỏi thư mục.
+release build lại 23/12/2026; 5 ảnh `b2_*` cũ và các ảnh chụp lại `b3_07`, `b4_14`, `b4_15`, `b7_11`, `b10_13` thuộc lần rà soát 23/12/2026;
+**7 ảnh `b2_06`–`b2_12` và 32 ảnh `rel_26`–`rel_56` là minh chứng bổ sung ngày 24/12/2026** (trong đó `b2_06`–`b2_12` và `rel_53`–`rel_56` chụp trên
+APK release v1.1.0, các ảnh còn lại chụp trên bản cài đặt cùng release đang còn dữ liệu phiên trước — xem ghi chú từng mục).
+Ảnh `b4_04` cũ (trùng nội dung `b4_05`) và ảnh `b4_13` cũ (trùng byte `b4_12`) đã bị xóa khỏi thư mục; kiểm tra lại 146 PNG đều hợp lệ 1080×2400 và **0 cặp trùng SHA-256**.
+Toàn bộ ảnh cũ `rel_01`–`rel_25` và `b1_*`…`b10_*` vẫn giữ nguyên làm minh chứng lịch sử các phiên 22–23/12.
 
 > **Ghi chú trung thực về thiết bị:** toàn bộ ảnh được chụp trên **emulator AVD `Pixel_6`**, không phải điện thoại thật.
 > `ro.product.model=sdk_gphone64_x86_64`, `ro.build.version.release=15`, `ro.build.version.sdk=35`,
@@ -21,23 +24,54 @@ release build lại 23/12/2026; 5 ảnh `b2_*` và các ảnh chụp lại `b3_0
 |---|---|
 | App | `com.nhom555.rentaladmin`, versionName **1.1.0**, versionCode **2**; build release ký cùng keystore Admin (`SHA-256` chứng thư `50:A8:F1:2D:...:8F:3C`, giống v1.0.0) |
 | APK release | `admin-android/releases/555Rental-Admin-v1.1.0.apk` – **bản hiện tại (build lại 23/12/2026): 6.122.450 bytes, SHA-256 `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`**. Bản build 22/12/2026 trước đó (6.121.494 bytes, SHA-256 `A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465`) đã được thay thế. Cả hai bản cùng `versionCode 2`, `versionName 1.1.0`, cùng chữ ký – đối chiếu trong `release-info.txt` |
-| Debug | Dùng cho phần lớn thao tác UI B1/B2/B3/B4/B6/B7/B8/B10 (cùng mã nguồn, `applicationId` giống bản release nên phải gỡ trước khi cài release). Build ngày 23/12/2026 sau khi sửa sạn code |
-| Thiết bị | Emulator Pixel 6 – Android 15 API 35, 1080×2400, 420 dpi |
-| Backend | **Backend local PGlite chạy trong RAM** (`pglite-backend.js` đặt ngoài repo, dựng schema + seed từ `backend/schema.sql` + `backend/seed.sql`), địa chỉ `http://10.0.2.2:3000/`, có endpoint test `POST /__test/sql`. Dữ liệu test **mất khi tiến trình node dừng** và **không phải backend production Render** |
+| Debug | Dùng cho phần lớn thao tác UI B1/B2/B3/B4/B6/B7/B8/B10 (cùng mã nguồn, `applicationId` giống bản release nên phải gỡ trước khi cài release). Build ngày 23/12/2026 sau khi sửa sạn code; các ảnh `b2_06`–`b2_12` và `rel_26`–`rel_56` ngày 24/12 chụp trên bản cài đặt release v1.1.0 hiện hành |
+| Thiết bị | **Emulator AVD `Pixel_6`** – Android 15 API 35 (`ro.product.model=sdk_gphone64_x86_64`, `ro.build.version.release=15`, `sdk=35`, image `system-images\android-35\google_apis\x86_64`), 1080×2400 @420 dpi – **không phải điện thoại thật** |
+| Backend | **Backend local PGlite chạy trong RAM** (`pglite-backend.js` đặt ngoài repo, dựng schema + seed từ đúng `backend/schema.sql` + `backend/seed.sql` của backend `main` **e0183c1** từ 24/12/2026), địa chỉ `http://10.0.2.2:3000/`, có endpoint test `POST /__test/sql`. Dữ liệu test **mất khi tiến trình node dừng** và **không phải backend production Render** |
+| Production Render | Gọi read-only (`/health`, `/phong/1`, `/khu-vuc`) lúc `2026-12-23T17:47:24Z` bị **429/Cloudflare**, không lấy được dữ liệu; **không tạo dữ liệu production** (`log-b2_production_429_24_12.txt`) |
 | Tài khoản | `chutro@555rental.vn` / `123456` (user id 1, `CHU_TRO`, “Nguyễn Văn Chủ”); `quanly@555rental.vn` / `123456` (user id 2, `QUAN_LY`, “Trần Thị Quản Lý”) |
 
-**Vì sao dùng backend local:** mã nguồn backend trong repo nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`) **đã có**
-các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`, báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng); tuy nhiên tại thời điểm
-test (22/12/2026) bản Render production chưa deploy/dữ liệu chưa có nên không dùng để kiểm thử. Vì vậy toàn bộ kiểm thử
-B1–B10 chạy với backend local dựng từ đúng schema/seed của repo và dữ liệu chèn thêm qua `/__test/sql`. Riêng API danh sách ảnh phòng
-`GET /phong/:id/anh` **chưa có** trong backend.
+**Vì sao dùng backend local:** mã nguồn backend trong repo nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`; ngày 24/12/2026
+nền `e0183c1` đã gồm PR #18 client + PR #19 fix client) **đã có** các route cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`,
+báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng và **`GET /phong/:id` trả `anh_phong`** – mảng ảnh phòng). Tại thời điểm
+test 22–23/12/2026 bản Render production chưa deploy/dữ liệu chưa có; ngày 24/12/2026 gọi read-only tới production bị 429/Cloudflare.
+Vì vậy toàn bộ kiểm thử chạy với backend local dựng từ đúng schema/seed của repo và dữ liệu chèn thêm qua `/__test/sql`
+(lần test lại 24/12 dùng backend `main` e0183c1). `GET /phong/:id/anh` vẫn không có nhưng app dùng `chiTiet.anh_phong` từ
+`GET /phong/:id` nên không còn phụ thuộc cache RAM để hiển thị đủ ảnh sau khi mở lại app.
 Bản release mặc định trỏ `https://rental-nhom555-api.onrender.com/`; khi kiểm thử release đã đổi trong app
 sang `http://10.0.2.2:3000/` (ảnh `rel_02_dialog_cai_dat_api.png`).
 
 Ảnh `rel_01`–`rel_06`, `rel_08`–`rel_17` (16 ảnh) là **bản release v1.1.0 build 22/12/2026** cài trên emulator (đã gỡ bản debug trước
 khi cài, `dumpsys package` xác nhận `versionName=1.1.0`, `versionCode=2`, chữ ký v2); ảnh `rel_18`–`rel_25` (8 ảnh) là **bản release
-build lại 23/12/2026** sau khi sửa sạn code (gỡ debug, cài lại, `lastUpdateTime=2026-12-23 00:58:49`). Ảnh `b1_*`, `b2_*`, `b3_*`,
+build lại 23/12/2026** sau khi sửa sạn code (gỡ debug, cài lại, `lastUpdateTime=2026-12-23 00:58:49`). Ảnh `b1_*`, `b2_*` (cũ), `b3_*`,
 `b4_*`, `b6_*`, `b7_*`, `f7_10`, `b8_*`, `b10_*` là bản debug cùng mã nguồn, chụp trong quá trình thao tác kiểm thử.
+**Bổ sung 24/12/2026 (sau rebase lên `origin/main` e0183c1):** 7 ảnh `b2_06`–`b2_12` và 32 ảnh `rel_26`–`rel_56` chụp trên
+**APK release v1.1.0 (6.122.450 bytes, không rebuild)** cài trên emulator, app trỏ backend local `main` e0183c1. Chi tiết ở mục
+“Test lại 24/12/2026 sau rebase” bên dưới.
+
+**Test lại 24/12/2026 sau rebase lên `origin/main` e0183c1 (APK release v1.1.0 giữ nguyên không rebuild; backend local dựng từ `backend` main e0183c1):**
+
+| Ảnh / log mới | Nội dung đã kiểm chứng |
+|---|---|
+| `b2_06_dialog_1_anh_tu_anh_phong_server.png` | Mở Ảnh phòng 101 khi phòng mới có 1 ảnh đại diện seed: dialog `1/8 ảnh`, nút `THÊM ẢNH (7)` (lấy từ `GET /phong/1` → `anh_phong`) |
+| `b2_07_dang_tai_7_anh.png`, `b2_08_ket_qua_tai_7_anh.png` | Chọn 7 ảnh JPEG test qua Photo Picker → log nén từng ảnh, backend nhận 7 lần `POST /phong/1/anh` 201; kết quả “Đã tải lên 7/7 ảnh.” |
+| `b2_09_dialog_du_8_anh_truoc_khoi_dong_lai.png` | Dialog hiện đủ `8/8 ảnh`, nút chuyển “ĐÃ ĐỦ 8 ẢNH” (disabled) |
+| `b2_10_sau_khoi_dong_lai_dialog_8_anh_tu_server.png`, `b2_11_cuon_xuong_anh_4_den_8_tu_server.png`, `b2_12_cuon_cuoi_anh_6_7_8_tu_server.png` | **Force-stop app rồi mở lại** (PID đổi, cache RAM mất): mở lại Ảnh phòng 101 vẫn hiện đủ `8/8 ảnh` từ `GET /phong/1` (`anh_phong` 8 phần tử: id 1 + 61–67), backend chỉ nhận `GET /phong/1` 200, không upload lại |
+| `log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt` | Log đầy đủ test lại B2 24/12 (DB `anh_phong` phòng 1, `GET /phong/1` 8 ảnh, force-stop/mở lại, backend chỉ GET) |
+| `log-b2_production_429_24_12.txt` | Smoke read-only production Render lúc `2026-12-23T17:47:24Z`: `/health`, `/phong/1`, `/khu-vuc` đều 429/Cloudflare; không tạo dữ liệu production |
+| `rel_26_khu_tro_sau_rebase_24_12.png`, `rel_27_dialog_sua_khu_tro_khu_vuc_sau_rebase.png` | Khu trọ sau rebase: 3 khu seed, hiện “Khu vực: Bình Thạnh”; dialog Sửa có ô `ed_khu_vuc` = “Bình Thạnh” |
+| `rel_28_lich_xem_sau_rebase.png`, `rel_29_dialog_lich_xem_da_xem_ghi_chu_sau_rebase.png`, `rel_30_lich_xem_da_xem_ghi_chu_sau_rebase.png` | Lịch xem: đổi Lê Châu `CHO_XAC_NHAN` → `DA_XAC_NHAN`; Nguyễn An (id 1, phòng 16) → `DA_XEM`, ghi chú `Khach da xem phong 116, dong gia.`, `nguoi_dan_id=1` |
+| `rel_31_luu_tru_sau_rebase.png`, `rel_32_duyet_o_ghep_sau_rebase.png`, `rel_33_sau_ngung_luu_tru_sau_rebase.png` | Lưu trú: duyệt `O_GHEP` Trần Bình (id 4) → `DA_DUYET`; ngừng lưu trú → `DA_ROI` |
+| `rel_34_tu_choi_ca_nhom_gia_dinh_sau_rebase.png`, `rel_35_sau_tu_choi_ca_nhom_gia_dinh_sau_rebase.png` | Từ chối cả nhóm `GIA_DINH` Lê Minh (id 5) + Phạm Lan (id 6) kèm lý do `Anh CCCD bi mo, vui long gui lai ro hon.` → cả 2 `TU_CHOI` |
+| `rel_36_tong_quan_truoc_polling_sau_rebase.png`, `rel_37_shade_thong_bao_polling_sau_rebase.png`, `rel_38_tong_quan_badge_sau_polling_sau_rebase.png` | Polling foreground: chèn thông báo id 5 (`B7 polling sau rebase 24/12`) lúc `17:53:48.909Z`, notification xuất hiện sau 8,1 giây, badge toolbar = 1 |
+| `rel_39_danh_sach_thong_bao_sau_rebase.png`, `rel_40_sau_doc_tat_ca_sau_rebase.png`, `rel_41_tong_quan_badge_0_sau_doc_tat_ca.png` | Danh sách Thông báo “1 thông báo chưa đọc”; bấm “ĐỌC TẤT CẢ” → `PATCH /thong-bao/doc-tat-ca` 200 (`17:56:28.200Z`), DB id 5 `da_doc=true`, `doc_luc=2026-12-23 17:56:28`, UI “Tất cả thông báo đã đọc”, quay lại Tổng quan hết badge |
+| `rel_42_hop_dong_fresh_seed_sau_rebase.png`, `rel_43_dialog_bao_cham_dut_sau_rebase.png`, `rel_43b_sau_bao_cham_dut_sau_rebase.png` | Hợp đồng id 45 (Phòng 115 · 555 Gò Vấp, Đỗ Tuấn) `HIEU_LUC`; dialog “Báo chấm dứt” (gợi ý tối thiểu 31/12/2026, mặc định `2027-01-23`); nhập lý do `Chuyen cong tac tinh khac.` → `CHO_CHAM_DUT` |
+| `rel_44_hop_dong_den_ngay_ban_giao_sau_rebase.png`, `rel_45_xac_nhan_ban_giao_sau_rebase.png`, `rel_46_sau_ban_giao_da_cham_dut_sau_rebase.png` | Fixture SQL `ngay_mong_ket_thuc=CURRENT_DATE` (DB `2026-12-23`) → UI “(đã đến ngày bàn giao)”, nút bật → xác nhận bàn giao → `DA_CHAM_DUT`, `da_ban_giao=true`, `ban_giao_boi=1`, `ban_giao_luc=2026-12-23 17:59:00`, phòng 55 `TRONG`, sinh `thong_bao` id 1, 2 (user 47); Tổng quan 60/44/10 |
+| `rel_47_quanly_man_mac_dinh_sau_rebase.png`, `rel_48_quanly_drawer_6_muc_sau_rebase.png` | `QUAN_LY` đăng nhập vào màn Ghi chỉ số; drawer đúng 6 mục (Lưu trú, Ghi chỉ số điện nước, Sự cố, Lịch xem phòng, Địa chỉ API, Đăng xuất), **không có** mục Phòng |
+| `rel_49_quanly_luu_tru_sau_rebase.png`, `rel_50_quanly_duyet_tran_binh_sau_rebase.png` | `QUAN_LY` duyệt `O_GHEP` id 4 Trần Bình → `DA_DUYET`, `nguoi_duyet_id=2`, `duyet_luc=2026-12-23 18:00:55`, sinh `thong_bao` id 3 (user 4) + id 4 (user 1) |
+| `rel_51_chutro_tong_quan_badge_sau_quanly_duyet.png`, `rel_52_chutro_thong_bao_quanly_duyet_sau_rebase.png` | Đăng nhập lại `CHU_TRO`: badge 1; màn Thông báo “1 thông báo chưa đọc”, “Đã duyệt khai báo lưu trú / Khai báo lưu trú cho Trần Bình tại phòng 102 (Khu trọ 555 Bình Thạnh) đã được duyệt.” |
+| `log-quanly-403-anh_24_12.txt` | Token `QUAN_LY` gọi `POST /phong/1/anh`, `PATCH /phong/1/anh/1/dai-dien`, `DELETE /phong/1/anh/1` đều `403 {"loi":"Không có quyền thực hiện chức năng này"}`; DB phòng 1 vẫn 1 ảnh id 1; `backend/uploads/phong` 23 → 23 file |
+| `rel_53_phong_101_truoc_upload_401.png`, `rel_54_dialog_anh_truoc_upload_401.png`, `rel_55_dang_tai_anh_bi_401.png`, `rel_56_man_dang_nhap_sau_401.png`, `log-b6_401_upload_24_12.txt` | **401 upload cô lập:** backend local bật middleware test `FORCE_401_UPLOAD=1` (cùng `JWT_SECRET`, chỉ `POST /phong/:id/anh` trả 401 sau 1,5 giây). Dialog hiện `Đang tải ảnh…`, log nén `Ảnh 1: nén 800×600 px, 18 KB (gốc 27 KB), JPEG 82%`; backend `POST /phong/1/anh -> 401` (1508 ms, lần 2 1514 ms); app không hiện kết quả thành công, xóa phiên và về `LoginActivity`; DB phòng 1 vẫn 1 ảnh id 1 |
+| `log-b7_polling_thong_bao_24_12.txt`, `log-kiem-tra-lai_24_12.txt` | Log chi tiết polling/đọc tất cả B7 và log tổng hợp toàn bộ đợt test lại 24/12 (kèm giới hạn: không có API 34, chưa quay video B5, production 429) |
 
 ## 2. Bảng minh chứng theo hạng mục
 
@@ -78,6 +112,9 @@ Bổ sung ngày 23/12: test **`QUAN_LY` duyệt riêng khai báo ở ghép `O_GH
 
 Ghi chú B2: test trên **bản debug build 23/12/2026** với backend local PGlite khởi động lại từ fresh seed. Riêng bước `CHU_TRO`
 bấm “ĐỌC TẤT CẢ” cho thông báo id 2 được ghi trong `log-kiem-tra-lai_23_12.txt` và ảnh `b7_11_kiem_tra_lai_doc_tat_ca_23_12.png`.
+**Test lại 24/12 sau rebase** trên APK release v1.1.0 với backend local `main` e0183c1: mục B2 phía trên (thông báo duyệt lưu trú) được
+kiểm chứng lại ở `rel_49`–`rel_52`; bổ sung kiểm chứng ảnh phòng theo `anh_phong` của `GET /phong/:id` ở `b2_06`–`b2_12` và
+`log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt` (xem bảng “Test lại 24/12/2026” đầu mục 2).
 
 ### B3 – Ô Khu vực trong Khu trọ – ảnh `b3_01` … `b3_08` (riêng `b3_07` chụp lại 23/12/2026), `rel_09`, `rel_20`
 
@@ -108,7 +145,7 @@ theo `truong`/đầu thông điệp; backend vẫn không trả `chi_tiet.truong
 | `b4_07_toast_dat_dai_dien.png`, `b4_08_sau_dat_dai_dien.png` | Đặt ảnh id 61 làm đại diện thành công, ảnh đại diện chuyển sang id 61 |
 | `b4_09_dialog_xac_nhan_xoa.png`, `b4_10_sau_xoa_anh.png` | Xác nhận xóa ảnh, ảnh bị xóa khỏi danh sách và DB |
 | `b4_11_ket_qua_tai_5_anh_con_lai.png` | Tải thêm 5 ảnh còn lại (id 64–68) thành công, phòng đủ 8 ảnh |
-| `b4_12_du_8_anh_nut_khoa.png`, `b4_13_bam_nut_khi_du_8_khong_mo_picker.png` | Đủ 8/8 ảnh: nút đổi thành “ĐÃ ĐỦ 8 ẢNH” và `enabled=false`; bấm không mở Photo Picker (hai ảnh trùng nội dung hợp lý vì nút ở trạng thái khóa, bấm không làm gì) |
+| `b4_12_du_8_anh_nut_khoa.png` | Đủ 8/8 ảnh: nút đổi thành “ĐÃ ĐỦ 8 ẢNH” và `enabled=false`; bấm không mở Photo Picker (ảnh cũ `b4_13_bam_nut_khi_du_8_khong_mo_picker.png` trùng byte `b4_12` đã bị xóa khỏi thư mục ngày 24/12) |
 | `rel_08_dialog_anh_phong_release.png` | Bản release build 22/12 (tiến trình mới, cache RAM trống) mở dialog ảnh phòng 101: hiện 1/8 ảnh đại diện từ `phong.anh_url` + dòng ghi chú hạn chế backend |
 | `rel_22_anh_phong_101_release_23_12.png` | Bản release build 23/12 (fresh seed) mở dialog ảnh phòng 101 Bình Thạnh: `1/8 ảnh`, nút `THÊM ẢNH (7)`, ghi chú “Máy chủ chưa trả danh sách ảnh đầy đủ (chỉ có ảnh đại diện)…” (cùng hạn chế backend chưa có `GET /phong/:id/anh`) |
 | `log-b4_b5_api_quyen.txt` | Gọi API thật bằng token: `QUAN_LY` gọi `POST /phong/1/anh`, `PATCH /phong/1/anh/61/dai-dien`, `DELETE /phong/1/anh/61` đều bị `403 {"loi":"Không có quyền thực hiện chức năng này"}`; `CHU_TRO` tải ảnh thứ 9 khi phòng đã đủ 8 bị `400 {"loi":"Mỗi phòng tối đa 8 ảnh"}`. Sau test DB vẫn đúng 8 dòng ảnh phòng 1 (id 1, 61, 62, 64–68), id 61 đại diện; thư mục `backend/uploads/phong` vẫn 14 file trước/sau |
@@ -119,11 +156,13 @@ Ghi chú trung thực B4/B5:
   với `b4_05_ket_qua_tai_anh.png` (cùng 318.083 bytes, cùng nội dung), tức ảnh chụp đã ở trạng thái hoàn tất vì backend local tải quá nhanh.
   Không dùng ảnh đó làm minh chứng “đang tải”; trạng thái tải lần lượt/tiến độ từng ảnh được chứng minh bằng **log trong dialog**
   (`b4_05`, `b4_06`, `b4_14`, `b4_15`).
-- Backend chỉ có 3 thao tác ảnh (`POST /phong/:id/anh`, `PATCH /phong/:id/anh/:anhId/dai-dien`, `DELETE /phong/:id/anh/:anhId`),
-  **không có** `GET /phong/:id/anh` và `GET /phong/:id` không trả danh sách ảnh. App dùng cache phiên trong RAM
-  (`AnhPhongCache`, key `userId:phongId`, xóa khi đăng xuất, mất khi tiến trình chết) + fallback ảnh đại diện `phong.anh_url`.
-  Vì vậy trong cùng phiên debug sau khi tải lên, dialog hiện đủ 8 ảnh; ở phiên mới (release `rel_08`, `rel_22`) chỉ hiện 1 ảnh đại diện
-  kèm ghi chú. Đây là **phụ thuộc backend cần phối hợp bổ sung API danh sách ảnh** nếu muốn hiển thị đủ 8 ảnh sau khi mở lại app.
+- Backend 22/12 chỉ có 3 thao tác ảnh (`POST /phong/:id/anh`, `PATCH /phong/:id/anh/:anhId/dai-dien`, `DELETE /phong/:id/anh/:anhId`),
+  **không có** `GET /phong/:id/anh` và `GET /phong/:id` khi đó không trả danh sách ảnh. App khi đó dùng cache phiên trong RAM
+  (`AnhPhongCache`, key `userId:phongId`, xóa khi đăng xuất, mất khi tiến trình chết) + fallback ảnh đại diện `phong.anh_url`,
+  nên ở phiên mới (`rel_08`, `rel_22`) chỉ hiện 1 ảnh đại diện kèm ghi chú. **Đã được backend `main` e0183c1 khắc phục (24/12/2026):**
+  `GET /phong/:id` trả mảng `anh_phong`; app dùng `chiTiet.anh_phong` nên không phải sửa code. Test lại `b2_06`–`b2_12`:
+  tải lên 7 ảnh (id 61–67) thành `8/8 ảnh`, force-stop rồi mở lại vẫn hiện đủ 8 ảnh từ server, backend chỉ nhận `GET /phong/1` 200
+  (`log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt`). Ảnh `rel_08`, `rel_22` là minh chứng lịch sử của backend trước đó.
 - Giao diện Phòng/Ảnh bị ẩn với `QUAN_LY` (7 mục menu bị ẩn, `nav_phong` không còn trên drawer `QUAN_LY`). Do đó
   phần “ẩn với QUAN_LY” được kiểm chứng bằng: (1) ảnh drawer `QUAN_LY` chỉ còn 6 mục (`rel_14_quanly_drawer_release.png`,
   `f7_10_quanly_drawer.png`), (2) backend trả `403` cho cả 3 thao tác ảnh bằng token `QUAN_LY` (log trên),
@@ -134,7 +173,9 @@ Ghi chú trung thực B4/B5:
   kiểm thử lại thành công (các ảnh `b4_07`, `b4_08`). Các ảnh lỗi cũ `b4_07_dat_anh_dai_dien.png`, `b4_06b_dialog_cache_phien.png`
   không dùng và không nằm trong thư mục này.
 - Ngày 23/12/2026 đã sửa thêm `NenAnh` (đọc `width`/`height` trước `recycle()`) và `AnhPhongDialog` (xử lý `401` khi upload);
-  kiểm chứng động phần nén + tải 2 ảnh ở `b4_14`, `b4_15`; riêng nhánh `401` upload **chưa test cô lập** (xem mục 4).
+  kiểm chứng động phần nén + tải 2 ảnh ở `b4_14`, `b4_15`. Nhánh `401` upload đã được **test cô lập ngày 24/12/2026**
+  (`FORCE_401_UPLOAD=1`, ảnh `rel_53`–`rel_56`, `log-b6_401_upload_24_12.txt`); ảnh `b4_04` cũ trùng `b4_05` và `b4_13` cũ trùng
+  `b4_12` đều đã xóa khỏi thư mục.
 
 ### B6 – Lịch xem phòng – ảnh `b6_01` … `b6_11`, log `log-b6_api_409.txt`
 
@@ -155,6 +196,8 @@ Ghi chú trung thực B6: ô ghi chú dùng `maxLength=500` nên đã thử nh�
 thành công; điều kiện kiểm tra `ghiChu.length() > 500` trong code là phòng thủ, **không thể chạm qua UI** do `maxLength`.
 Ảnh thử validate ghi chú >500 ký tự (không dùng) không nằm trong thư mục này. Test “QUAN_LY đánh dấu Đã xem” được thực
 hiện ở thời điểm debug có menu Lịch xem; trên bản release `QUAN_LY` vẫn thấy mục **Lịch xem phòng** trong drawer (`rel_14`).
+**Test lại 24/12 sau rebase** (`rel_28`–`rel_30`): Lê Châu `CHO_XAC_NHAN` → `DA_XAC_NHAN`; Nguyễn An (id 1, phòng 16) → `DA_XEM`,
+ghi chú `Khach da xem phong 116, dong gia.`, `nguoi_dan_id=1` (chi tiết `log-kiem-tra-lai_24_12.txt`).
 
 ### B7/B8/B9 – Thông báo, chuông + badge, polling foreground, quyền thông báo
 
@@ -193,6 +236,12 @@ thông báo chưa đọc mới; không dùng FCM/push nên khi app bị đóng/f
 DB `thong_bao`: user 1 có id 1,2,3,11,12; user 2 chỉ có id 4. Ảnh `b7_09_quanly_trang_chu_chi_so.png` chụp ở thời điểm test
 trước đó có badge 2 của user 2 (dữ liệu thông báo sinh thêm trong quá trình test lịch xem/lưu trú); khi cài lại bản release
 tại thời điểm chụp `rel_12`/`rel_13`, `QUAN_LY` chỉ còn badge 1 đúng với dữ liệu còn lại.
+**Test lại 24/12 sau rebase** (backend local `main` e0183c1): Lưu trú duyệt `O_GHEP` id 4 → `DA_DUYET`, ngừng → `DA_ROI`, từ chối
+cả nhóm `GIA_DINH` id 5 + 6 kèm lý do → cả 2 `TU_CHOI` (`rel_31`–`rel_35`); polling foreground chèn `thong_bao` id 5 lúc
+`17:53:48.909Z` → notification sau 8,1 giây, badge 1, mở danh sách “1 thông báo chưa đọc”, bấm “ĐỌC TẤT CẢ” → `PATCH /thong-bao/doc-tat-ca`
+200, DB id 5 `da_doc=true` (`doc_luc=2026-12-23 17:56:28`), badge 0 (`rel_36`–`rel_41`, `log-b7_polling_thong_bao_24_12.txt`);
+`QUAN_LY` duyệt id 4 sinh thông báo cho Trần Bình + `CHU_TRO`, đăng nhập lại `CHU_TRO` thấy badge 1 và thông báo đúng
+(`rel_49`–`rel_52`, `log-kiem-tra-lai_24_12.txt`).
 
 ### B10 – Hợp đồng: báo chấm dứt & bàn giao phòng – ảnh `b10_01` … `b10_13`, log `log-b10_api_chan.txt`, `log-b10_api_loi.txt`, `log-kiem-tra-lai_23_12.txt`
 
@@ -219,6 +268,10 @@ cho id 45 để kiểm chứng nhánh “đã đến ngày bàn giao” (cả 22
 `POST /hop-dong/:id/ban-giao` (log `log-b10_api_chan.txt`). Đã trả bộ lọc về “Tất cả” sau khi chụp. Trên bản release 22/12,
 hợp đồng id 45 hiện đúng badge “Đã chấm dứt” + thông tin bàn giao (`rel_10_hop_dong_da_cham_dut_release.png`); bản release
 build 23/12 trên dữ liệu fresh seed hiển thị hợp đồng Phòng 115 “Hiệu lực” (`rel_23_hop_dong_release_23_12.png`).
+**Test lại 24/12 sau rebase** (fresh seed): id 45 `HIEU_LUC` → báo chấm dứt với lý do `Chuyen cong tac tinh khac.`, mặc định
+hạn `2027-01-23` → `CHO_CHAM_DUT` (`rel_42`, `rel_43`, `rel_43b`); fixture `ngay_mong_ket_thuc=CURRENT_DATE` (DB `2026-12-23`) →
+UI “(đã đến ngày bàn giao)”, nút bật → xác nhận bàn giao → `DA_CHAM_DUT`, `da_ban_giao=true`, `ban_giao_boi=1`,
+`ban_giao_luc=2026-12-23 17:59:00`, phòng 55 `TRONG`, sinh `thong_bao` id 1, 2 cho user 47 (`rel_44`–`rel_46`).
 
 ### B11 – Build release v1.1.0, cài emulator, chụp bản release – `rel_01`–`rel_06`, `rel_08`–`rel_17` (bản build 22/12/2026) + `rel_18`–`rel_25` (bản build lại 23/12/2026), `release-info.txt`
 
@@ -255,6 +308,9 @@ keystore ký) và thay thế file trong `releases/`; bản 22/12 không còn tro
 không thay đổi nghiệp vụ hiển thị); ảnh `rel_18`–`rel_25` là bản 23/12. Khoảng trống `rel_07` không có ảnh (ảnh thử tìm `101`
 chưa lọc không dùng). Tệp `rel_10_hop_dong_da_cham_dut_release.png` và `rel_23_hop_dong_release_23_12.png` khác dữ liệu nhau vì
 `rel_10` chụp trên dữ liệu phiên 22/12 còn `rel_23` chụp trên fresh seed sau khi khởi động lại backend local.
+**24/12/2026:** APK release `555Rental-Admin-v1.1.0.apk` (6.122.450 bytes, SHA-256 `8A239FAB…198E`) **giữ nguyên không rebuild**; sau khi
+rebase lên `origin/main` e0183c1 đã cài lại/còn nguyên bản release trên emulator và test lại 7 ảnh `b2_06`–`b2_12` + 32 ảnh `rel_26`–`rel_56`
+(đều mở app không trắng màn hình). Giới hạn: máy chỉ có API 35 (không test API 34), chưa quay video B5, production Render 429.
 
 ## 3. Trạng thái dữ liệu sau kiểm thử (backend local PGlite trong RAM, không phải production)
 
@@ -289,15 +345,49 @@ chưa lọc không dùng). Tệp `rel_10_hop_dong_da_cham_dut_release.png` và `
 - Sau các thao tác trên, backend local được khởi động lại lần nữa (fresh seed) và cài lại APK release build 23/12 để chụp `rel_18`–`rel_25`
   (`thong_bao` = 0 dòng, `nguoi_luu_tru` id 4 lại `CHO_DUYET`). Chi tiết trong `log-b2_duyet_quanly_thong_bao.txt` và `log-kiem-tra-lai_23_12.txt`.
 
+**Phiên test lại 24/12/2026 sau rebase lên `origin/main` e0183c1 (backend local PGlite dựng từ `backend` main e0183c1, không nối dữ liệu các phiên trước):**
+
+- **B2 – ảnh phòng qua `anh_phong`:** phòng 1 (Phòng 101) từ 1 ảnh seed (id 1) tải thêm 7 ảnh JPEG test (id 61–67); `GET /phong/1`
+  trả `anh_phong` 8 phần tử (id 1 đại diện + id 61–67 phụ). Force-stop app rồi mở lại vẫn hiện `8/8 ảnh` từ `GET /phong/1`
+  (không upload lại). Dữ liệu này là của tiến trình backend thứ nhất; backend đã được khởi động lại nhiều lần sau đó nên
+  không còn trong DB của tiến trình cuối.
+- **B7 – Khu trọ:** 3 khu seed hiển thị “Khu vực: Bình Thạnh/Thủ Đức/Gò Vấp”; dialog Sửa khu 1 có `ed_khu_vuc='Bình Thạnh'` (không lưu thay đổi).
+- **B7 – Lịch xem:** Lê Châu chuyển `CHO_XAC_NHAN` → `DA_XAC_NHAN`; Nguyễn An (id 1, phòng 16) chuyển `DA_XEM`, `nguoi_dan_id=1`,
+  `ghi_chu='Khach da xem phong 116, dong gia.'`.
+- **B7 – Lưu trú:** Trần Bình (id 4, `O_GHEP`, phòng 102) `DA_DUYET` → `DA_ROI`; Lê Minh (id 5) + Phạm Lan (id 6) nhóm `GIA_DINH`
+  (phòng 103) bị từ chối cả nhóm, `ly_do_tu_choi='Anh CCCD bi mo, vui long gui lai ro hon.'`, cả 2 `TU_CHOI`.
+- **B7 – Polling/thông báo:** chèn `thong_bao` id 5 (user 1, `SU_CO`, “B7 polling sau rebase 24/12”) lúc `2026-12-23T17:53:48.909Z`;
+  app foreground phát notification sau 8,1 giây; badge 1; “ĐỌC TẤT CẢ” → `PATCH /thong-bao/doc-tat-ca` 200 lúc `17:56:28.200Z`,
+  DB `da_doc=true`, `doc_luc=2026-12-23 17:56:28`, badge 0.
+- **B7/B10 – Hợp đồng (sau khi khởi động lại backend fresh seed lúc `17:57:22Z`):** id 45 `HIEU_LUC` → báo chấm dứt với ngày mặc định
+  `2027-01-23`, lý do `Chuyen cong tac tinh khac.` → `CHO_CHAM_DUT`; fixture SQL `ngay_mong_ket_thuc=CURRENT_DATE` (DB `2026-12-23`) →
+  “(đã đến ngày bàn giao)”, bật nút bàn giao → `DA_CHAM_DUT`, `da_ban_giao=true`, `ban_giao_boi=1`, `ban_giao_luc=2026-12-23 17:59:00`,
+  phòng 55 `TRONG`, sinh `thong_bao` id 1, 2 cho user 47; Tổng quan 60/44/10.
+- **B2 – `QUAN_LY`:** user 2 duyệt `O_GHEP` id 4 Trần Bình → `DA_DUYET`, `nguoi_duyet_id=2`, `duyet_luc=2026-12-23 18:00:55`,
+  sinh `thong_bao` id 3 (user 4) + id 4 (user 1, `CHU_TRO`); `CHU_TRO` đăng nhập lại thấy badge 1 + thông báo “Đã duyệt khai báo lưu trú”.
+  Token `QUAN_LY` gọi `POST /phong/1/anh`, `PATCH /phong/1/anh/1/dai-dien`, `DELETE /phong/1/anh/1` đều `403`, DB phòng 1 vẫn 1 ảnh.
+- **B6 – 401 upload cô lập (sau khi khởi động lại backend lúc `18:02:47Z` với `FORCE_401_UPLOAD=1`):** middleware test chỉ trả 401
+  sau 1,5 giây cho `POST /phong/:id/anh` (cùng `JWT_SECRET`, các API khác 200). App hiện `Đang tải ảnh…` + log nén
+  `Ảnh 1: nén 800×600 px, 18 KB (gốc 27 KB), JPEG 82%`; backend `POST /phong/1/anh -> 401` (lần 1 1508 ms lúc `18:03:41Z`, lần 2
+  1514 ms lúc `18:04:54Z`); app không hiện kết quả upload, chuyển ngay về `LoginActivity` (focus/topResumedActivity=LoginActivity,
+  logcat `Displayed ... LoginActivity +238ms`, `Toast already killed. pkg=com.nhom555.rentaladmin`), token bị xóa; DB phòng 1 vẫn 1 ảnh
+  id 1. Không chụp kịp Toast/dòng log 401 trong dialog vì activity bị finish ngay — đã ghi rõ trong `log-b6_401_upload_24_12.txt`.
+- Chi tiết đầy đủ: `log-kiem-tra-lai_24_12.txt`, `log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt`, `log-b7_polling_thong_bao_24_12.txt`,
+  `log-quanly-403-anh_24_12.txt`, `log-b6_401_upload_24_12.txt`, `log-b2_production_429_24_12.txt`.
+
 ## 4. Tóm tắt sai lệch / giới hạn đã ghi nhận trung thực
 
 1. **Thiết bị:** emulator Pixel 6 chạy **Android 15 API 35**, không phải “Android 14 API 34” như tài liệu cũ; không có điện thoại thật.
-2. **Backend:** mã nguồn backend nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`) đã có các route cải tiến (lưu trú, thông báo,
-   lịch xem `DA_XEM`, báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng); tại thời điểm test (22/12/2026) bản Render production
-   chưa deploy/dữ liệu chưa có nên B1–B10 chạy trên backend local PGlite (schema/seed repo + fixture SQL), không phải Render production;
-   dữ liệu test mất khi tiến trình node dừng. Riêng `GET /phong/:id/anh` backend chưa có.
-3. **Ảnh phòng:** backend chưa có API danh sách ảnh (`GET /phong/:id/anh`), chỉ có `POST`/`PATCH`/`DELETE` → cache RAM theo phiên +
-   fallback `anh_url`; ảnh ở phiên mới chỉ hiện 1/8 (`rel_08`, `rel_22`).
+2. **Backend:** mã nguồn backend nhánh `main` (A phụ trách, PR #16 đã merge `48daf70`; nền hiện tại **e0183c1**) đã có các route
+   cải tiến (lưu trú, thông báo, lịch xem `DA_XEM`, báo chấm dứt/bàn giao, `khu_vuc`, 3 thao tác ảnh phòng, **`GET /phong/:id` trả `anh_phong`**,
+   `GET /khu-vuc`, lọc `khuVuc`). Tại thời điểm test 22–23/12/2026 bản Render production chưa deploy/dữ liệu chưa có; ngày 24/12/2026 gọi
+   read-only tới production (`/health`, `/phong/1`, `/khu-vuc`) bị **429/Cloudflare** (`log-b2_production_429_24_12.txt`), không lấy được dữ liệu.
+   Toàn bộ kiểm thử chạy trên backend local PGlite dựng đúng schema/seed repo (đợt 24/12 dùng `backend` main e0183c1) + fixture SQL;
+   không phải Render production. Dữ liệu test mất khi tiến trình node dừng.
+3. **Ảnh phòng:** `GET /phong/:id/anh` vẫn không có, nhưng từ backend `main` e0183c1 `GET /phong/:id` trả mảng `anh_phong`; app dùng
+   `chiTiet.anh_phong` nên không cần sửa code. Test lại 24/12 (`b2_06`–`b2_12`): phòng 101 có `8/8 ảnh`, force-stop rồi mở lại vẫn đủ 8 ảnh
+   từ server, không upload lại. Các ảnh `b4_01`, `rel_08`, `rel_22` là minh chứng lịch sử của backend trước e0183c1 (khi đó app dùng cache RAM
+   theo phiên + fallback `anh_url`, phiên mới chỉ hiện 1 ảnh đại diện).
 4. **Quyền `QUAN_LY`:** menu ẩn 7 mục (không có UI mở Phòng/Ảnh); kiểm chứng bằng drawer 6 mục + backend `403` cho 3 thao tác ảnh;
    nhánh read-only `laChuTro=false` chỉ được kiểm chứng ở mức mã nguồn.
 5. **Bug đã sửa:** đệ quy vô hạn `AnhPhongDialog.datDaiDien` gây `StackOverflowError` → đã sửa và test lại thành công. Ngày 23/12/2026
@@ -315,22 +405,36 @@ chưa lọc không dùng). Tệp `rel_10_hop_dong_da_cham_dut_release.png` và `
 11. **Bản release 23/12/2026:** build lại sau khi sửa sạn, hash `8A239FAB…198E` (6.122.450 bytes) thay bản 22/12 (`A33738C4…A465`,
     6.121.494 bytes) trong `releases/`; cùng `versionCode=2`, `versionName=1.1.0`, cùng keystore. `rel_01`–`rel_06`, `rel_08`–`rel_17` là
     minh chứng bản 22/12; `rel_18`–`rel_25` là bản 23/12.
-12. **Xử lý 401 khi upload ảnh:** nhánh 401 trong `AnhPhongDialog` (dừng tải, gọi `PhienDangNhap.hetHan()`) đã bổ sung và biên dịch
-    thành công, nhưng **chưa có minh chứng động cô lập**: khi đổi `JWT_SECRET` backend local thì polling nền cũng phát hiện 401 và
-    đưa app về màn đăng nhập ngay. Ghi rõ là giới hạn kiểm thử (trong `log-kiem-tra-lai_23_12.txt`).
-13. **Minh chứng đã xóa/không dùng:** `b4_04_dang_xu_ly_tien_do.png` cũ (trùng byte `b4_05`) đã xóa khỏi thư mục; ảnh thử tìm `101`
-    chưa lọc không dùng (giữ khoảng trống `rel_07`); `b4_07_dat_anh_dai_dien.png` (ảnh lỗi cũ), `b4_06b_dialog_cache_phien.png` và
-    ảnh thử validate ghi chú >500 ký tự không nằm trong thư mục này.
+12. **Xử lý 401 khi upload ảnh (đã test cô lập 24/12/2026):** nhánh 401 trong `AnhPhongDialog` (dừng tải, gọi `PhienDangNhap.hetHan()`)
+    đã được kiểm chứng động bằng middleware test local `FORCE_401_UPLOAD=1` chỉ trả 401 sau 1,5 giây cho `POST /phong/:id/anh`
+    (cùng `JWT_SECRET`, các API khác vẫn 200): dialog hiện `Đang tải ảnh…` + log nén, backend nhận `POST /phong/1/anh -> 401`
+    (1508 ms và 1514 ms ở 2 lần thử), app không hiện kết quả thành công mà xóa phiên và về `LoginActivity`; DB phòng 1 vẫn 1 ảnh
+    (`rel_53`–`rel_56`, `log-b6_401_upload_24_12.txt`).
+13. **Minh chứng đã xóa/không dùng:** `b4_04_dang_xu_ly_tien_do.png` cũ (trùng byte `b4_05`) và `b4_13_bam_nut_khi_du_8_khong_mo_picker.png` cũ
+    (trùng byte `b4_12`) đã xóa khỏi thư mục; ảnh thử tìm `101` chưa lọc không dùng (giữ khoảng trống `rel_07`);
+    `b4_07_dat_anh_dai_dien.png` (ảnh lỗi cũ), `b4_06b_dialog_cache_phien.png` và ảnh thử validate ghi chú >500 ký tự không nằm trong thư mục này.
+14. **Phiên bản Android test:** máy chỉ có system image **Android 15 (API 35)** (`system-images\android-35\google_apis\x86_64`), không có
+    image/AVD API 34 → không thể test B3 riêng trên API 34; cần nhóm chốt chấp nhận đính chính API 35 hoặc bổ sung thiết bị/API 34 sau.
+15. **Video demo B5:** **chưa quay video** cho luồng nén/tải ảnh B5; hiện có ảnh + log trong dialog làm minh chứng (`b4_14`, `b4_15`,
+    `b2_06`–`b2_12`); cần nhóm chốt có bắt buộc video B5 hay không.
+16. **Production Render:** không kiểm thử trực tiếp được do 429/Cloudflare lúc `2026-12-23T17:47:24Z` (`log-b2_production_429_24_12.txt`);
+    không tạo/cập nhật dữ liệu production. Kết quả 24/12 là trên backend local dựng từ `backend` main e0183c1, không phải bằng chứng production đã deploy.
 
-## 5. Danh sách tệp log (8 tệp)
+## 5. Danh sách tệp log (14 tệp)
 
 | Tệp log | Thuộc phần | Nội dung ngắn |
 |---|---|---|
 | `log-b2_duyet_quanly_thong_bao.txt` | B2 (23/12) | `QUAN_LY` duyệt riêng `O_GHEP` id 4, DB trước/sau, `thong_bao` id 1 + 2, `CHU_TRO` thấy badge 1 và nội dung thông báo |
-| `log-kiem-tra-lai_23_12.txt` | B3/B4/B5/B7/B10/B11 (23/12) | Build lại debug + release, hash/size/chữ ký, cài lại release + smoke `rel_18`–`rel_25`, kiểm tra lại sau sửa, ghi chú 401 upload chưa test cô lập |
+| `log-kiem-tra-lai_23_12.txt` | B3/B4/B5/B7/B10/B11 (23/12) | Build lại debug + release, hash/size/chữ ký, cài lại release + smoke `rel_18`–`rel_25`, kiểm tra lại sau sửa, ghi chú 401 upload chưa test cô lập (ở thời điểm 23/12) |
 | `log-b4_b5_api_quyen.txt` | B4/B5 | Token `QUAN_LY` gọi 3 thao tác ảnh → `403`; `CHU_TRO` tải ảnh thứ 9 → `400`; DB/thư mục upload không đổi |
 | `log-b6_api_409.txt` | B6 | `PATCH /lich-xem-phong/3` hạ `DA_XEM` → `DA_XAC_NHAN` trả `409` |
 | `log-b10_api_chan.txt` | B10 | Bàn giao sớm `409`, bàn giao hợp đồng `HIEU_LUC` `409`, báo chấm dứt lần 2 `409` |
 | `log-b10_api_loi.txt` | B10 | Ngày < 7 ngày `400`, lý do rỗng `400`, bàn giao khi `HIEU_LUC` `409`; DB id 44 vẫn `HIEU_LUC` |
 | `log-b9_dong_app_force_stop.txt` | B9 | Force-stop: `pidof` rỗng, chờ 22 giây không có notification, DB id 11 vẫn `da_doc=false` |
 | `log-b9_polling_foreground.txt` | B9 | Foreground: thông báo id 12 xuất hiện sau 12,9 giây, bấm mở màn Sự cố, DB `da_doc=true` |
+| `log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt` | B2 (24/12) | Backend local `main` e0183c1: `GET /phong/1` trả `anh_phong` 8 phần tử (id 1 + 61–67); tải 7 ảnh → `8/8 ảnh`; force-stop/mở lại vẫn đủ 8 ảnh từ server, backend chỉ nhận `GET /phong/1` |
+| `log-b2_production_429_24_12.txt` | B2 (24/12) | Smoke read-only production Render lúc `17:47:24Z`: `/health`, `/phong/1`, `/khu-vuc` đều `429`/Cloudflare; không tạo dữ liệu production |
+| `log-b7_polling_thong_bao_24_12.txt` | B7 (24/12) | Chèn `thong_bao` id 5 lúc `17:53:48.909Z` → notification sau 8,1 giây, badge 1; “ĐỌC TẤT CẢ” → `PATCH /thong-bao/doc-tat-ca` 200, DB `da_doc=true`, badge 0 |
+| `log-quanly-403-anh_24_12.txt` | B2/B4 (24/12) | Token `QUAN_LY` gọi `POST/PATCH/DELETE` ảnh phòng 1 đều `403`; DB phòng 1 vẫn 1 ảnh; `backend/uploads/phong` 23 → 23 file |
+| `log-b6_401_upload_24_12.txt` | B6 (24/12) | Test cô lập `FORCE_401_UPLOAD=1`: nén 800×600 18 KB JPEG 82%, `POST /phong/1/anh -> 401` (1508 ms, 1514 ms), app về `LoginActivity`; DB phòng 1 vẫn 1 ảnh |
+| `log-kiem-tra-lai_24_12.txt` | Tổng hợp 24/12 | Toàn bộ đợt test lại sau rebase: B2 ảnh phòng, B7 Khu trọ/Lịch xem/Lưu trú/polling/Hợp đồng/chấm dứt–bàn giao, `QUAN_LY` drawer/duyệt/403 ảnh, B6 401 upload; giới hạn API 35/video B5/production 429 |

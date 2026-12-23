@@ -1,0 +1,50 @@
+# Log B2 - Test 8 anh theo GET /phong/:id.anh_phong tren backend main e0183c1
+Thoi diem bat dau (local): 2026-12-24 00:48:28 | UTC: 2026-12-23T17:48:28Z
+Nguoi thuc hien: Tran Phuoc Vinh (B - 231A290104)
+Thiet bi: emulator AVD Pixel_6 - Android 15 (API 35), 1080x2400 @420 dpi - KHONG phai dien thoai that
+Backend: local PGlite (backend main e0183c1, schema.sql + seed.sql), app tro http://10.0.2.2:3000/ - KHONG phai Render production
+
+APK dang cai: versionCode=2 minSdk=24 targetSdk=37 | versionName=1.1.0 | lastUpdateTime=2026-12-23 00:58:49
+Thong tin may: ro.product.model=sdk_gphone64_x86_64 | release=15 | sdk=35
+
+## 1. Truoc khi them anh (moi khoi dong lai tu backend local main)
+Backend log truoc khi thao tac:
+  2026-12-23T17:47:04.157Z [req] GET /thong-bao/khong-doc -> 200 (4ms)
+  2026-12-23T17:47:19.810Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+  2026-12-23T17:47:35.456Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+  2026-12-23T17:47:51.047Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+  2026-12-23T17:48:06.687Z [req] GET /thong-bao/khong-doc -> 200 (4ms)
+  2026-12-23T17:48:22.328Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+
+## 2. Khoi dong lai app (xoa cache RAM anh phong)
+PID truoc force-stop: 11484
+PID sau force-stop: '' (rong = tien trinh da dung)
+PID sau mo lai: 11773 (tien trinh moi, cache RAM cu da mat)
+
+## 3. Ket qua UI sau khi mo lai app + mo lai dialog Anh phong 101
+Title dialog: Ảnh phòng 101 · Khu trọ 555 Bình Thạnh
+Bo dem: 8/8 ảnh
+Nut them anh: ĐÃ ĐỦ 8 ẢNH (disabled khi du 8)
+Ghi chu backend: Ảnh được nén tự động trước khi tải lên (tối đa 8 ảnh/phòng).
+Cac dong thu tu anh nhin thay trong dialog: Ảnh #1, Ảnh #2, Ảnh #3
+Khong con ghi chu 'chi co anh dai dien' / 'chua tra danh sach': True
+
+## 4. Backend log ngay sau khi mo lai (chi co GET /phong/1, khong upload)
+  2026-12-23T17:48:37.483Z [req] GET /khu-tro -> 200 (4ms)
+  2026-12-23T17:48:37.603Z [req] GET /phong?trangThai=ALL&limit=100 -> 200 (4ms)
+  2026-12-23T17:48:38.111Z [req] GET /phong?trangThai=ALL&limit=100 -> 200 (4ms)
+  2026-12-23T17:48:38.113Z [req] GET /phong?trangThai=ALL&limit=100 -> 200 (5ms)
+  2026-12-23T17:48:42.032Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (3ms)
+  2026-12-23T17:48:42.035Z [req] GET /phong?trangThai=ALL&q=101&limit=100 -> 200 (2ms)
+  2026-12-23T17:48:45.782Z [req] GET /phong/1 -> 200 (4ms)
+  2026-12-23T17:48:47.113Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+
+## 5. Goi truc tiep GET /phong/1 tren backend local main de doi chieu du lieu
+{"id":1,"so_phong":"101","ten_khu":"Khu trọ 555 Bình Thạnh","anh_url":"https://picsum.photos/seed/555phong-1-1/800/600","so_anh":8,"anh_phong":[{"id":1,"phong_id":1,"url":"https://picsum.photos/seed/555phong-1-1/800/600","la_dai_dien":true,"thu_tu":1,"tao_luc":"2026-12-23T17:42:37.486+00:00"},{"id":61,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047953022-2f9a7ccb-66b1-4968-a369-99481a9b39dd.jpg","la_dai_dien":false,"thu_tu":2,"tao_luc":"2026-12-23T17:45:53.017+00:00"},{"id":62,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047953180-9e661cf8-dd95-4999-856c-318c16253f31.jpg","la_dai_dien":false,"thu_tu":3,"tao_luc":"2026-12-23T17:45:53.174+00:00"},{"id":63,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047953369-a7b7392d-eb5d-4262-b914-3a51ad3b8818.jpg","la_dai_dien":false,"thu_tu":4,"tao_luc":"2026-12-23T17:45:53.363+00:00"},{"id":64,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047953542-a8ccd29a-f71c-4ccb-9717-60dfe7ae2b1a.jpg","la_dai_dien":false,"thu_tu":5,"tao_luc":"2026-12-23T17:45:53.538+00:00"},{"id":65,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047953697-aa8cabdd-80fe-4e47-9c13-43bc2f23dd3f.jpg","la_dai_dien":false,"thu_tu":6,"tao_luc":"2026-12-23T17:45:53.693+00:00"},{"id":66,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047953881-349f1fdc-df5a-44df-8f49-574a3f75e95e.jpg","la_dai_dien":false,"thu_tu":7,"tao_luc":"2026-12-23T17:45:53.876+00:00"},{"id":67,"phong_id":1,"url":"http://10.0.2.2:3000/uploads/phong/1798047954069-4ae0fc77-eb7e-47f5-a36c-d843c5608687.jpg","la_dai_dien":false,"thu_tu":8,"tao_luc":"2026-12-23T17:45:54.065+00:00"}]}
+Kiem tra: so_anh=8, id dau tien=1, la_dai_dien=True, thu_tu=1
+Danh sach anh: #1(id=1,dai_dien=True) #2(id=61,dai_dien=False) #3(id=62,dai_dien=False) #4(id=63,dai_dien=False) #5(id=64,dai_dien=False) #6(id=65,dai_dien=False) #7(id=66,dai_dien=False) #8(id=67,dai_dien=False)
+
+## 6. Ket luan
+UI sau force-stop/mo lai hien du 8/8 anh tu GET /phong/1.anh_phong: True
+Ghi chu: production Render bi 429/Cloudflare khi goi read-only tu may nay luc 00:47 24/12 (xem log-b2_production_429_24_12.txt); khong tao du lieu tren production.
+Ket thuc (local): 2026-12-24 00:48:50

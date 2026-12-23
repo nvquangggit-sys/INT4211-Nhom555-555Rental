@@ -1,0 +1,19 @@
+# Log B2 - Thu smoke read-only production Render (bi 429/Cloudflare) 24/12/2026
+
+Thoi diem: 2026-12-23T17:47:24Z (local 2026-12-24 00:47)
+Nguoi thuc hien: Tran Phuoc Vinh (B - 231A290104)
+May gui: Windows, Node.js fetch, User-Agent Chrome mobile gia lap
+Base URL: https://rental-nhom555-api.onrender.com
+Muc dich: thu doc read-only /health, /phong/1, /khu-vuc de doi chieu backend production; KHONG gui POST/PATCH/DELETE, KHONG tao du lieu.
+
+## Ket qua
+Production read-only smoke luc 2026-12-23T17:47:24.054Z
+/health -> 429 | "Too Many Requests\n"
+/phong/1 -> 429 | id=undefined so_phong=undefined ten_khu=undefined | anh_url=undefined | anh_phong=KHONG_CO_TRUONG (khong doc duoc body JSON)
+/khu-vuc -> 429 | "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title>..." (trang thach thuc Cloudflare)
+
+## Ghi nhan
+- Ca 3 endpoint read-only deu bi HTTP 429 (trong do /khu-vuc tra trang Cloudflare "Just a moment..."). Khong lay duoc du lieu production tu may nay tai thoi diem tren.
+- Khong tao/cap nhat du lieu production; khong thu vuot Cloudflare.
+- Vi vay ket qua kiem tra B2 sau rebase duoc chay tren backend local PGlite dung dung ma nguon `backend` main e0183c1 (schema.sql + seed.sql) voi app release v1.1.0 tro `http://10.0.2.2:3000/`; ket qua chi tiet trong `log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt`.
+- Ghi chu: lan smoke production truoc do (2026-12-23T16:55:46Z theo bao cao ra soat) tung tra 200 cho /health, /khu-vuc, /phong/1; lan nay (17:47:24Z cung ngay) bi 429. Khong suy dien ket qua production tu lan nay.
