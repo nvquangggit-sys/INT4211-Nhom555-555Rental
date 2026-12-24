@@ -120,3 +120,52 @@
    - Emulator: `http://10.0.2.2:3000`
    - Máy thật + cáp USB: `adb reverse tcp:3000 tcp:3000` rồi `http://localhost:3000`
 3. Nếu mất mạng, app hiện trạng thái lỗi + nút Thử lại; đây là hành vi đã được kiểm thử (TC-C10), có thể dùng làm minh chứng thay vì cố che lỗi.
+
+---
+
+## Câu hỏi bổ sung cho đợt cải tiến (sau A15 – v1.1.0, C1–C13)
+
+### “Chip khu vực lọc phòng thế nào? Dữ liệu có ký tự đặc biệt thì sao?”
+
+- App gọi `GET /khu-vuc` để lấy danh sách khu vực (Bình Thạnh, Thủ Đức, Gò Vấp…), hiển thị thành chip ở màn Tìm phòng; chọn chip nào thì gọi `GET /phong?khuVuc=<giá trị>` (kèm các tham số lọc cũ).
+- Backend dùng tham số hoá và lọc đúng theo `khu_vuc`, **không hiểu nhầm `%`/`_`** là wildcard của `LIKE`; bỏ chip (“Tất cả”) thì không gửi `khuVuc`.
+- Dữ liệu chọn chip được giữ khi xoay màn hình/về lại tab nhờ trạng thái trong `State`.
+
+### “Bộ sưu tập ảnh phòng hiển thị thế nào? Vì sao có `anh_url` dự phòng?”
+
+- `GET /phong/:id` trả mảng `anh_phong` (nhiều ảnh, có `la_dai_dien`, `thu_tu`) và `anh_url` (ảnh đại diện cũ) — **không có** route `GET /phong/:id/anh`.
+- App ưu tiên dựng bộ sưu tập từ `anh_phong` (đưa ảnh đại diện lên trước), vuốt xem từng ảnh kèm chỉ số trang; nếu `anh_phong` rỗng hoặc null thì fallback `anh_url` để dữ liệu cũ vẫn hiển thị; phòng chưa có ảnh nào hiện placeholder.
+- Ảnh lỗi tải thì hiện ô giữ chỗ và vẫn xem được các ảnh còn lại.
+
+### “Khai báo lưu trú ở App Client gồm những gì? Gửi lại khi bị từ chối ra sao?”
+
+- Màn Khai báo lưu trú gọi các route `/luu-tru/cua-toi`: xem danh sách nhóm đã khai báo + form khai báo (hình thức `GIA_DINH` / `O_GHEP`, vai trò `DAI_DIEN` / `THANH_VIEN` / `BAN_THAN`, họ tên, CCCD 9 hoặc 12 số, ngày sinh, SĐT, quan hệ).
+- Trạng thái theo dõi được: `CHO_DUYET → DA_DUYET / TU_CHOI`; khi `TU_CHOI` app hiện lý do từ chối và cho phép sửa/gửi lại (`PUT`), còn khi đang ở/đã duyệt thì có thể cập nhật thành viên.
+- CCCD trùng với người đang khai báo/đang ở bị backend chặn (partial unique index `uq_nguoi_luu_tru_cccd_dang_o`); app hiển thị thông báo lỗi trả về.
+
+### “Lịch xem `DA_XEM` và ghi chú hiển thị thế nào trên Client?”
+
+- Màn Lịch xem phòng hiển thị trạng thái mới `DA_XEM` (đã xem), người dẫn khách (`nguoi_dan_id`) và ghi chú của chủ trọ/quản lý (`ghi_chu`).
+- Client không tự đổi trạng thái `DA_XEM`; chỉ Admin (`CHU_TRO`/`QUAN_LY`) cập nhật, Client tải lại thì thấy (liên thông Admin → Client).
+- Lịch `DA_HUY`/`TU_CHOI` vẫn hiển thị đúng trạng thái và lý do.
+
+### “Hợp đồng chấm dứt/bàn giao hiển thị gì? Vì sao ẩn `DA_HUY`?”
+
+- Mỗi hợp đồng hiển thị trạng thái, ngày báo chấm dứt, ngày mong kết thúc, lý do (nếu có), thông tin bàn giao và **số ngày còn lại** tính từ `so_ngay_toi_mong_ket_thuc` do backend trả về.
+- Mặc định app **ẩn hợp đồng `DA_HUY`** để danh sách gọn; dữ liệu vẫn còn trong CSDL và có thể xem khi cần.
+- Ngày thống nhất hiển thị dạng **`YYYY-MM-DD`** giữa hóa đơn và hợp đồng để tránh nhầm ngày/tháng.
+
+### “App Client upload ảnh ở những đâu? Vì sao dùng multipart?”
+
+- Gửi biên lai thanh toán và báo sự cố có ảnh dùng `MultipartFile` (`POST` multipart): trường `anh` là tệp, các trường còn lại là text; khi báo sự cố không có ảnh thì gửi JSON thường.
+- Ảnh được lưu URL trên Supabase Storage (không base64); backend giới hạn loại/kích thước và trả lỗi rõ ràng để app hiển thị.
+- Gửi biên lai chống trùng 2 lớp: cờ `_dangGui` ở app + backend trả `409` nếu hóa đơn đang có giao dịch chờ xác nhận. Chức năng chọn biên lai không chạy trên web vì `MultipartFile.fromPath` chỉ có trên Android/iOS — đây là lý do app chỉ build Android.
+
+### “Đợt cải tiến Client có thêm thông báo đẩy chưa?”
+
+- Chưa — Client vẫn dùng **nhắc hạn** (banner việc cần xử lý) và **badge** trên AppBar; chưa có màn thông báo riêng và chưa dùng FCM. Phía Admin có polling foreground 15 giây + chuông/badge. Thông báo đẩy FCM là hướng phát triển đã ghi trong báo cáo.
+
+### “Vì sao `flutter test` tăng từ 21 lên 45?"
+
+- Bổ sung test cho các phần cải tiến: model/định dạng ngày `YYYY-MM-DD`, logic form khai báo lưu trú, xử lý ảnh/`anh_phong` + fallback `anh_url`, trạng thái lịch xem `DA_XEM`, ẩn `DA_HUY`, số ngày tới mốc kết thúc hợp đồng, cùng các test cũ (định dạng, model, form đăng nhập/đăng ký).
+- Chạy `flutter analyze --no-fatal-infos` sạch và `flutter test` **45/45 pass**; CI `Client tests` ghim Flutter 3.47.3 chạy tự động trên `main`.

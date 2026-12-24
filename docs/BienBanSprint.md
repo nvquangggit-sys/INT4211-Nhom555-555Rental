@@ -1,5 +1,6 @@
 # BIÊN BẢN SPRINT REVIEW — ĐỒ ÁN INT4211
 
+> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
 **Nhóm:** Nhóm 555 — INT4211  **Mã đề:** 12  **Tên hệ thống:** 555Rental — Hệ thống quản lý nhà trọ – phòng cho thuê
 
 **Sprint số:** 15 (sprint cuối)  **Từ ngày:** 12/12/2026  **Đến ngày:** 18/12/2026

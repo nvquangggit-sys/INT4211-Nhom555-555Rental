@@ -1,5 +1,6 @@
 # Mục 1 – Giới thiệu đề tài
 
+> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
 > Đồ án cuối kỳ **INT4211 – Lập trình trên các thiết bị di động**, đề 12: **Hệ thống quản lý nhà trọ – phòng cho thuê**.
 > Nhóm 555. Tài liệu này là phần giới thiệu chung; các mục 5 (giao diện Client), 7 (kiểm thử Client) do thành viên **Nguyễn Phạm Chí Thành** thực hiện.
 

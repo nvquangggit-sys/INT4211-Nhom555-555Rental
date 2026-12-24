@@ -1,5 +1,6 @@
 # Phân công nhóm 555 và số commit thực tế trên Git
 
+> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
 > Chốt số liệu ngày **18/12/2026** từ lịch sử Git thật của repo
 > `nvquangggit-sys/INT4211-Nhom555-555Rental` (nhánh `main`, sau khi merge đủ PR #1–#8;
 > trước A15 là commit `98d85bb` với 89 commit tác giả).

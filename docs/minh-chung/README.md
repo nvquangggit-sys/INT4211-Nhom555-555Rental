@@ -298,3 +298,11 @@ không crash), Hóa đơn lỗi 400 inline `txt_loi`, Hợp đồng 400 sức ch
   test hủy upload B2 đợt 24/12 dùng wrapper local trễ 2 giây (không sửa backend) và **1 ảnh đầu lọt lưới (id 61)**, 4 ảnh sau bị hủy; ảnh chụp “đang tải” ~500ms
   và test phụ `always_finish_activities=1` bị loại (không dùng minh chứng); có dùng fixture SQL (`bieu_gia` khu 1, `suc_chua` phòng 16);
   chi tiết trong [`cai-tien-admin/README.md`](cai-tien-admin/README.md) và [`../bao-cao-cai-tien-admin.md`](../bao-cao-cai-tien-admin.md).
+
+## 8. Liên kết thêm (đợt cải tiến toàn diện, 24/12/2026)
+
+- Báo cáo tổng hợp đợt cải tiến: [`../bao-cao-cai-tien-toan-dien.md`](../bao-cao-cai-tien-toan-dien.md).
+- Slide bảo vệ 15 slide: [`../slide-bao-ve-555Rental.pptx`](../slide-bao-ve-555Rental.pptx) / [`../slide-bao-ve-555Rental.pdf`](../slide-bao-ve-555Rental.pdf).
+- Kịch bản demo và việc còn lại: [`../KichBanDemo.md`](../KichBanDemo.md), [`../checklist-18-muc.md`](../checklist-18-muc.md).
+- Kịch bản quay bổ sung cho đợt cải tiến (nếu nhóm quay video mới): [`../kich-ban-video-admin.md`](../kich-ban-video-admin.md), [`../kich-ban-video-client.md`](../kich-ban-video-client.md). Hai video hiện có (`admin-demo.mp4`, `client-demo.mp4`) vẫn là bản A15.
+- Lưu ý trung thực: thử mạng 4G, tập trọn vẹn 2 lượt demo có bấm giờ và quay video mới cho đợt cải tiến **chưa thực hiện** tính đến 24/12/2026; API key Render cũ do chủ tài khoản tự thu hồi/rotate trên Dashboard.
