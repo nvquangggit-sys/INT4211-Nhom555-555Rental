@@ -3,10 +3,12 @@
 App dành cho **người thuê** trong hệ thống quản lý nhà trọ – đồ án cuối kỳ **INT4211**, đề 12, **Nhóm 555**.
 
 - Backend dùng chung: `https://rental-nhom555-api.onrender.com`
-- APK release: [`releases/555Rental-Khach-v1.0.0.apk`](releases/555Rental-Khach-v1.0.0.apk)
+- APK release hiện hành (v1.1.0): [`releases/555Rental-Khach-v1.1.0.apk`](releases/555Rental-Khach-v1.1.0.apk) — 58.291.727 bytes, SHA-256 `F8B009CAC37B59ABFBBDCE7B3B549A0AA64F7D2CC2D92635C23D4608F201650E`, `versionName 1.1.0` / `versionCode 2`, ký cùng keystore với bản trước.
+- Bản A15 giữ nguyên làm mốc lịch sử: [`releases/555Rental-Khach-v1.0.0.apk`](releases/555Rental-Khach-v1.0.0.apk) (58.012.863 bytes, SHA-256 `C7BCA9DA5C354EF5A28AD497A785617AE93AA6AFBA4423FD7F062DB3258C5079`, không ghi đè).
 - Báo cáo giao diện: [`../docs/bao-cao-muc-5-giao-dien-client.md`](../docs/bao-cao-muc-5-giao-dien-client.md)
 - Hướng dẫn build: [`../docs/huong-dan-build-apk-client.md`](../docs/huong-dan-build-apk-client.md)
 - Danh sách ảnh/video minh chứng: [`../docs/minh-chung/README.md`](../docs/minh-chung/README.md) (mục 6)
+- Biên bản smoke production phần khách (C13): [`../docs/bien-ban-smoke-production-khach-20261224.md`](../docs/bien-ban-smoke-production-khach-20261224.md)
 - Nền tảng: **chỉ Android** – không có thư mục `ios/`, `web/`, `windows/` (chỉ phát hành APK; `http.MultipartFile.fromPath` gửi ảnh biên lai/sự cố không chạy trên web).
 
 ## Tính năng
@@ -117,12 +119,13 @@ flutter clean
 flutter pub get
 flutter build apk --release
 Copy-Item build\app\outputs\flutter-apk\app-release.apk `
-  releases\555Rental-Khach-v1.0.0.apk -Force
+  releases\555Rental-Khach-v1.1.0.apk -Force
 ```
 
 - `applicationId`: `vn.nhom555.rental_client`
-- `versionName`: `1.0.0` (`versionCode 1`)
-- Ký bằng `android/app/555rental-release.jks` + `android/key.properties` (cả hai **không commit**, mật khẩu không lưu trong repo). Nếu thiếu, Gradle tự dùng debug key.
+- `versionName`: `1.1.0` (`versionCode 2`; `pubspec.yaml` đặt `version: 1.1.0+2`)
+- APK v1.1.0 đã cài thử bằng `adb install -r` và mở `MainActivity` thành công trên **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi**; `dumpsys package vn.nhom555.rental_client` hiện `versionName=1.1.0`, `versionCode=2`. Bản này build từ `main` sau PR #18/#19, gồm các tính năng cải tiến C1–C11.
+- Ký bằng `android/app/555rental-release.jks` + `android/key.properties` (cả hai **không commit**, mật khẩu không lưu trong repo). Nếu thiếu, Gradle tự dùng debug key. Chứng chỉ ký của bản v1.1.0 trùng với v1.0.0 (`CN=Nguyen Pham Chi Thanh, OU=INT4211 Nhom 555, O=555Rental, L=TP.HCM, C=VN`).
 - Chi tiết keystore, lỗi thường gặp: [`../docs/huong-dan-build-apk-client.md`](../docs/huong-dan-build-apk-client.md).
 
 ## Ghi chú kỹ thuật

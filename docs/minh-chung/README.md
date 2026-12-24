@@ -2,7 +2,7 @@
 
 Thư mục này để chứa **ảnh chụp màn hình** và **video demo** của cả hai app.
 Với App Admin, **17 ảnh** và `admin-demo.mp4` (2:25) đã xong (thay `02-dang-nhap.png` bằng ảnh đăng nhập thật và bổ sung `12b-bao-cao-cong-no.png` ngày 18/12/2026).
-Với App Client, 14 ảnh và `client-demo.mp4` (5:41) là minh chứng cho 10 ca kiểm thử trong `docs/bao-cao-muc-7-kiem-thu-client.md`, nên checklist mục 17 đã tick.
+Với App Client, **31 ảnh** `client-*.png` (14 ảnh mốc A15 + 17 ảnh bổ sung đợt cải tiến `client-13..18c`) và `client-demo.mp4` (5:41, bản A15) là minh chứng cho 10 ca kiểm thử và phần cải tiến trong `docs/bao-cao-muc-7-kiem-thu-client.md`; checklist mục 17 đã tick. Video riêng cho đợt cải tiến (C4) đang **chờ nhóm chốt**.
 Hai video demo (Admin 2:25 và Client 5:41) là minh chứng chính; nếu nhóm ghép thêm video tổng 5–8 phút thì đặt riêng, không thay hai file này.
 
 > Ảnh Admin được chụp trên **emulator Pixel 6 – Android 14 (API 34), 1080×2400 @420dpi**, không phải điện thoại thật; báo cáo ghi đúng thiết bị này.
@@ -109,7 +109,7 @@ này trước khi commit, hoặc thêm `docs/minh-chung/*.jpg`, `*.png`, `*.mp4`
 
 ## 6. Ảnh và video App Client (Thành viên C)
 
-Thiết bị: emulator **Small Phone – Android 17 (API 37), 720×1280, 320 dpi** đã cài `client-flutter/releases/555Rental-Khach-v1.0.0.apk` (nhóm không có điện thoại thật).
+Thiết bị: emulator **Small Phone – Android 17 (API 37), 720×1280, 320 dpi** (nhóm không có điện thoại thật). Bộ 14 ảnh A15 và `client-demo.mp4` được chụp/quay trên bản `client-flutter/releases/555Rental-Khach-v1.0.0.apk`; 17 ảnh bổ sung `client-13..18c` và APK hiện hành `555Rental-Khach-v1.1.0.apk` ghi ở mục 6.4.
 Đăng nhập `nguoithue01@555rental.vn` / `123456`. Gọi `/health` trước khi quay để đánh thức Render.
 
 > **Trạng thái:** đã có 14 ảnh `client-*.png` (đủ 11 ảnh bắt buộc `client-01..11-*.png`,
@@ -168,8 +168,8 @@ Video quay và ghép xong ngày **15/12/2026**, gồm 10 cảnh đúng thứ t�
 ### 6.3. Cách chụp nhanh bằng ADB
 
 ```powershell
-# Cài APK Client
-adb install -r client-flutter\releases\555Rental-Khach-v1.0.0.apk
+# Cài APK Client (bản A15 dùng cho ảnh `client-01..12`; đổi sang `555Rental-Khach-v1.1.0.apk` cho bản hiện hành)
+adb install -r client-flutter\releases\555Rental-Khach-v1.1.0.apk
 
 # Chụp màn hình đang mở (ghi ra /sdcard rồi kéo về — đừng dùng ">" của PowerShell vì làm hỏng file PNG)
 adb shell screencap -p /sdcard/shot.png
@@ -186,6 +186,13 @@ và cập nhật `docs/bao-cao-muc-8-9-phan-cong-tu-danh-gia.md` (mục 8.C.6).
 ### 6.4. Minh chứng bổ sung cho phần cải tiến sau A15 (nhánh `feat/client-cai-tien`)
 
 Bổ sung **17 ảnh** `client-13..18c-*.png` (giữ nguyên 14 ảnh cũ ở mục 6.1–6.2; tổng cộng 31 ảnh `client-*.png`).
+
+**Cập nhật 24/12/2026 (C1–C4):**
+
+- **APK hiện hành:** `client-flutter/releases/555Rental-Khach-v1.1.0.apk` — **58.291.727 bytes**, SHA-256 `F8B009CAC37B59ABFBBDCE7B3B549A0AA64F7D2CC2D92635C23D4608F201650E`, `versionName 1.1.0` / `versionCode 2`, build từ `main` sau PR #18/#19, ký v2 cùng chứng chỉ với bản A15; đã `adb install -r` và mở `MainActivity` thành công trên **emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi**. File A15 `555Rental-Khach-v1.0.0.apk` (58.012.863 bytes, SHA-256 `C7BCA9DA5C354EF5A28AD497A785617AE93AA6AFBA4423FD7F062DB3258C5079`) vẫn giữ nguyên, không ghi đè.
+- 17 ảnh `client-13..18c` chụp ngày **23/12/2026** trên APK build từ nhánh `feat/client-cai-tien` + backend local PGlite (chi tiết dưới đây); APK v1.1.0 build từ `main` sau merge có cùng mã nguồn giao diện nên **giữ nguyên 17 ảnh, không chụp lại** (tổng 31 ảnh Client, 47 PNG toàn bộ `docs/minh-chung/`).
+- **C3 – biên bản smoke production:** production `24/12/2026` trả Cloudflare `429 Too Many Requests`/challenge với C (`GET /health` lúc `03:40:29Z` và `03:43:29Z`); biên bản ghi rõ lần thử này, trích smoke chỉ đọc do A chạy `23/12/2026 16:55:46Z` đạt **16/16 mục** (7 route đọc `khach.js` + các route liên quan) và đối chiếu đủ **17 route** `backend/src/routes/khach.js` với `backend/api.md`: [`../bien-ban-smoke-production-khach-20261224.md`](../bien-ban-smoke-production-khach-20261224.md).
+- **C4 – video:** `client-demo.mp4` (5:41) **vẫn là bản A15**, chưa quay cảnh các tính năng cải tiến; 17 ảnh mới đã có, **chờ nhóm chốt** có yêu cầu quay video mới hay không (nếu quay sẽ đặt tên riêng, không ghi đè file A15).
 
 **Thiết bị và môi trường (trung thực):**
 
