@@ -1094,7 +1094,7 @@ Bổ sung sau A15 (backend đã có, giao diện Android do Vinh phụ trách): 
 | 15 | Báo sự cố | `ui/screens/incident_create_screen.dart` | `GET /hop-dong/cua-toi`, `POST /upload/anh`, `POST /bao-su-co` |
 | 16 | Nhắc hạn | `ui/screens/reminders_screen.dart` | `GET /nhac-han` |
 | 17 | Tài khoản | `ui/screens/account_tab.dart` | `GET /auth/toi` |
-| 18 | Địa chỉ API | `ui/screens/api_settings_screen.dart` | Không gọi API (lưu `SharedPreferences`) |
+| 18 | Địa chỉ API | `ui/screens/api_settings_screen.dart` | `GET /health` (nút Kiểm tra kết nối); địa chỉ lưu trong `SharedPreferences` |
 
 Lớp gọi API dùng chung: `admin-android/app/src/main/java/.../ApiService.java` (OkHttp) và `client-flutter/lib/core/api_service.dart` (package `http`). Cả hai đều gắn `Authorization: Bearer <token>` và tự đăng xuất khi gặp `401`.
 

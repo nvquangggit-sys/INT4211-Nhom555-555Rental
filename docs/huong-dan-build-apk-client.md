@@ -1,8 +1,9 @@
 # Hướng dẫn build và cài APK App Client
 
 > Áp dụng cho `client-flutter/` – **555Rental Khách**.
-> APK đã build sẵn: `client-flutter/releases/555Rental-Khach-v1.0.0.apk`
-> (cùng bản: `client-flutter/build/app/outputs/flutter-apk/app-release.apk`).
+> APK đã build sẵn: `client-flutter/releases/555Rental-Khach-v1.1.0.apk` (bản hiện hành `1.1.0+2`).
+> Bản A15 `555Rental-Khach-v1.0.0.apk` vẫn giữ nguyên trong `releases/` làm mốc lịch sử.
+> (cùng bản build mới nhất: `client-flutter/build/app/outputs/flutter-apk/app-release.apk`).
 
 ## 1. Yêu cầu môi trường
 
@@ -42,7 +43,7 @@ File này **không commit**.
 
 ```powershell
 flutter analyze           # Kỳ vọng: No issues found!
-flutter test              # Kỳ vọng: +21: All tests passed!
+flutter test              # Kỳ vọng: +45: All tests passed!
 flutter run               # Chạy debug trên máy thật/emulator
 ```
 
@@ -64,8 +65,12 @@ Sao chép thành tên phát hành:
 
 ```powershell
 Copy-Item build\app\outputs\flutter-apk\app-release.apk `
-  releases\555Rental-Khach-v1.0.0.apk -Force
+  releases\555Rental-Khach-v1.1.0.apk -Force
 ```
+
+> - Bản hiện hành **`1.1.0+2`** (build ngày 24/12/2026 từ `main` sau PR #18/#19): `555Rental-Khach-v1.1.0.apk`, **58.291.727 bytes**, SHA-256 `F8B009CAC37B59ABFBBDCE7B3B549A0AA64F7D2CC2D92635C23D4608F201650E`, `versionName=1.1.0`, `versionCode=2`; đã cài thử bằng `adb install -r` và mở được `MainActivity` trên emulator Small Phone – Android 17 (API 37), 720×1280, 320 dpi.
+> - Bản A15 **`1.0.0+1`** (16/12/2026) vẫn giữ tại `releases/555Rental-Khach-v1.0.0.apk`: 58.012.863 bytes, SHA-256 `C7BCA9DA5C354EF5A28AD497A785617AE93AA6AFBA4423FD7F062DB3258C5079`; **không ghi đè**.
+> - Cả hai bản dùng cùng chứng chỉ ký (`CN=Nguyen Pham Chi Thanh, OU=INT4211 Nhom 555, O=555Rental, L=TP.HCM, C=VN`).
 
 > Nếu Gradle báo lỗi `Could not close incremental caches in ... kotlin\compileReleaseKotlin`:
 > project đã đặt `kotlin.incremental=false` trong `client-flutter/android/gradle.properties` để tránh khóa file trên Windows/antivirus. Nếu vẫn lỗi, chạy `flutter clean` rồi build lại; có thể tạm tắt antivirus khi build.
@@ -110,7 +115,7 @@ keyPassword=<mật khẩu vừa nhập>
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --print-certs `
-  releases\555Rental-Khach-v1.0.0.apk
+  releases\555Rental-Khach-v1.1.0.apk
 ```
 
 Kết quả mong đợi:
@@ -132,7 +137,7 @@ Signer #1 certificate DN: CN=Nguyen Pham Chi Thanh, OU=INT4211 Nhom 555,
 
 ```powershell
 adb devices
-adb install -r client-flutter\releases\555Rental-Khach-v1.0.0.apk
+adb install -r client-flutter\releases\555Rental-Khach-v1.1.0.apk
 ```
 
 ### Cách 2: chép file
@@ -188,9 +193,11 @@ Lưu ý:
 
 1. Gọi `/health` trước 3 phút để đánh thức Render.
 2. Đăng nhập `nguoithue01@555rental.vn` / `123456` → thấy Trang chủ có banner nhắc hạn.
-3. Tab **Tìm phòng** → lọc `Bình Thạnh` → mở phòng 117.
-4. Đặt lịch xem phòng → vào **Lịch xem phòng** → hủy → bấm **Hoàn tác**.
+3. Tab **Tìm phòng** → thử các chip khu vực **Tất cả / Bình Thạnh / Gò Vấp / Thủ Đức** (lấy từ `GET /khu-vuc`) → chọn **Bình Thạnh** → mở phòng 117. Bộ sưu tập ảnh hiện ảnh đại diện; bộ đếm `1/n` chỉ hiện khi phòng có từ 2 ảnh (production hiện có 1 ảnh/phòng).
+4. Đặt lịch xem phòng → vào **Lịch xem phòng** → hủy → bấm **Hoàn tác**. Nếu chủ trọ đã xác nhận/đánh dấu `DA_XEM`, thẻ lịch hiện nhãn **Đã xem** và ghi chú của chủ trọ (khi có).
 5. Tab **Hóa đơn** → mở hóa đơn tháng 10 → xem các khoản, chỉ số điện/nước.
 6. Tab **Sự cố** → Báo sự cố → chọn ảnh → gửi → xem timeline.
-7. Tắt Wi-Fi → kéo xuống tải lại → thấy màn lỗi có nút Thử lại, app không văng.
-8. Tài khoản → Đăng xuất → quay về màn đăng nhập.
+7. **Tài khoản → Khai báo lưu trú**: xem danh sách nhóm khai báo (production hiện `nguoi_luu_tru = 0` nên danh sách rỗng); mở form **Khai báo lưu trú mới**, thử hình thức **Gia đình** (đại diện + thành viên) hoặc **Ở ghép** (1 người); form chỉ cho chọn phòng thuộc hợp đồng còn hiệu lực (`HIEU_LUC`/`CHO_CHAM_DUT`). Thử validate bắt buộc/CCCD 9–12 số/ngày sinh trước khi gửi.
+8. **Tài khoản → Hợp đồng thuê**: xem thời hạn và cảnh báo ≤ 30 ngày; nếu chủ trọ đã báo chấm dứt/bàn giao, thẻ hiện **Sắp kết thúc** (ngày mong kết thúc, lý do) hoặc **Đã kết thúc** (thời điểm bàn giao, lý do).
+9. **Tài khoản → Thông tin ứng dụng**: đối chiếu phiên bản hiển thị **1.1.0 (build 2)** và API hiện tại. Tắt Wi-Fi → kéo xuống tải lại → thấy màn lỗi có nút Thử lại, app không văng.
+10. Tài khoản → Đăng xuất → quay về màn đăng nhập.

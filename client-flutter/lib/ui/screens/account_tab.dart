@@ -122,7 +122,7 @@ class _AccountTabState extends State<AccountTab> {
     showAboutDialog(
       context: context,
       applicationName: '555Rental Khách',
-      applicationVersion: '1.0.0 (build 1)',
+      applicationVersion: '1.1.0 (build 2)',
       applicationIcon: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
@@ -220,7 +220,7 @@ class _AccountTabState extends State<AccountTab> {
               _DongMenu(
                 icon: Icons.info_outline,
                 tieuDe: 'Thông tin ứng dụng',
-                moTa: '555Rental Khách · phiên bản 1.0.0',
+                moTa: '555Rental Khách · phiên bản 1.1.0',
                 onTap: _thongTinUngDung,
               ),
             ],
