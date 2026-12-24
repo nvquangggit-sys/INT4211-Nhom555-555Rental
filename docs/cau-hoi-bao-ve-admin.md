@@ -31,7 +31,7 @@
 
 **Trả lời mẫu:**
 
-“Không, ẩn menu chỉ là lớp giao diện. Quyền thật do backend kiểm tra: middleware `xacThuc` xác thực JWT, `choPhep('CHU_TRO')` chặn theo vai trò. Ví dụ tài khoản `QUAN_LY` gọi `GET /bao-cao/doanh-thu` hoặc `PATCH /bieu-gia/:id` đều nhận `403`. Ở app, `MainActivity.apDungPhanQuyen()` ẩn 8 mục (Tổng quan + 7 mục chỉ dành cho chủ trọ), và `chonMuc()` chặn nếu người dùng cố mở lại mục đó. Em đã kiểm tra bằng `curl.exe`/Postman: không token → 401, sai vai trò → 403.”
+“Không, ẩn menu chỉ là lớp giao diện. Quyền thật do backend kiểm tra: middleware `xacThuc` xác thực JWT, `choPhep('CHU_TRO')` chặn theo vai trò. Ví dụ tài khoản `QUAN_LY` gọi `GET /bao-cao/doanh-thu` hoặc `PATCH /bieu-gia/:id` đều nhận `403`. Ở app, `MainActivity.apDungPhanQuyen()` ẩn 7 mục (Tổng quan + 6 mục chỉ dành cho chủ trọ), và `chonMuc()` chặn nếu người dùng cố mở lại mục đó. Em đã kiểm tra bằng `curl.exe`/Postman: không token → 401, sai vai trò → 403.”
 
 **Ý chính:** 2 lớp: UI ẩn + backend chặn; backend là nguồn quyết định.
 

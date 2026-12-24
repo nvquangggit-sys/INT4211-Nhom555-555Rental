@@ -1,6 +1,6 @@
 # 1. Giới thiệu đề tài
 
-> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`../bao-cao-cai-tien-toan-dien.md`](../bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`../slide-bao-ve-555Rental.pptx`](../slide-bao-ve-555Rental.pptx) / [`.pdf`](../slide-bao-ve-555Rental.pdf).
+> **Ghi chú mốc A15 (18/12/2026):** Tài liệu này phản ánh mốc A15; số liệu được giữ nguyên làm lịch sử. Trạng thái sau đợt cải tiến xem [`../bao-cao-cai-tien-toan-dien.md`](../bao-cao-cai-tien-toan-dien.md) và slide bảo vệ [`../slide-bao-ve-555Rental.pptx`](../slide-bao-ve-555Rental.pptx) / [`.pdf`](../slide-bao-ve-555Rental.pdf).
 > Đồ án cuối kỳ **INT4211 – Lập trình trên các thiết bị di động**, đề 12: **Hệ thống quản lý nhà trọ – phòng cho thuê**. Nhóm 555 gồm ba thành viên; báo cáo trình bày phần phân tích dùng chung và ba nhánh triển khai: backend, App Admin (Android) và App Client (Flutter).
 
 ## 1.1. Bối cảnh
