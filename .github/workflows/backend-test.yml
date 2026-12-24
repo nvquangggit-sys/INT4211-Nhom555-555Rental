@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'backend/**'
+      - '.github/workflows/backend-test.yml'
   workflow_dispatch:
 
 jobs:
@@ -33,6 +34,9 @@ jobs:
 
       - name: Kiểm tra schema.sql + seed.sql
         run: npm run test:sql
+
+      - name: Kiểm thử migration cai-tien.sql (chạy lại được, dữ liệu cũ giữ nguyên)
+        run: npm run test:migration
 
       - name: Kiểm thử API end-to-end
         run: npm run test:api
