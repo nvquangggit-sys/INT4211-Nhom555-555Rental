@@ -1,5 +1,6 @@
 # Mục 5 – Thiết kế giao diện App Admin (Android)
 
+> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
 > App: **555Rental Admin** – package `com.nhom555.rentaladmin` – Java + XML – `minSdk 24`, `targetSdk 37`.
 > Toàn bộ giao diện tiếng Việt, dùng Material Components 1.12.0, một `MainActivity` chứa các `Fragment` và hai `Activity` riêng cho đăng nhập và chi tiết hóa đơn.
 

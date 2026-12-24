@@ -92,3 +92,59 @@
 ### “Vì sao dùng `findViewById` mà không dùng ViewBinding?”
 
 “Project dùng Java + XML thuần theo yêu cầu môn học; `findViewById` dễ đối chiếu khi bảo vệ và không cần bật buildFeatures. ViewBinding sẽ an toàn kiểu hơn, em ghi ở hướng phát triển.”
+
+---
+
+## Câu hỏi bổ sung cho đợt cải tiến (sau A15 – v1.1.0, B1–B11)
+
+### “Khai báo lưu trú được duyệt thế nào? Ai duyệt được? Trùng CCCD xử lý ra sao?”
+
+“Chủ trọ hoặc quản lý mở màn **Lưu trú**, thấy các nhóm đang `CHO_DUYET`. Có thể duyệt/từ chối **cả nhóm** hoặc **từng người**; từ chối bắt buộc nhập lý do (app chặn local, backend cũng trả 400 nếu thiếu). Duyệt chạy trong một transaction: cập nhật `trang_thai`, `nguoi_duyet_id`, `duyet_luc` và sinh `thong_bao` cho người thuê + chủ trọ. Ở CSDL có partial unique index `uq_nguoi_luu_tru_cccd_dang_o` trên `nguoi_luu_tru(cccd) WHERE trang_thai IN ('CHO_DUYET','DA_DUYET')`: một CCCD chỉ được khai báo/đang ở một nơi; khi bị `TU_CHOI` hoặc `DA_ROI` (ngừng lưu trú) thì chỉ số này giải phóng CCCD. `QUAN_LY` cũng duyệt được trong khu được phân công.”
+
+**Ý chính:** duyệt nhóm/từng người + transaction + thông báo; partial unique index chặn trùng CCCD khi đang khai báo/đang ở, `TU_CHOI`/`DA_ROI` giải phóng.
+
+**Có thể bị hỏi tiếp:** “Vì sao dùng partial unique index thay vì UNIQUE thường?” → Vì lịch sử lưu trú được giữ lại: một người từng ở (`DA_ROI`) hoặc từng bị từ chối (`TU_CHOI`) có thể khai báo lại; UNIQUE thường sẽ chặn vĩnh viễn.
+
+### “Ảnh phòng tối đa bao nhiêu? Chọn ảnh đại diện, xóa ảnh thế nào? `QUAN_LY` có sửa được không?”
+
+“Mỗi phòng tối đa **8 ảnh** (kiểm ở backend, ảnh thứ 9 trả 400 ‘Mỗi phòng tối đa 8 ảnh’); mỗi ảnh ≤ 5 MB, chỉ nhận JPG/PNG/WEBP, từ chối GIF. App nén ảnh trước khi tải: cạnh dài ≤ 1600 px, JPEG ~82%, giữ tỷ lệ, xử lý xoay EXIF, bảo đảm ≤ 5 MB. Ảnh lưu trên Supabase Storage dạng URL, bảng `anh_phong` có `la_dai_dien` và `thu_tu`; partial unique index `uq_anh_phong_dai_dien` bảo đảm mỗi phòng tối đa 1 ảnh đại diện, đồng bộ với `phong.anh_url`. Chọn ảnh đại diện bằng `PATCH /phong/:id/anh/:anhId/dai-dien`, xóa bằng `DELETE /phong/:id/anh/:anhId`. Chỉ `CHU_TRO` sở hữu phòng được thêm/sửa/xóa; `QUAN_LY` gọi 3 thao tác ảnh đều nhận **403**.”
+
+**Ý chính:** tối đa 8 ảnh/phòng, ≤ 5 MB, JPG/PNG/WEBP (từ chối GIF); 1 ảnh đại diện/phòng; `QUAN_LY` → 403.
+
+**Có thể bị hỏi tiếp:** “Ảnh tải về bằng API nào?” → `GET /phong/:id` trả kèm mảng `anh_phong` (không có route `GET /phong/:id/anh`); app hiển thị theo `anh_phong`, nếu rỗng thì fallback `phong.anh_url`.
+
+### “Trường khu vực (`khu_vuc`) thêm để làm gì? Validate thế nào?”
+
+“Mỗi khu trọ có thêm cột `khu_vuc VARCHAR(80) NOT NULL` (Bình Thạnh, Thủ Đức, Gò Vấp…) để Client lọc phòng theo chip khu vực bằng `GET /phong?khuVuc=...`; backend lọc đúng theo khu vực (xử lý ký tự đặc biệt). Khi thêm/sửa khu trọ, ô Khu vực bắt buộc: app validate local báo ‘Nhập khu vực (ví dụ: Quận 7)’; backend cũng từ chối nếu thiếu/quá dài. Migration `cai-tien.sql` đã backfill `khu_vuc` cho 3 khu hiện có.”
+
+**Ý chính:** `khu_vuc VARCHAR(80) NOT NULL`, validate 2 lớp, dùng cho chip lọc ở Client, đã backfill dữ liệu cũ.
+
+### “Lịch xem `DA_XEM` khác gì xác nhận? Người dẫn và ghi chú lưu ở đâu?”
+
+“Lịch xem có thêm trạng thái `DA_XEM` (chỉ chuyển từ `DA_XAC_NHAN`; gọi hạ `DA_XEM` về `DA_XAC_NHAN` sẽ nhận 409) cùng cột `nguoi_dan_id` (người dẫn khách xem) và `ghi_chu` ≤ 500 ký tự. Chủ trọ và quản lý đều đánh dấu/xem được; ô ghi chú giới hạn `maxLength=500` ở app và backend cũng chặn quá 500 ký tự.”
+
+**Ý chính:** `DA_XEM` chỉ từ `DA_XAC_NHAN`; `nguoi_dan_id`, `ghi_chu ≤ 500`; `CHU_TRO` + `QUAN_LY`.
+
+### “Thông báo có phải push không? Polling 15 giây hoạt động ra sao?”
+
+“Chưa dùng FCM. App có chuông + badge trên thanh tiêu đề và màn `ThongBaoActivity`; khi app đang mở (foreground), `Handler.postDelayed` polling `GET /thong-bao` mỗi **15 giây**, có cờ chống chồng request. Có thông báo mới thì tăng badge, hiện notification trên shade (kênh `thong_bao_555`, xin quyền `POST_NOTIFICATIONS` trên Android 13+), bấm vào mở đúng màn theo `loai`; đánh dấu đã đọc từng thông báo hoặc ‘ĐỌC TẤT CẢ’. Khi đóng app (`force-stop`) thì không nhận — nhóm đã kiểm chứng và ghi trung thực; FCM là hướng phát triển.”
+
+**Ý chính:** polling foreground 15 giây + chuông/badge, không FCM, đóng app không nhận; đọc từng cái/tất cả.
+
+### “Báo chấm dứt hợp đồng và bàn giao hoạt động thế nào?”
+
+“Chỉ `CHU_TRO` sở hữu khu được báo chấm dứt hợp đồng đang `HIEU_LUC`; nhập lý do và ngày mong kết thúc phải **≥ hôm nay + 7 ngày** (datepicker chặn ngày nhỏ hơn, backend trả 400 nếu vi phạm) → `CHO_CHAM_DUT`, lưu `ngay_bao_cham_dut`, `ngay_mong_ket_thuc`, `ly_do_cham_dut`, `nguoi_yeu_cau_id`. Đến ngày mong kết thúc, nút **Bàn giao phòng** bật → xác nhận → `DA_CHAM_DUT`, ghi `da_ban_giao`, `ban_giao_luc`, `ban_giao_boi`; nếu phòng không còn hợp đồng hiệu lực nào thì phòng về `TRONG`. Báo chấm dứt lần 2 hoặc bàn giao sớm nhận 409; hợp đồng đã chấm dứt không sửa được nữa.”
+
+**Ý chính:** `HIEU_LUC` → `CHO_CHAM_DUT` (≥ 7 ngày) → `DA_CHAM_DUT` + bàn giao; phòng về `TRONG` khi không còn HĐ hiệu lực; 400/409 đúng chỗ.
+
+### “Vì sao không có `GET /phong/:id/anh`? Ảnh phòng tải về bằng cách nào?”
+
+“Backend trả `anh_phong` ngay trong `GET /phong/:id` (kèm `anh_url` để tương thích dữ liệu cũ), nên không cần route riêng `GET /phong/:id/anh`; app Admin và Client đều đọc từ `GET /phong/:id`. Nhờ vậy chỉ một request đã có đủ thông tin phòng + bộ sưu tập ảnh, giảm vòng gọi và tránh lệch trạng thái.”
+
+**Ý chính:** `anh_phong` nằm trong `GET /phong/:id` (và fallback `anh_url`), không có route `/phong/:id/anh`.
+
+### “Sau cải tiến, `QUAN_LY` làm được gì và bị chặn ở đâu?”
+
+“`QUAN_LY` vẫn bị ẩn các mục chỉ chủ trọ (Tổng quan, Khu trọ, Phòng, Hợp đồng, Hóa đơn, Thanh toán, Báo cáo); drawer còn 6 mục gồm Lưu trú, Ghi chỉ số, Sự cố, Lịch xem phòng, Địa chỉ API, Đăng xuất. Quản lý duyệt/từ chối được lưu trú trong khu được phân công, xem và cập nhật được lịch xem (`DA_XEM`, ghi chú); các thao tác ảnh phòng và doanh thu/sửa biểu giá vẫn nhận **403** từ backend (không chỉ ẩn nút).”
+
+**Ý chính:** `QUAN_LY` duyệt lưu trú + lịch xem; ảnh phòng/doanh thu/biểu giá → 403 ở backend.

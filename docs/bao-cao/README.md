@@ -1,5 +1,7 @@
 # Báo cáo đồ án INT4211 – Nhóm 555
 
+> **Mốc A15 (18/12/2026):** số trang và số liệu của các báo cáo dưới đây giữ nguyên làm mốc lịch sử. Trạng thái sau đợt cải tiến (CSDL 14 bảng/23 FK, 67 endpoint, Admin/Client v1.1.0, 282 + 39 ca backend, 45 test Flutter) xem [`../bao-cao-cai-tien-toan-dien.md`](../bao-cao-cai-tien-toan-dien.md) và slide bảo vệ [`../slide-bao-ve-555Rental.pptx`](../slide-bao-ve-555Rental.pptx) / [`.pdf`](../slide-bao-ve-555Rental.pdf).
+
 Thư mục này chứa báo cáo cuối kỳ của nhóm (hai bản xuất từ cùng một bộ nguồn markdown) và báo cáo thực hành Lab A15.
 
 ## Hai bản báo cáo

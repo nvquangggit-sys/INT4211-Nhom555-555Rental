@@ -1,5 +1,6 @@
 # Mục 7 – Kiểm thử App Admin (26 ca)
 
+> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
 > Thời điểm kiểm thử: **13–14/12/2026** (26 ca chạy ngày 13/12; ngày 14/12 quay video và kiểm lại API). Ngày **18/12/2026** cài lại APK ký khóa mới, kiểm tra đăng nhập và đối chiếu lại số liệu API.
 > Môi trường: API Render `https://rental-nhom555-api.onrender.com/`, APK release `555Rental-Admin-v1.0.0.apk` (ký lại 17/12/2026 bằng khóa mới sau khi thu hồi khóa cũ bị lộ, build lại 18/12/2026 sau khi bỏ 2 dependency lifecycle không dùng; mã nguồn không đổi), `minSdk 24`.
 > Thiết bị kiểm thử: **emulator Pixel 6 – Android 14 (API 34), 1080×2400, 420 dpi** (không phải điện thoại thật). Ảnh minh chứng nằm trong `docs/minh-chung/`.
