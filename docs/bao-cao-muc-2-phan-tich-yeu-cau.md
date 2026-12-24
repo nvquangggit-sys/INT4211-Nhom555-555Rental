@@ -1,6 +1,6 @@
 # Mục 2 – Phân tích yêu cầu
 
-> **Ghi ch? m?c A15 (18/12/2026):** T?i li?u n?y ph?n ?nh m?c A15; s? li?u ???c gi? nguy?n l?m l?ch s?. Tr?ng th?i sau ??t c?i ti?n xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) v? slide b?o v? [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
+> **Ghi chú mốc A15 (18/12/2026):** Tài liệu này phản ánh mốc A15; số liệu được giữ nguyên làm lịch sử. Trạng thái sau đợt cải tiến xem [`bao-cao-cai-tien-toan-dien.md`](bao-cao-cai-tien-toan-dien.md) và slide bảo vệ [`slide-bao-ve-555Rental.pptx`](slide-bao-ve-555Rental.pptx) / [`.pdf`](slide-bao-ve-555Rental.pdf).
 > Đề 12: *Hệ thống quản lý nhà trọ – phòng cho thuê*. Nhóm 555.
 > Phạm vi tài liệu: phần phân tích dùng chung cho cả 3 thành phần (Backend, App Admin, App Client); các quyết định nghiệp vụ đều đặt ở backend.
 

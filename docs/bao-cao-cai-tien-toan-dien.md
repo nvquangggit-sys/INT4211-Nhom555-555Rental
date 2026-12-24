@@ -1,8 +1,8 @@
 # Báo cáo tổng hợp đợt cải tiến sau A15 (22–24/12/2026)
 
 > **Phạm vi:** 6 hạng mục cải tiến sau mốc bảo vệ Lab A15 (18/12/2026): (1) khai báo lưu trú; (2) khu vực; (3) ảnh phòng nhiều ảnh; (4) lịch xem phòng cho `QUAN_LY`, trạng thái `DA_XEM`; (5) thông báo polling 15 giây (không FCM); (6) chấm dứt hợp đồng báo trước 7 ngày + bàn giao.
-> **Số liệu mốc A15** (48 endpoint, 11 bảng, 1 008 dòng/10 bảng, 88 ca backend, 21 test Flutter, 33/94/51 trang, 112 commit) **giữ nguyên làm mốc lịch sử** trong các báo cáo cũ; báo cáo này tổng hợp trạng thái hiện hành sau đợt cải tiến.
-> **Ngày chốt số liệu:** 24/12/2026 (sau PR #24, trước PR #25).
+> **Số liệu mốc A15** (48 endpoint, 11 bảng, 1 008 dòng/10 bảng, 88 ca backend, 21 test Flutter, 33/94/51 trang, 112 commit) **giữ nguyên làm mốc lịch sử** trong các báo cáo cũ; báo cáo này tổng hợp trạng thái hiện hành sau đợt cải tiến (tính đến PR #26).
+> **Ngày chốt số liệu:** 24/12/2026 (sau PR #26; số commit/PR là mốc snapshot tại `eaa4231`, số mới hơn chạy `git shortlog` sẽ tăng do commit tài liệu).
 
 ## 1. Tóm tắt kết quả
 
@@ -65,19 +65,19 @@
 ## 6. Triển khai production và CI/CD
 
 - **Production API:** `https://rental-nhom555-api.onrender.com` (Render Free, service `srv-dbmlvmui0phs73c8gjs0`), CSDL PostgreSQL trên Supabase.
-- **Deploy mới nhất ghi nhận:** `dep-dcma35c0916s73bptb9g`, commit `d3fda20`, trạng thái `live` từ `2026-12-24T04:38:46Z`; các commit sau (`64fdd18`, `8cf6c6b`) chỉ sửa Postman/`api.md`/README/workflow. Mã backend trên `main` không đổi so với `e0183c1` (diff `backend/src`, `schema.sql`, `seed.sql`, `migrations/` rỗng) nên production đang chạy đúng mã backend hiện hành.
+- **Deploy mới nhất ghi nhận:** `dep-dcma35c0916s73bptb9g`, commit `d3fda20`, trạng thái `live` từ `2026-12-24T04:38:46Z`; các commit sau (`64fdd18`, `8cf6c6b`, `e50b5a5`, `eaa4231`) chỉ sửa tài liệu/`MoTa_CSDL`/slide/Postman/`api.md`/README/workflow. Mã backend trên `main` không đổi so với `e0183c1` (diff `backend/src`, `schema.sql`, `seed.sql`, `migrations/` rỗng) nên production đang chạy đúng mã backend hiện hành.
 - **Dữ liệu production sau migration:** 14 bảng; `anh_phong = 60` (1 ảnh đại diện/phòng, khớp `phong.anh_url`), `nguoi_luu_tru = 0`, `thong_bao = 0`. Các nhánh nhiều ảnh/lưu trú/thông báo được kiểm chứng trên backend local PGlite + test tự động.
 - **Smoke production:** 16/16 mục đạt (chỉ đọc) lúc `2026-12-23T16:55:46Z` (chi tiết trong biên bản Q15 và `docs/bien-ban-smoke-production-khach-20261224.md`); `/health` 200 `db:"ok"` lần xác nhận gần nhất `2026-12-24T09:14:30Z`. Lưu ý Cloudflare có thể trả 429 khi gọi dồn dập từ một IP — cần thử lại/đổi mạng và đánh thức Render trước demo.
 - **CI (GitHub Actions):**
   - `Backend tests` (`.github/workflows/backend-test.yml`): `npm ci` → `test:sql` → **`test:migration`** → `test:api`; chạy khi push `main`/PR đổi `backend/**` hoặc chính workflow.
   - `Client tests` (`.github/workflows/client-test.yml`): ghim Flutter **3.47.3**, `flutter analyze --no-fatal-infos`, `flutter test` (45 test); chạy khi push `main`/PR đổi `client-flutter/**` hoặc chính workflow.
-  - Kết quả gần nhất trên `main`: `Backend tests` (`51513625276`) và `Client tests` (`51526718495`) đều `success`.
+  - Kết quả gần nhất trên `main`: `Backend tests` (`51541238148`, sau PR #25) và `Client tests` (`51526718495`, sau PR #24) đều `success`; PR #26 chỉ sửa tài liệu nên không kích hoạt workflow (path filter).
   - Branch protection `main`: bắt buộc PR + 1 phê duyệt, `dismiss_stale_reviews`, bắt buộc giải quyết hội thoại, cấm force-push và xóa nhánh.
 
 ## 7. Lịch sử Git đợt cải tiến
 
-- Các PR đã merge sau mốc A15: PR #15–#16 (backend Q0–Q15, deploy `48daf70`), PR #17 (Admin B1–B11, `954256d`), PR #18 (Client C1–C11, `73863a1`), PR #19 (lọc sạn Client, `e0183c1`), PR #20 (APK Client v1.1.0 + tài liệu, `ee800db`), PR #21 (lọc sạn Client đợt 2, `3e21f0b`), PR #22 (đồng bộ README sau cải tiến, `d3fda20`), PR #23 (phủ đủ endpoint Postman + làm rõ `api.md`, `64fdd18`), PR #24 (ghim Flutter cho CI Client tests, `8cf6c6b`), PR #25 (đồng bộ báo cáo/kịch bản/checklist/Q&A + slide + cập nhật `MoTa_CSDL` + bổ sung `test:migration` vào CI).
-- Số commit trên `main` tại `8cf6c6b` (trước PR #25): **150 commit** (125 commit tác giả + 25 commit merge); theo tác giả không tính merge: Quang 51 (gộp 2 alias), Vinh 38 (gộp 1 alias), Thành 36 (gộp 3 alias). Mốc A15 là 112 commit (103 tác giả + 9 merge).
+- Các PR đã merge sau mốc A15: PR #15–#16 (backend Q0–Q15, deploy `48daf70`), PR #17 (Admin B1–B11, `954256d`), PR #18 (Client C1–C11, `73863a1`), PR #19 (lọc sạn Client, `e0183c1`), PR #20 (APK Client v1.1.0 + tài liệu, `ee800db`), PR #21 (lọc sạn Client đợt 2, `3e21f0b`), PR #22 (đồng bộ README sau cải tiến, `d3fda20`), PR #23 (phủ đủ endpoint Postman + làm rõ `api.md`, `64fdd18`), PR #24 (ghim Flutter cho CI Client tests, `8cf6c6b`), PR #25 (đồng bộ báo cáo/kịch bản/checklist/Q&A + slide + cập nhật `MoTa_CSDL` + bổ sung `test:migration` vào CI), PR #26 (docs-only: bố cục lại `MoTa_CSDL_De12_Nhom555.docx` bỏ trang trống, chuẩn hóa bảng mô tả; đồng bộ mốc `/health` `2026-12-24T09:14:30Z` trong kịch bản/checklist/báo cáo và dải PR trong README; `eaa4231`; không đổi mã backend/CSDL).
+- Số commit trên `main` tại `eaa4231` (sau PR #26): **156 commit** (129 commit tác giả + 27 commit merge); theo tác giả không tính merge: Quang 55 (gộp 2 alias), Vinh 38 (gộp 1 alias), Thành 36 (gộp 3 alias). Các mốc trước: `8cf6c6b` (trước PR #25) 150 commit (125 tác giả + 25 merge; Quang 51 / Vinh 38 / Thành 36); mốc A15 112 commit (103 tác giả + 9 merge). Luôn ghi kèm mốc commit khi trích số vì commit tài liệu về sau sẽ làm số tăng thêm.
 
 ## 8. Hạn chế còn lại và việc cần làm trước bảo vệ
 
