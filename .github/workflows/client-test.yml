@@ -1,5 +1,7 @@
 # Kiểm thử App Client (Flutter) mỗi lần push.
 # Chạy analyze + test, không build APK để giữ thời gian CI ngắn.
+# Ghim Flutter 3.47.3 đúng bản đã build/kiểm thử APK v1.1.0 (Flutter 3.50+ deprecate
+# package:flutter/material.dart theo hướng material_ui nên sẽ báo info deprecated_member_use).
 name: Client tests
 
 on:
@@ -11,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'client-flutter/**'
+      - '.github/workflows/client-test.yml'
   workflow_dispatch:
 
 jobs:
@@ -24,6 +27,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.3'
           channel: stable
           cache: true
 
@@ -31,7 +35,7 @@ jobs:
         run: flutter pub get
 
       - name: Kiểm tra tĩnh
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Chạy test
         run: flutter test
