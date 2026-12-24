@@ -25,7 +25,7 @@ npm run dev
 ## Tài liệu
 
 - Toàn bộ endpoint, quyền, body, mã lỗi: [`api.md`](api.md)
-- Postman (11 folder, 76 request): [`postman/555Rental.postman_collection.json`](postman/555Rental.postman_collection.json)
+- Postman (11 folder, 84 request): [`postman/555Rental.postman_collection.json`](postman/555Rental.postman_collection.json)
 - Hướng dẫn chạy / deploy đầy đủ: [`../README.md`](../README.md)
 - Báo cáo phần A: [`../docs/BAO_CAO_THANH_VIEN_A.md`](../docs/BAO_CAO_THANH_VIEN_A.md)
 
@@ -49,7 +49,7 @@ test/
 ├── schema-seed.test.js   # chạy schema.sql + seed.sql, kiểm tra đủ số lượng + dữ liệu cải tiến
 ├── migration.test.js     # migration 2 lần trên schema mới và schema cũ A15 (fixtures/)
 ├── fixtures/             # bản chụp schema-a15.sql + seed-a15.sql để test migration
-└── api.test.js           # 214 ca end-to-end qua HTTP (mốc A15: 88 ca)
+└── api.test.js           # 282 ca end-to-end qua HTTP (mốc A15: 88 ca)
 ```
 
 ## Biến môi trường
@@ -69,12 +69,12 @@ production cần thêm `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` (và `SUPABASE_BUC
 | `npm test` | Chạy `test:sql`, `test:migration` và `test:api` |
 | `npm run test:sql` | Chạy `schema.sql` + `seed.sql` trên PGlite, kiểm tra số lượng + dữ liệu cải tiến |
 | `npm run test:migration` | Chạy `migrations/cai-tien.sql` 2 lần trên schema mới và schema cũ A15, kiểm tra idempotent + không mất dữ liệu |
-| `npm run test:api` | 214 ca kiểm thử API end-to-end trên PGlite |
+| `npm run test:api` | 282 ca kiểm thử API end-to-end trên PGlite |
 
 Bộ test dùng PGlite (PostgreSQL nhúng) và `@electric-sql/pglite-socket`, không
 cần cài PostgreSQL hay Docker. Mã nguồn test nằm trong [`test/`](test).
 
-## Cải tiến sau A15 (nhánh `feat/be-cai-tien`)
+## Cải tiến sau A15 (đã merge vào `main` qua PR #15–#16; backend bổ sung bởi PR #18/#19/#20/#21)
 
 | Hạng mục | Nội dung | Vị trí |
 |---|---|---|
@@ -86,8 +86,11 @@ cần cài PostgreSQL hay Docker. Mã nguồn test nằm trong [`test/`](test).
 | Thông báo | `GET /thong-bao`, `GET /thong-bao/khong-doc`, `PATCH /thong-bao/:id/doc`, `PATCH /thong-bao/doc-tat-ca`; helper `utils/thong-bao.js` + hook trong cùng transaction (duyệt lưu trú, lịch xem, xác nhận thanh toán, sự cố, báo chấm dứt/bàn giao) | `routes/thong_bao.js`, `utils/thong-bao.js`, `routes/chu_tro.js` |
 | Chấm dứt | `POST /hop-dong/:id/cham-dut` (báo trước ≥ 7 ngày, chỉ `CHU_TRO`), `POST /hop-dong/:id/ban-giao` (đúng ngày mới chuyển `DA_CHAM_DUT` + phòng về `TRONG`); chặn sửa hợp đồng khi đang chờ/đã chấm dứt | `routes/chu_tro.js` |
 
-Phần client (`khach.js`, `client-flutter`) và app Admin (`admin-android`) của các hạng mục cải tiến
-do Thành và Vinh phụ trách, không nằm trong nhánh này.
+Phần client (`khach.js` – 17 route, `client-flutter` – 19 màn, 45 test, APK v1.1.0) và app Admin
+(`admin-android` – 11 Fragment + 4 Activity, APK v1.1.0) của đợt cải tiến do Thành và Vinh phụ trách
+đã được merge vào `main` (PR #17, #18, #20, #21). Báo cáo liên quan:
+[`../docs/bao-cao-cai-tien-admin.md`](../docs/bao-cao-cai-tien-admin.md),
+[`../docs/bien-ban-smoke-production-khach-20261224.md`](../docs/bien-ban-smoke-production-khach-20261224.md).
 
 ## Điểm nhấn
 
