@@ -18,7 +18,7 @@
 
 | # | Việc | Ai lo | Xong? |
 |---|---|---|---|
-| 1 | Backend đã **thức** (Render ngủ sau 15 phút — gọi thử một API trước giờ bảo vệ 5 phút) | Nguyễn Việt Quang | ☑ Đã kiểm `/health` 200 (`"db":"ok"`) lần gần nhất `2026-12-24T04:59:25Z`; trước giờ bảo vệ gọi lại trước 5 phút. Lưu ý: gọi dồn dập có thể bị Cloudflare trả 429 → chờ vài giây rồi thử lại |
+| 1 | Backend đã **thức** (Render ngủ sau 15 phút — gọi thử một API trước giờ bảo vệ 5 phút) | Nguyễn Việt Quang | ☑ Đã kiểm `/health` 200 (`"db":"ok"`) lần gần nhất `2026-12-24T09:14:30Z`; trước giờ bảo vệ gọi lại trước 5 phút. Lưu ý: gọi dồn dập có thể bị Cloudflare trả 429 → chờ vài giây rồi thử lại |
 | 2 | Supabase chưa bị tạm dừng (đăng nhập dashboard kiểm tra, project ngủ sau 7 ngày không dùng) | Nguyễn Việt Quang | ☑ `/health` báo `"db":"ok"`, 14 bảng sau migration `cai-tien.sql`; đăng nhập thử `chutro`/`quanly`/`nguoithue01` trước giờ bảo vệ |
 | 3 | Dữ liệu mẫu đã nạp: ít nhất 20 bản ghi, có tiếng Việt có dấu | Nguyễn Việt Quang | ☑ Seed hiện hành (14 bảng): 48 người dùng, 3 khu trọ đủ 3 khu vực, 60 phòng, 3 biểu giá, 45 hợp đồng, 315 chỉ số, 270 hóa đơn, 270 chi tiết, 60 ảnh đại diện, 6 lưu trú mẫu (3 `CHO_DUYET`), `thong_bao` trống sau seed. Production sau migration: 60 ảnh (1 ảnh/phòng), 0 lưu trú, 0 thông báo. *(Mốc A15: 1 008 dòng trên 10 bảng — `docs/minh-chung-a15/api-data-counts.txt`)* |
 | 4 | Hai máy sẵn sàng: một chạy app Admin (Android), một chạy app Client (Flutter) | Trần Phước Vinh (Admin), Nguyễn Phạm Chí Thành (Client) | ☑ Emulator hiện hành: **Pixel 6** – Android 15 (API 35) và **Pixel_6_2** – Android 14 (API 34, dùng cho B3) chạy Admin; **Small Phone** – Android 17 (API 37), 720×1280 chạy Client; đã đăng nhập thử. *(A15: Pixel 6 – API 34 và Pixel Tablet – API 34)* |
