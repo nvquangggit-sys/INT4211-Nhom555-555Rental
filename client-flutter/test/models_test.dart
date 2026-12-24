@@ -82,6 +82,8 @@ void main() {
     expect(theoNgay.banGiaoLuc?.isUtc, isTrue);
     expect(theoNgay.conHieuLuc, isTrue);
     expect(theoNgay.choChamDut, isTrue);
+    expect(theoNgay.daBaoChamDut, isTrue);
+    expect(theoNgay.sapHetHan, isFalse);
   });
 
   test('HoaDon đọc chi tiết, thanh toán và tính tiêu thụ điện nước', () {

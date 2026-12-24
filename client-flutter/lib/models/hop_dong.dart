@@ -63,9 +63,13 @@ class HopDong {
   final DateTime? banGiaoLuc;
   final DateTime? ngayBaoChamDut;
 
-  bool get sapHetHan => soNgayConLai >= 0 && soNgayConLai <= 30;
   bool get choChamDut => trangThai == 'CHO_CHAM_DUT';
   bool get daChamDut => trangThai == 'DA_CHAM_DUT';
+
+  /// Sắp hết hạn khi còn 0..30 ngày và hợp đồng chưa bị báo/đã chấm dứt
+  /// (cùng điều kiện với `contracts_screen.dart`).
+  bool get sapHetHan =>
+      !daBaoChamDut && soNgayConLai >= 0 && soNgayConLai <= 30;
 
   /// Hợp đồng còn hiệu lực theo backend: `HIEU_LUC` hoặc `CHO_CHAM_DUT`
   /// (chỉ các trạng thái này mới được khai báo lưu trú / báo sự cố).

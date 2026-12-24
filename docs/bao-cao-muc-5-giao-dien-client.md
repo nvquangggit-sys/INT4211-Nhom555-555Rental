@@ -127,7 +127,7 @@ Kỹ thuật điều hướng:
 
 - Lời chào theo giờ trong ngày + tên người dùng.
 - **Banner nhắc hạn** (dữ liệu `GET /nhac-han`):
-  - Không có việc → banner xanh “Mọi thứ đang ổn!”.
+  - Không có việc → banner xanh “Bạn không có khoản nào sắp đến hạn. Mọi thứ đang ổn!”.
   - Có việc → banner cam; nếu có hóa đơn quá hạn → banner đỏ kèm icon cảnh báo, hiện số việc, hóa đơn gần nhất và hợp đồng sắp hết hạn.
   - Chạm banner hoặc “Xem nhắc hạn” → `RemindersScreen`; “Xem hóa đơn” → tab Hóa đơn.
 - 4 thẻ lối tắt: Tìm phòng, Hợp đồng, Hóa đơn, Sự cố.
@@ -139,8 +139,8 @@ Kỹ thuật điều hướng:
 
 - **Chip khu vực** lấy từ `GET /khu-vuc` khi mở tab: `Tất cả` + các khu vực backend trả (hiện có Bình Thạnh, Gò Vấp, Thủ Đức). Đang tải có vòng xoay; lỗi hiện thông báo + nút **Thử lại** ngay trong khối chip, không chặn bộ lọc giá/diện tích.
 - Chọn chip khu vực sẽ gọi lại `GET /phong?khuVuc=<tên>&trangThai=TRONG&limit=60`; backend lọc khớp đúng `btrim(khu_tro.khu_vuc)` (không phân biệt hoa thường; `%`/`_` là ký tự thường, không phải wildcard), nhờ vậy `khuVuc=%` trả rỗng thay vì khớp tất cả. Chip **Tất cả** bỏ tham số `khuVuc`.
-- Ô tìm “Khu vực, tên đường…” + nút **Lọc**; nút mở rộng bộ lọc giá từ/đến, diện tích từ.
-- Chip nhanh “Dưới 3 triệu”, “3–5 triệu”, “Xóa lọc”.
+- Thanh công cụ: tiêu đề “Khu vực” + nút **Lọc** (áp dụng bộ lọc) + `IconButton` `Icons.tune`/`Icons.tune_outlined` (tooltip “Lọc theo giá, diện tích”/“Ẩn bộ lọc”) để mở/ẩn bộ lọc nâng cao.
+- Bộ lọc nâng cao (khi mở): 3 ô chỉ nhập số `Giá từ (đ)`, `Giá đến (đ)`, `DT từ (m²)` + chip nhanh “Dưới 3 triệu”, “3–5 triệu” và nút “Xóa lọc”.
 - Chỉ lấy phòng `TRONG` (`trangThai=TRONG`) và `limit=60`.
 - `ListView.builder` (không dùng `ListView` thường) để cuộn mượt; dòng đầu hiển thị “x phòng trống phù hợp” lấy từ `tong_so` backend trả kèm.
 - 3 trạng thái rõ ràng:
@@ -172,11 +172,11 @@ Kỹ thuật điều hướng:
 ### 5.4.8. Lịch xem phòng của tôi (`my_bookings_screen.dart`)
 
 - Danh sách lịch đã đặt, sắp xếp mới nhất trước; mỗi thẻ có ảnh phòng, tên phòng/khu, thời gian, địa chỉ, nhãn trạng thái.
-- Trạng thái `DA_XEM`: nhãn **Đã xem**; nếu chủ trọ có `ghi_chu` (dặn dò hoặc lý do từ chối), thẻ hiện khối **“Ghi chú từ chủ trọ: …”**; backend còn trả `nguoi_dan_id` (người dẫn khách đi xem).
+- Trạng thái `DA_XEM`: nhãn **Đã xem**. Với mọi trạng thái, nếu chủ trọ có `ghi_chu` (dặn dò khi xem hoặc lý do từ chối) và khác rỗng, thẻ hiện khối **“Ghi chú từ chủ trọ: …”**; backend còn trả `nguoi_dan_id` (người dẫn khách đi xem) — model `LichXemPhong` đọc trường này, giao diện chưa hiển thị.
 - Chỉ lịch `CHO_XAC_NHAN` và còn ở tương lai mới hiện nút **Hủy lịch**.
 - Hủy theo 2 bước: `AlertDialog` “Hủy lịch xem phòng?” → gọi `DELETE /lich-xem-phong/:id`.
 - Sau khi hủy: tải lại danh sách + `SnackBar` 6 giây có nút **Hoàn tác**; bấm Hoàn tác sẽ `POST /lich-xem-phong` tạo lại đúng phòng, đúng thời gian.
-- Lỗi 404 hiện SnackBar đỏ với thông điệp backend (ví dụ lịch đã được chủ trọ xác nhận hoặc không còn chờ xác nhận).
+- Hủy lỗi (ví dụ 404) hiện SnackBar “Không hủy được lịch: …” kèm thông điệp backend (màu mặc định, không tô đỏ).
 
 ### 5.4.9. Hợp đồng thuê (`contracts_screen.dart`)
 
@@ -268,8 +268,8 @@ Kỹ thuật điều hướng:
 
 ### 5.4.18. Tài khoản (`account_tab.dart`)
 
-- Thẻ hồ sơ: avatar chữ cái đầu, họ tên, email, nhãn vai trò, SĐT, CCCD; nút đồng bộ lại từ `GET /auth/toi`.
-- Nếu mất mạng: hiện ghi chú “Đang dùng hồ sơ lưu trên máy” + nút Thử lại (không chặn các mục khác).
+- Thẻ hồ sơ: avatar chữ cái đầu, họ tên, email, nhãn vai trò, SĐT, CCCD (chỉ hiện khi có dữ liệu); nút đồng bộ lại từ `GET /auth/toi`.
+- Nếu mất mạng/không đồng bộ được: hiện ghi chú “Đang dùng hồ sơ lưu trên máy (chưa đồng bộ được).” + nút Thử lại (không chặn các mục khác).
 - Nhóm “Thuê phòng của tôi”: Hợp đồng, Lịch xem phòng, Lịch sử thanh toán, **Khai báo lưu trú**, Nhắc hạn.
 - Nhóm “Cài đặt”: Địa chỉ API, Thông tin ứng dụng (AboutDialog hiển thị **1.1.0 (build 2)** + API hiện tại).
 - Nút Đăng xuất (đỏ) + hộp thoại xác nhận.
@@ -277,9 +277,9 @@ Kỹ thuật điều hướng:
 ### 5.4.19. Địa chỉ API (`api_settings_screen.dart`)
 
 - Hiện URL hiện tại, ô nhập URL mới; tự thêm `https://` nếu thiếu và bỏ `/` cuối.
-- Nút **Kiểm tra kết nối** gọi `GET /health`, hiện kết quả (dịch vụ, phiên bản, trạng thái DB).
-- Nút Lưu → lưu `shared_preferences`, áp dụng ngay cho request sau; có nút khôi phục mặc định.
-- Dùng khi demo backend local (`http://10.0.2.2:3000` với emulator hoặc `adb reverse` với máy thật).
+- Nút **Kiểm tra kết nối /health** gọi `GET /health`, hiện kết quả “Kết nối OK: <ten> (phiên bản <phien_ban>, CSDL: <db>)”.
+- Nút **Lưu địa chỉ** → lưu `shared_preferences`, áp dụng ngay cho request sau; nút **Khôi phục mặc định** đưa về backend Render của nhóm.
+- Dùng khi demo backend local: `http://10.0.2.2:3000` với emulator, hoặc `adb reverse tcp:3000 tcp:3000` + `http://localhost:3000` với máy thật.
 
 ## 5.5. Thành phần giao diện dùng chung
 
@@ -334,16 +334,16 @@ Kỹ thuật điều hướng:
 | **C4** ≥ 6 màn hình, `flutter analyze` sạch, APK release | **19** tệp màn hình (19 màn); log analyze sạch; `releases/555Rental-Khach-v1.1.0.apk` (bản A15 v1.0.0 vẫn giữ) |
 | **C4** ≥ 8 ca kiểm thử | `test/` (**45** test, 5 tệp) + `docs/bao-cao-muc-7-kiem-thu-client.md` (10 ca + bảng 45 test) |
 
-## 5.8. Bổ sung sau A15 (đối chiếu kế hoạch cải tiến C1–C13)
+## 5.8. Bổ sung sau A15 (đối chiếu kế hoạch cải tiến C1–C13; số test #… theo bảng 7.2)
 
 | Hạng mục | Giao diện / mã nguồn | Minh chứng |
 |---|---|---|
 | Chip khu vực, lọc `khuVuc` khớp đúng | `rooms_tab.dart`: `GET /khu-vuc`, chip Tất cả + khu vực, gọi `/phong?khuVuc=`; backend `khach.js` escape wildcard và `btrim` (PR #18/#19) | Ảnh `client-13`, `client-13b`; test API 282/282; smoke production 16/16 (A, 23/12/2026) |
-| Bộ sưu tập ảnh phòng | `models/phong.dart` (`anh_phong`, ảnh đại diện trước, fallback `anh_url`), `widgets/bo_suu_tap_anh.dart`, `room_detail_screen.dart`; backend `GET /phong/:id` trả `anh_phong` | Ảnh `client-14`, `14b`, `14c`, `14d`; test `models_test.dart` #9, `form_luu_tru_test.dart` #11–13 |
-| Lịch xem `DA_XEM` + ghi chú | `models/lich_xem_phong.dart`, `my_bookings_screen.dart`; nhãn **Đã xem** + “Ghi chú từ chủ trọ” | Ảnh `client-15`; test `models_test.dart` #11 |
+| Bộ sưu tập ảnh phòng | `models/phong.dart` (`anh_phong`, ảnh đại diện trước, fallback `anh_url`), `widgets/bo_suu_tap_anh.dart`, `room_detail_screen.dart`; backend `GET /phong/:id` trả `anh_phong` | Ảnh `client-14`, `14b`, `14c`, `14d`; test #17, #43–45 |
+| Lịch xem `DA_XEM` + ghi chú | `models/lich_xem_phong.dart`, `my_bookings_screen.dart`; nhãn **Đã xem** + “Ghi chú từ chủ trọ” | Ảnh `client-15`; test #19 |
 | Khai báo lưu trú | `models/luu_tru.dart`, `screens/luu_tru_screen.dart` (danh sách nhóm + `FormKhaiBaoLuuTru`), menu Drawer/Tài khoản; `GET/POST/PUT /luu-tru*` | Ảnh `client-16`, `16b`, `16c`, `16d`, `17`, `17b`, `17c`; test `luu_tru_test.dart` 7 + `form_luu_tru_test.dart` 10 (10 test form + 3 test `BoSuuTapAnh`) |
-| Hợp đồng chấm dứt/bàn giao | `models/hop_dong.dart` (`CHO_CHAM_DUT`, `DA_CHAM_DUT`, `ngay_mong_ket_thuc`, `ly_do_cham_dut`, `ban_giao_luc`, `conHieuLuc`), `contracts_screen.dart`; form lưu trú chỉ dùng hợp đồng còn hiệu lực | Ảnh `client-18`, `18b`, `18c`; test `models_test.dart` #10, `form_luu_tru_test.dart` #9–10 |
-| Ngày DATE `YYYY-MM-DD` | Backend chuẩn hoá `bat_dau`, `ket_thuc`, `ngay_mong_ket_thuc`, `ngay_bao_cham_dut`, `han_thanh_toan`; model/app đọc đúng ngày; `ngay_sinh` chuẩn hoá UTC+7 | Test `models_test.dart` #10, `luu_tru_test.dart` #5; backend test 282/282 |
+| Hợp đồng chấm dứt/bàn giao | `models/hop_dong.dart` (`CHO_CHAM_DUT`, `DA_CHAM_DUT`, `ngay_mong_ket_thuc`, `ly_do_cham_dut`, `ban_giao_luc`, `conHieuLuc`), `contracts_screen.dart`; form lưu trú chỉ dùng hợp đồng còn hiệu lực | Ảnh `client-18`, `18b`, `18c`; test #18, #41–42 |
+| Ngày DATE `YYYY-MM-DD` | Backend chuẩn hoá `bat_dau`, `ket_thuc`, `ngay_mong_ket_thuc`, `ngay_bao_cham_dut`, `han_thanh_toan`; model/app đọc đúng ngày; `ngay_sinh` chuẩn hoá UTC+7 | Test #18, #30; backend test 282/282 |
 | Kiểm thử & phát hành | `flutter analyze` sạch, `flutter test` 45/45; APK v1.1.0+2 cài thử emulator API 37 | `docs/bao-cao-muc-7-kiem-thu-client.md`; mục 5.9 |
 | Smoke production phần khách (C13) | Biên bản C3: C thử lại 24/12/2026 gặp Cloudflare 429; trích smoke A 23/12/2026 16:55:46Z đạt 16/16 mục; đối chiếu 17 route `khach.js` với `backend/api.md` | `docs/bien-ban-smoke-production-khach-20261224.md` |
 | Video minh chứng (C4) | `client-demo.mp4` hiện vẫn là bản A15 (5:41); 17 ảnh mới `client-13..18c` đã có, chờ nhóm chốt có cần quay video mới | `docs/minh-chung/README.md` mục 6.4; ghi rõ đang chờ nhóm chốt |

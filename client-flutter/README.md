@@ -91,7 +91,7 @@ lib/
 | Nhắc hạn | `GET /nhac-han` |
 | Kiểm tra backend | `GET /health` |
 
-Chi tiết request/response từng endpoint: [`../backend/api.md`](../backend/api.md) (mục 4, 5, 17, 18).
+Chi tiết request/response từng endpoint: [`../backend/api.md`](../backend/api.md) (mục 4, 5, 20, 21.2).
 
 ## Kiểm thử
 
