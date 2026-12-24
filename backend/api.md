@@ -1000,7 +1000,7 @@ Query: `chuaDoc=1` (chỉ chưa đọc), `loai` (một trong 5 loại trên), `l
 
 ## 20. Đối chiếu route → file xử lý
 
-Toàn bộ route được khai báo trong 4 router, gắn vào app tại `src/index.js`:
+Toàn bộ route được khai báo trong 4 router (`src/routes/*.js`) và 2 route hệ thống trong `src/index.js`:
 
 ```js
 app.use('/', require('./routes/khach'));
@@ -1025,11 +1025,11 @@ app.use('/auth', require('./routes/auth'));
 | `GET /nhac-han` | `src/routes/khach.js` | `NGUOI_THUE` | Nhắc hạn hóa đơn và hợp đồng |
 | `POST /upload/anh` | `src/routes/khach.js` | Đã đăng nhập | Upload ảnh biên lai / ảnh sự cố |
 | `GET /khu-tro`, `GET /khu-tro/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Trả kèm `khu_vuc` |
-| `POST/PATCH/DELETE /khu-tro` | `src/routes/chu_tro.js` | `CHU_TRO` | Tạo kèm biểu giá trong transaction; `khu_vuc` bắt buộc |
-| `POST/PATCH/DELETE /phong` | `src/routes/chu_tro.js` | `CHU_TRO` | |
+| `POST /khu-tro`, `PATCH /khu-tro/:id`, `DELETE /khu-tro/:id` | `src/routes/chu_tro.js` | `CHU_TRO` | Tạo kèm biểu giá trong transaction; `khu_vuc` bắt buộc; chỉ xóa khu chưa có phòng |
+| `POST /phong`, `PATCH /phong/:id`, `DELETE /phong/:id` | `src/routes/chu_tro.js` | `CHU_TRO` | Chỉ xóa phòng chưa có hợp đồng và chưa có chỉ số điện nước |
 | `POST /phong/:id/anh`, `PATCH /phong/:id/anh/:anhId/dai-dien`, `DELETE /phong/:id/anh/:anhId` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Ảnh phòng: JPG/PNG/WEBP ≤ 5 MB, tối đa 8 ảnh, đồng bộ `phong.anh_url` |
 | `GET /hop-dong`, `GET /hop-dong/:id` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | Lọc thêm `CHO_CHAM_DUT`, `DA_CHAM_DUT` |
-| `POST/PATCH /hop-dong` | `src/routes/chu_tro.js` | `CHU_TRO` | Đổi trạng thái phòng trong transaction; chặn sửa khi đang chờ/đã chấm dứt |
+| `POST /hop-dong`, `PATCH /hop-dong/:id` | `src/routes/chu_tro.js` | `CHU_TRO` | Đổi trạng thái phòng trong transaction; chặn sửa khi đang chờ/đã chấm dứt |
 | `POST /hop-dong/:id/cham-dut`, `POST /hop-dong/:id/ban-giao` | `src/routes/chu_tro.js` | **chỉ `CHU_TRO`** | Chấm dứt báo trước ≥ 7 ngày và bàn giao phòng |
 | `GET /luu-tru`, `GET /luu-tru/:id`, `PATCH /luu-tru/:id/duyet`, `PATCH /luu-tru/:id/ngung` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | `CHU_TRO` chỉ khu mình; duyệt/từ chối + thông báo |
 | `GET /bieu-gia`, `GET /bieu-gia/:khuTroId` | `src/routes/chu_tro.js` | `CHU_TRO`, `QUAN_LY` | |

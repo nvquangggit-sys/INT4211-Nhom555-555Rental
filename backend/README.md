@@ -25,7 +25,7 @@ npm run dev
 ## Tài liệu
 
 - Toàn bộ endpoint, quyền, body, mã lỗi: [`api.md`](api.md)
-- Postman (11 folder, 84 request): [`postman/555Rental.postman_collection.json`](postman/555Rental.postman_collection.json)
+- Postman (11 folder, 90 request, phủ đủ 67 endpoint): [`postman/555Rental.postman_collection.json`](postman/555Rental.postman_collection.json)
 - Hướng dẫn chạy / deploy đầy đủ: [`../README.md`](../README.md)
 - Báo cáo phần A: [`../docs/BAO_CAO_THANH_VIEN_A.md`](../docs/BAO_CAO_THANH_VIEN_A.md)
 

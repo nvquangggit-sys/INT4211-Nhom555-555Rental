@@ -113,6 +113,14 @@
           "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] } }
         },
         {
+          "name": "Thông tin API (GET /)",
+          "request": {
+            "method": "GET",
+            "description": "Thông tin phiên bản backend và đường dẫn tài liệu API.",
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [] }
+          }
+        },
+        {
           "name": "Tìm phòng trống",
           "request": {
             "method": "GET",
@@ -406,6 +414,15 @@
           }
         },
         {
+          "name": "Xóa khu trọ (khu chưa có phòng)",
+          "request": {
+            "method": "DELETE",
+            "description": "Chỉ xóa khu chưa có phòng; khu còn phòng trả 409.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/khu-tro/{{khuTroId}}", "host": ["{{baseUrl}}"], "path": ["khu-tro", "{{khuTroId}}"] }
+          }
+        },
+        {
           "name": "Tạo phòng",
           "request": {
             "method": "POST",
@@ -415,6 +432,28 @@
             ],
             "body": { "mode": "raw", "raw": "{\n  \"khu_tro_id\": {{khuTroId}},\n  \"so_phong\": \"P-{{$randomInt}}\",\n  \"dien_tich\": 25,\n  \"gia_thue\": 3200000,\n  \"suc_chua\": 3,\n  \"trang_thai\": \"TRONG\"\n}" },
             "url": { "raw": "{{baseUrl}}/phong", "host": ["{{baseUrl}}"], "path": ["phong"] }
+          }
+        },
+        {
+          "name": "Sửa phòng",
+          "request": {
+            "method": "PATCH",
+            "description": "Sửa một hoặc nhiều trường: so_phong, dien_tich, gia_thue, suc_chua, trang_thai, anh_url.",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenChuTro}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"gia_thue\": 3300000,\n  \"suc_chua\": 3\n}" },
+            "url": { "raw": "{{baseUrl}}/phong/{{phongId}}", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}"] }
+          }
+        },
+        {
+          "name": "Xóa phòng (chưa có hợp đồng/chỉ số)",
+          "request": {
+            "method": "DELETE",
+            "description": "Chỉ xóa phòng chưa có hợp đồng và chưa có chỉ số điện nước; còn dữ liệu liên quan trả 409.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/phong/{{phongId}}", "host": ["{{baseUrl}}"], "path": ["phong", "{{phongId}}"] }
           }
         },
         {
@@ -466,6 +505,14 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
             "url": { "raw": "{{baseUrl}}/hop-dong", "host": ["{{baseUrl}}"], "path": ["hop-dong"] }
+          }
+        },
+        {
+          "name": "Chi tiết hợp đồng",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/hop-dong/{{hopDongId}}", "host": ["{{baseUrl}}"], "path": ["hop-dong", "{{hopDongId}}"] }
           }
         },
         {
@@ -569,6 +616,14 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenQuanLy}}" }],
             "url": { "raw": "{{baseUrl}}/bieu-gia", "host": ["{{baseUrl}}"], "path": ["bieu-gia"] }
+          }
+        },
+        {
+          "name": "Chi tiết biểu giá theo khu",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenChuTro}}" }],
+            "url": { "raw": "{{baseUrl}}/bieu-gia/{{khuTroId}}", "host": ["{{baseUrl}}"], "path": ["bieu-gia", "{{khuTroId}}"] }
           }
         },
         {
