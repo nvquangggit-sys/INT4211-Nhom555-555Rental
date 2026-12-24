@@ -1,0 +1,11 @@
+# B9 - Kiem thu dong app (force-stop) khong nhan thong bao moi (polling foreground)
+Thoi diem bat dau (may): 2026-12-22 22:53:19
+pidof sau force-stop: '' (rong = tien trinh da dung)
+So muc notification cua app trong dumpsys truoc khi chen: 0
+Chen thong bao id moi cho user 1 (nguoi nhan id=1, CHU_TRO) bang SQL test fixture:
+Gio tren emulator truoc khi chen: 22:53:19
+Ket qua chen: {"id":11,"nguoi_nhan_id":1,"loai":"SU_CO","tieu_de":"B9 dong app khong nhan","da_doc":false}
+Cho 22 giay (> chu ky polling 15s)...
+So muc notification cua app trong dumpsys sau 22 giay: 0 (khong tang)
+Co notification chua tieu de 'B9 dong app khong nhan' khong? KHONG (0)
+Dong DB sau 22s: {"id":11,"nguoi_nhan_id":1,"loai":"SU_CO","tieu_de":"B9 dong app khong nhan","da_doc":false}

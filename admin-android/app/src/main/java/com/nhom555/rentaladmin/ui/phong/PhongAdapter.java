@@ -18,7 +18,7 @@ import com.nhom555.rentaladmin.util.TrangThai;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter danh sách phòng, kèm badge trạng thái và nút sửa/xóa. */
+/** Adapter danh sách phòng, kèm badge trạng thái và nút ảnh/sửa/xóa (chỉ CHU_TRO). */
 public class PhongAdapter extends RecyclerView.Adapter<PhongAdapter.VH> {
 
     public interface ThaoTac {
@@ -27,6 +27,9 @@ public class PhongAdapter extends RecyclerView.Adapter<PhongAdapter.VH> {
         void xoa(Phong phong);
 
         void chon(Phong phong);
+
+        /** Mở quản lý ảnh phòng (chỉ hiển thị với CHU_TRO). */
+        void anh(Phong phong);
     }
 
     private final List<Phong> duLieu = new ArrayList<>();
@@ -63,8 +66,10 @@ public class PhongAdapter extends RecyclerView.Adapter<PhongAdapter.VH> {
         GiaoDien.ganBadge(h.txtTrangThai, TrangThai.phong(p.trang_thai));
 
         int hien = laChuTro ? View.VISIBLE : View.GONE;
+        h.btnAnh.setVisibility(hien);
         h.btnSua.setVisibility(hien);
         h.btnXoa.setVisibility(hien);
+        h.btnAnh.setOnClickListener(v -> thaoTac.anh(p));
         h.btnSua.setOnClickListener(v -> thaoTac.sua(p));
         h.btnXoa.setOnClickListener(v -> thaoTac.xoa(p));
         h.itemView.setOnClickListener(v -> thaoTac.chon(p));
@@ -80,6 +85,7 @@ public class PhongAdapter extends RecyclerView.Adapter<PhongAdapter.VH> {
         final TextView txtKhu;
         final TextView txtThongTin;
         final TextView txtTrangThai;
+        final MaterialButton btnAnh;
         final MaterialButton btnSua;
         final MaterialButton btnXoa;
 
@@ -89,6 +95,7 @@ public class PhongAdapter extends RecyclerView.Adapter<PhongAdapter.VH> {
             txtKhu = v.findViewById(R.id.txt_khu);
             txtThongTin = v.findViewById(R.id.txt_thong_tin);
             txtTrangThai = v.findViewById(R.id.txt_trang_thai);
+            btnAnh = v.findViewById(R.id.btn_anh);
             btnSua = v.findViewById(R.id.btn_sua);
             btnXoa = v.findViewById(R.id.btn_xoa);
         }

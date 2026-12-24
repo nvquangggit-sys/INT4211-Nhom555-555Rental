@@ -47,6 +47,10 @@ public final class TrangThai {
                 return new HienThi("Hết hạn", R.color.warning, R.color.warning_bg);
             case "DA_HUY":
                 return new HienThi("Đã hủy", R.color.danger, R.color.danger_bg);
+            case "CHO_CHAM_DUT":
+                return new HienThi("Chờ chấm dứt", R.color.warning, R.color.warning_bg);
+            case "DA_CHAM_DUT":
+                return new HienThi("Đã chấm dứt", R.color.danger, R.color.danger_bg);
             default:
                 return new HienThi(ma, R.color.text_secondary, R.color.bg);
         }
@@ -95,8 +99,28 @@ public final class TrangThai {
                 return new HienThi("Chờ xác nhận", R.color.warning, R.color.warning_bg);
             case "DA_XAC_NHAN":
                 return new HienThi("Đã xác nhận", R.color.success, R.color.success_bg);
+            case "DA_XEM":
+                return new HienThi("Đã xem", R.color.brand_700, R.color.info_bg);
             case "TU_CHOI":
                 return new HienThi("Từ chối", R.color.danger, R.color.danger_bg);
+            default:
+                return new HienThi(ma, R.color.text_secondary, R.color.bg);
+        }
+    }
+
+    public static HienThi luuTru(String ma) {
+        if (ma == null) {
+            return new HienThi("Không rõ", R.color.text_secondary, R.color.bg);
+        }
+        switch (ma) {
+            case "CHO_DUYET":
+                return new HienThi("Chờ duyệt", R.color.warning, R.color.warning_bg);
+            case "DA_DUYET":
+                return new HienThi("Đã duyệt", R.color.success, R.color.success_bg);
+            case "TU_CHOI":
+                return new HienThi("Từ chối", R.color.danger, R.color.danger_bg);
+            case "DA_ROI":
+                return new HienThi("Đã rời", R.color.text_secondary, R.color.bg);
             default:
                 return new HienThi(ma, R.color.text_secondary, R.color.bg);
         }
@@ -164,7 +188,7 @@ public final class TrangThai {
     }
 
     public static String[] dsTrangThaiLich() {
-        return new String[]{"Tất cả", "Chờ xác nhận", "Đã xác nhận", "Từ chối"};
+        return new String[]{"Tất cả", "Chờ xác nhận", "Đã xác nhận", "Đã xem", "Từ chối"};
     }
 
     public static String maTrangThaiLich(String nhan) {
@@ -174,9 +198,130 @@ public final class TrangThai {
         if ("Đã xác nhận".equals(nhan)) {
             return "DA_XAC_NHAN";
         }
+        if ("Đã xem".equals(nhan)) {
+            return "DA_XEM";
+        }
         if ("Từ chối".equals(nhan)) {
             return "TU_CHOI";
         }
         return null;
+    }
+
+    public static String[] dsTrangThaiHopDong() {
+        return new String[]{"Tất cả", "Hiệu lực", "Hết hạn", "Đã hủy", "Chờ chấm dứt", "Đã chấm dứt"};
+    }
+
+    public static String maTrangThaiHopDong(String nhan) {
+        if ("Hiệu lực".equals(nhan)) {
+            return "HIEU_LUC";
+        }
+        if ("Hết hạn".equals(nhan)) {
+            return "HET_HAN";
+        }
+        if ("Đã hủy".equals(nhan)) {
+            return "DA_HUY";
+        }
+        if ("Chờ chấm dứt".equals(nhan)) {
+            return "CHO_CHAM_DUT";
+        }
+        if ("Đã chấm dứt".equals(nhan)) {
+            return "DA_CHAM_DUT";
+        }
+        return null;
+    }
+
+    public static String[] dsTrangThaiLuuTru() {
+        return new String[]{"Tất cả", "Chờ duyệt", "Đã duyệt", "Từ chối", "Đã rời"};
+    }
+
+    public static String maTrangThaiLuuTru(String nhan) {
+        if ("Chờ duyệt".equals(nhan)) {
+            return "CHO_DUYET";
+        }
+        if ("Đã duyệt".equals(nhan)) {
+            return "DA_DUYET";
+        }
+        if ("Từ chối".equals(nhan)) {
+            return "TU_CHOI";
+        }
+        if ("Đã rời".equals(nhan)) {
+            return "DA_ROI";
+        }
+        return null;
+    }
+
+    public static String[] dsHinhThucLuuTru() {
+        return new String[]{"Tất cả hình thức", "Hộ gia đình", "Ở ghép"};
+    }
+
+    public static String maHinhThucLuuTru(String nhan) {
+        if ("Hộ gia đình".equals(nhan)) {
+            return "GIA_DINH";
+        }
+        if ("Ở ghép".equals(nhan)) {
+            return "O_GHEP";
+        }
+        return null;
+    }
+
+    /** Nhãn loại thông báo để hiển thị trên danh sách. */
+    public static String loaiThongBao(String loai) {
+        if (loai == null) {
+            return "Khác";
+        }
+        switch (loai) {
+            case "LUU_TRU":
+                return "Lưu trú";
+            case "LICH_XEM":
+                return "Lịch xem";
+            case "THANH_TOAN":
+                return "Thanh toán";
+            case "SU_CO":
+                return "Sự cố";
+            case "HOP_DONG":
+                return "Hợp đồng";
+            default:
+                return loai;
+        }
+    }
+
+    public static HienThi thongBao(String loai) {
+        if (loai == null) {
+            return new HienThi("Khác", R.color.text_secondary, R.color.bg);
+        }
+        switch (loai) {
+            case "LUU_TRU":
+                return new HienThi("Lưu trú", R.color.brand_700, R.color.brand_50);
+            case "LICH_XEM":
+                return new HienThi("Lịch xem", R.color.brand_700, R.color.info_bg);
+            case "THANH_TOAN":
+                return new HienThi("Thanh toán", R.color.success, R.color.success_bg);
+            case "SU_CO":
+                return new HienThi("Sự cố", R.color.danger, R.color.danger_bg);
+            case "HOP_DONG":
+                return new HienThi("Hợp đồng", R.color.warning, R.color.warning_bg);
+            default:
+                return new HienThi(loai, R.color.text_secondary, R.color.bg);
+        }
+    }
+
+    /** Màn hình đích khi bấm vào thông báo (theo trường loai của backend). */
+    public static int manHinhTheoLoaiThongBao(String loai) {
+        if (loai == null) {
+            return R.id.nav_tong_quan;
+        }
+        switch (loai) {
+            case "LUU_TRU":
+                return R.id.nav_luu_tru;
+            case "LICH_XEM":
+                return R.id.nav_lich_xem;
+            case "SU_CO":
+                return R.id.nav_su_co;
+            case "HOP_DONG":
+                return R.id.nav_hop_dong;
+            case "THANH_TOAN":
+            default:
+                return R.id.nav_thanh_toan;
+        }
     }
 }

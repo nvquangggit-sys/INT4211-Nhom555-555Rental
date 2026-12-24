@@ -1,0 +1,42 @@
+# Log B6 - Kiem tra xu ly 401 khi upload anh phong (co lap bang middleware tam thoi)
+
+Thoi diem (local): 2026-12-24 01:02 - 01:05 | UTC: 2026-12-23T18:02Z - 18:05Z
+Nguoi thuc hien: Tran Phuoc Vinh (B - 231A290104)
+Thiet bi: emulator AVD Pixel_6 - Android 15 (API 35), 1080x2400 @420 dpi - KHONG phai dien thoai that
+APK: com.nhom555.rentaladmin versionName=1.1.0 versionCode=2 (ban release 23/12/2026, khong rebuild)
+Backend: local PGlite (backend main e0183c1, schema.sql + seed.sql), app tro http://10.0.2.2:3000/ - KHONG phai Render production
+
+## 1. Cach co lap 401 upload
+- Khoi dong lai backend local voi bien moi truong `FORCE_401_UPLOAD=1` (middleware nam ngoai repo, chi trong script test local `pglite-backend.js`),
+  cung `JWT_SECRET` mac dinh nhu lan chay truoc nen token dang nhap cua app (chutro) van con hop le voi cac API khac.
+- Middleware chi chan `POST /phong/:id/anh`: doc het body, cho 1,5 giay roi tra `401 {"message":"Phien dang nhap het han (test 401 upload)"}`.
+  Cac API khac (GET /phong/1, GET /thong-bao/khong-doc, ...) van tra 200 binh thuong de khong trigger 401 tu polling truoc.
+- Backend log xac nhan che do: `[local-555] API http://0.0.0.0:3000 ... | FORCE_401_UPLOAD=true`.
+
+## 2. Thao tac tren app (chutro@555rental.vn, dang dang nhap san tu truoc khi restart backend)
+- Mo Phong -> tim `101` -> mo dialog Anh phong 101: `1/8 ảnh`, nút `THÊM ẢNH (7)`, ghi chú `Ảnh được nén tự động trước khi tải lên (tối đa 8 ảnh/phòng).`
+  Anh: rel_53_phong_101_truoc_upload_401.png, rel_54_dialog_anh_truoc_upload_401.png
+- Bam `THÊM ẢNH (7)` -> Photo Picker -> chon 1 anh -> `Add (1)`.
+- Luc dang xu ly (anh rel_55_dang_tai_anh_bi_401.png):
+  - Nut doi thanh `Đang tải ảnh…` (mo, khong bam duoc), dialog khoa nut DOING.
+  - Dòng `Đang xử lý ảnh 1/1...`
+  - Log trong dialog: `Bắt đầu xử lý 1 ảnh (còn 7 chỗ trống).` / `Ảnh 1: nén 800x600 px, 18 KB (gốc 27 KB), JPEG 82%`
+- Sau khi backend tra 401:
+  - Backend log (lan 1): `2026-12-23T18:03:41.527Z [force-401-upload] POST /phong/1/anh -> 401` / `[req] POST /phong/1/anh -> 401 (1508ms)`
+  - Backend log (lan 2 sau khi dang nhap lai de thu lai): `2026-12-23T18:04:54.925Z [force-401-upload] POST /phong/1/anh -> 401` / `[req] POST /phong/1/anh -> 401 (1514ms)`
+  - App khong hien dialog ket qua upload; dong dialog va chuyen ngay ve man dang nhap (`LoginActivity`), token bi xoa qua `PhienDangNhap.hetHan`.
+  - Anh man dang nhap sau 401: rel_56_man_dang_nhap_sau_401.png
+  - Kiem tra cua so/task sau 401: `mCurrentFocus=Window{... com.nhom555.rentaladmin/com.nhom555.rentaladmin.ui.login.LoginActivity}`;
+    `topResumedActivity=ActivityRecord{... com.nhom555.rentaladmin/.ui.login.LoginActivity t145}`
+  - Logcat: `01:04:55.422 ActivityTaskManager: Displayed com.nhom555.rentaladmin/.ui.login.LoginActivity for user 0: +238ms`;
+    `01:04:59.025 NotificationService: Toast already killed. pkg=com.nhom555.rentaladmin token=...` (co Toast thong bao het phien hien tren man dang nhap).
+  - Ghi chu trung thuc: dong log `Ảnh 1: LỖI 401 ...` va `Phiên đăng nhập hết hạn, dừng tải ảnh.` trong dialog chi hien rat ngan truoc khi activity bi finish nen khong chup kip; minh chung gom anh dang tai (rel_55), backend log 401, anh man dang nhap (rel_56) va logcat/focus o tren.
+
+## 3. Kiem tra du lieu sau test 401
+- `GET /phong/1` -> 200, `anh_phong` van chi co 1 phan tu id=1 (anh dai dien seed, URL picsum), khong phat sinh ban ghi anh moi.
+- DB `SELECT count(*) FROM anh_phong WHERE phong_id=1` -> 1.
+- Khong co file upload moi trong `backend/uploads/phong` (so file truoc/sau khong doi).
+
+## 4. Ket luan
+- Nhanh 401 khi upload anh trong `AnhPhongDialog` (sua ngay 23/12/2026) da duoc kiem chung dong tren APK release v1.1.0: dung tai giua chung, khong hien ket qua thanh cong, khong gui tiep anh, xoa phien va quay ve man dang nhap.
+- Day la test co lap bang middleware tam thoi o backend local (khong sua backend, khong phai hanh vi cua production Render).

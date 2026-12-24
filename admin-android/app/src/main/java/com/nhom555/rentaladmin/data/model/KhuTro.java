@@ -9,6 +9,7 @@ public class KhuTro {
     public String ten;
     public String dia_chi;
     public String phuong_xa;
+    public String khu_vuc;
     public String tien_ich;
     public int chu_tro_id;
 

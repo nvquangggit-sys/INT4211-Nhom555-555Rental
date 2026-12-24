@@ -7,6 +7,9 @@ public class LichXemPhong {
     public int khach_id;
     public String thoi_gian;
     public String trang_thai;
+    /** Người đánh dấu đã xem (DA_XEM). */
+    public Integer nguoi_dan_id;
+    public String ghi_chu;
 
     // Trường join
     public String so_phong;
@@ -15,4 +18,5 @@ public class LichXemPhong {
     public String ten_khach;
     public String sdt_khach;
     public String email_khach;
+    public String ten_nguoi_dan;
 }

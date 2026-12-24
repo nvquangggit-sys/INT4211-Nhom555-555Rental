@@ -5,6 +5,8 @@ public class YeuCauTrangThai {
     public String trang_thai;
     /** Chỉ dùng khi gia hạn hợp đồng (PATCH /hop-dong/:id). */
     public String ket_thuc;
+    /** Ghi chú khi cập nhật lịch xem phòng (PATCH /lich-xem-phong/:id). */
+    public String ghi_chu;
 
     public YeuCauTrangThai() {
     }

@@ -1,7 +1,10 @@
 package com.nhom555.rentaladmin.data;
 
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+
+import com.nhom555.rentaladmin.util.AnhPhongCache;
 
 /**
  * Lưu token JWT và thông tin phiên đăng nhập bằng SharedPreferences.
@@ -46,6 +49,17 @@ public final class TokenStore {
                 .remove(KHOA_EMAIL)
                 .remove(KHOA_VAI_TRO)
                 .apply();
+        // Xóa cache ảnh phòng trong phiên và hủy thông báo cục bộ của tài khoản cũ.
+        AnhPhongCache.xoaTatCa();
+        try {
+            NotificationManager nm = (NotificationManager) context.getApplicationContext()
+                    .getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancelAll();
+            }
+        } catch (RuntimeException ignored) {
+            // bỏ qua
+        }
     }
 
     public static boolean daDangNhap(Context context) {

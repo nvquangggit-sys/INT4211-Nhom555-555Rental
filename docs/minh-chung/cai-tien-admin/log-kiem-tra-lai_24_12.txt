@@ -1,0 +1,67 @@
+# Log kiem tra lai sau rebase len origin/main e0183c1 - 24/12/2026
+
+Nguoi thuc hien: Tran Phuoc Vinh (B - 231A290104)
+Thoi diem (local): 2026-12-24 00:42 - 01:05 | UTC: 2026-12-23T17:42Z - 18:05Z
+Thiet bi: emulator AVD Pixel_6 - Android 15 (API 35), 1080x2400 @420 dpi - KHONG phai dien thoai that
+APK: com.nhom555.rentaladmin versionName=1.1.0 versionCode=2 (release 23/12/2026, 6.122.450 bytes, SHA-256 8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E - khong rebuild)
+Backend: local PGlite (backend main e0183c1, schema.sql + seed.sql), app tro http://10.0.2.2:3000/ - KHONG phai Render production
+Ghi chu: backend local chay trong RAM, moi lan restart lai tu fresh seed (xem cac moc restart ben duoi).
+
+## 1. B2 - Test lai anh phong theo GET /phong/:id tra anh_phong (backend main e0183c1)
+- Backend local PID 4528 khoi dong 17:42:37Z; tai khoan chutro dang nhap, man Phong loc 101 -> mo Anh phong 101: 1/8 anh (id 1 dai dien).
+- Upload 7 anh JPEG test (anh_test_1..7.jpg, 24841-28764 bytes) qua Photo Picker -> dialog log nen tung anh, backend nhan 7 lan POST /phong/1/anh 201; ket qua dialog "Đã tải lên 7/7 ảnh." (b2_07, b2_08), dialog hien 8/8 anh, nut "ĐÃ ĐỦ 8 ẢNH" disabled (b2_09).
+- Force-stop app (PID truoc 10635 -> rong -> mo lai PID 11484) roi mo lai Phong 101 -> Anh phong: dialog van hien 8/8 anh, nut "ĐÃ ĐỦ 8 ẢNH", ghi chu "Bấm ảnh để xem lớn"; backend chi nhan GET /phong/1 200 (khong upload lai). Cuon xuong thay Anh #4..#8 tu danh sach server (b2_10, b2_11, b2_12).
+- GET /phong/1 luc 17:48Z: anh_phong co 8 phan tu: id 1 (dai dien, thu_tu 1) + id 61-67 (anh phu, thu_tu 2-8).
+- Chi tiet + log backend: log-b2_8_anh_api_va_sau_khoi_dong_24_12.txt. Anh: b2_06..b2_12.
+- Production Render: thu read-only luc 17:47:24Z bi 429/Cloudflare, khong lay duoc du lieu (log-b2_production_429_24_12.txt); khong tao du lieu production.
+
+## 2. B7 - Khu tro va o khu_vuc
+- Danh sach Khu tro: 3 khu seed (Binh Thanh, Thu Duc, Go Vap), hien "Khu vực: Bình Thạnh", so phong, tien ich, tinh trang, bieu gia (rel_26_khu_tro_sau_rebase_24_12.png).
+- Mo dialog Sua khu tro Binh Thanh: co o ed_khu_vuc = "Bình Thạnh" (rel_27_dialog_sua_khu_tro_khu_vuc_sau_rebase.png). Huy khong luu.
+
+## 3. B7 - Lich xem phong
+- Danh sach lich xem hien day du ten khach, lien he, phong, gio hen, trang thai (rel_28_lich_xem_sau_rebase.png).
+- Sua lich Le Chau CHO_XAC_NHAN -> DA_XAC_NHAN thanh cong (dialog chon "Đã xác nhận lịch hẹn").
+- Mo lich Nguyen An (id 1, phong 16, khach_id 3, DA_XAC_NHAN): chon "Khách đã đến xem phòng (Đã xem)", nhap ghi chu ASCII "Khach da xem phong 116, dong gia." -> Luu (rel_29_dialog_lich_xem_da_xem_ghi_chu_sau_rebase.png, rel_30_lich_xem_da_xem_ghi_chu_sau_rebase.png).
+- DB: lich_xem_phong id 1: trang_thai=DA_XEM, ghi_chu='Khach da xem phong 116, dong gia.', nguoi_dan_id=1, khach_id=3, phong_id=16. UI badge "Đã xem", "Người đánh dấu: Nguyễn Văn Chủ", dong ghi chu.
+
+## 4. B7 - Luu tru (CHU_TRO, tren backend PID 4528)
+- Duyet Tran Binh (id 4, O_GHEP, phong 102): CHO_DUYET -> DA_DUYET (rel_32_duyet_o_ghep_sau_rebase.png).
+- Bam NGUNG LUU TRU -> xac nhan -> Tran Binh id 4: DA_ROI (rel_33_sau_ngung_luu_tru_sau_rebase.png).
+- Tu choi Le Minh (id 5, dai dien ho gia dinh phong 103) voi ly do "Anh CCCD bi mo, vui long gui lai ro hon.", tich "Từ chối cả nhóm cùng hộ gia đình" -> ca Le Minh (id 5) va Pham Lan (id 6) chuyen TU_CHOI, luu ly_do_tu_choi (rel_34_tu_choi_ca_nhom_gia_dinh_sau_rebase.png, rel_35_sau_tu_choi_ca_nhom_gia_dinh_sau_rebase.png).
+- (Backend duoc restart fresh seed sau muc 7 ben duoi, nen du lieu luu tru o muc nay chi con trong log/anh.)
+
+## 5. B7 - Polling thong bao foreground + danh sach + doc tat ca
+- App foreground o MainActivity (Tong quan), user 1 co 0 chua doc. Chen thong bao id 5 (SU_CO, "B7 polling sau rebase 24/12") luc 17:53:48.909Z.
+- Phat hien notification tren shade sau 8.1 giay (chu ky polling 15 giay); badge toolbar = 1 (rel_36, rel_37, rel_38).
+- Mo man Thong bao: "1 thông báo chưa đọc", item "Sự cố / 00:53 24/12/2026 / B7 polling sau rebase 24/12 / Chưa đọc · bấm để xem" (rel_39_danh_sach_thong_bao_sau_rebase.png).
+- Bam "ĐỌC TẤT CẢ": backend log PATCH /thong-bao/doc-tat-ca -> 200 (17:56:28.200Z); UI "Tất cả thông báo đã đọc", item "Đã đọc" (rel_40_sau_doc_tat_ca_sau_rebase.png); DB id 5 da_doc=true, doc_luc=2026-12-23 17:56:28; quay lai Tong quan het badge (rel_41_tong_quan_badge_0_sau_doc_tat_ca.png).
+- Chi tiet: log-b7_polling_thong_bao_24_12.txt.
+
+## 6. B7 - Hop dong bao cham dut & ban giao (fresh seed, backend restart luc 17:57:22Z)
+- Mo Hop dong: id 45 (Phong 115 - Khu tro 555 Go Vap, Do Tuan) HIEU_LUC, con 39 ngay (rel_42_hop_dong_fresh_seed_sau_rebase.png).
+- Bam BAO CHAM DUT: dialog goi y ngay toi thieu 31/12/2026, mac dinh 2027-01-23; nhap ly do "Chuyen cong tac tinh khac." -> GUI BAO CHAM DUT (rel_43_dialog_bao_cham_dut_sau_rebase.png, rel_43b_sau_bao_cham_dut_sau_rebase.png).
+- DB id 45: CHO_CHAM_DUT, ngay_mong_ket_thuc=2027-01-23, ly_do_cham_dut='Chuyen cong tac tinh khac.', da_ban_giao=false. UI badge "Chờ chấm dứt", "Mong kết thúc: 23/01/2027 (còn 31 ngày)".
+- Fixture SQL: UPDATE hop_dong SET ngay_mong_ket_thuc = CURRENT_DATE WHERE id=45 (CURRENT_DATE tren server = 2026-12-23 UTC); mo lai Hop dong: "Mong kết thúc: 23/12/2026 (đã đến ngày bàn giao)", nut BAN GIAO PHONG bat (rel_44_hop_dong_den_ngay_ban_giao_sau_rebase.png).
+- Bam BAN GIAO PHONG -> dialog xac nhan (rel_45_xac_nhan_ban_giao_sau_rebase.png) -> BAN GIAO (rel_46_sau_ban_giao_da_cham_dut_sau_rebase.png).
+- DB: hop_dong id 45 DA_CHAM_DUT, da_ban_giao=true, ban_giao_boi=1, ban_giao_luc=2026-12-23 17:59:00 (local 00:59 24/12); phong 55 (Phong 115) trang_thai=TRONG; thong_bao id 1,2 (nguoi_nhan_id=47, loai HOP_DONG) "Thông báo chấm dứt hợp đồng" & "Đã bàn giao phòng". Tong quan sau do: 60 phong / 44 da thue / 10 trong.
+
+## 7. B7 - QUAN_LY: drawer, duyet luu tru, thong bao cho CHU_TRO, quyen anh 403
+- Dang xuat chutro -> man dang nhap (cung co).
+- Dang nhap quanly@555rental.vn: man mac dinh "Ghi chỉ số điện nước" (rel_47_quanly_man_mac_dinh_sau_rebase.png).
+- Mo drawer: dung 6 muc "Lưu trú | Ghi chỉ số điện nước | Sự cố | Lịch xem phòng | Địa chỉ API | Đăng xuất"; KHONG co muc "Phòng" (rel_48_quanly_drawer_6_muc_sau_rebase.png).
+- Vao Luu tru (rel_49_quanly_luu_tru_sau_rebase.png): duyet Tran Binh (id 4, O_GHEP, phong 102) -> DB id 4 DA_DUYET, nguoi_duyet_id=2 (Tran Thi Quan Ly), duyet_luc=2026-12-23 18:00:55; sinh thong_bao id 3 (user 4) va id 4 (user 1, CHU_TRO) loai LUU_TRU "Đã duyệt khai báo lưu trú" (rel_50_quanly_duyet_tran_binh_sau_rebase.png).
+- Dang xuat quanly -> dang nhap lai chutro: Tong quan badge 1 (rel_51_chutro_tong_quan_badge_sau_quanly_duyet.png); man Thong bao "1 thông báo chưa đọc", item "Lưu trú / 01:00 24/12/2026 / Đã duyệt khai báo lưu trú / Khai báo lưu trú cho Trần Bình tại phòng 102 (Khu trọ 555 Bình Thạnh) đã được duyệt." (rel_52_chutro_thong_bao_quanly_duyet_sau_rebase.png).
+- Goi API bang token QUAN_LY: POST /phong/1/anh -> 403, PATCH /phong/1/anh/1/dai-dien -> 403, DELETE /phong/1/anh/1 -> 403 voi {"loi":"Không có quyền thực hiện chức năng này"}; DB phong 1 van 1 anh id 1 dai dien; so file backend/uploads/phong truoc/sau 23 -> 23. Chi tiet: log-quanly-403-anh_24_12.txt.
+
+## 8. B6 - 401 khi upload anh (co lap, backend FORCE_401_UPLOAD=1, restart fresh luc 18:02:47Z)
+- Backend restart voi FORCE_401_UPLOAD=1 cung JWT_SECRET; middleware chi tra 401 sau 1.5s cho POST /phong/:id/anh; token cu van hop le voi API khac.
+- App (chutro dang nhap) mo Phong 101 -> Anh phong (1/8 anh) -> THEM ANH -> chon 1 anh -> Add (1): dialog hien "Đang tải ảnh…", "Đang xử lý ảnh 1/1...", log nen "Ảnh 1: nén 800x600 px, 18 KB (gốc 27 KB), JPEG 82%" (rel_53, rel_54, rel_55).
+- Backend log: 18:03:41.527Z [force-401-upload] POST /phong/1/anh -> 401 (1508ms); thu lai lan 2 luc 18:04:54.925Z -> 401 (1514ms).
+- App khong hien ket qua upload, chuyen ngay ve LoginActivity (rel_56_man_dang_nhap_sau_401.png); focus/topResumedActivity=LoginActivity; logcat ActivityTaskManager Displayed LoginActivity + NotificationService Toast killed (co Toast het phien). DB phong 1 van 1 anh id 1.
+- Chi tiet: log-b6_401_upload_24_12.txt.
+
+## 9. Gioi han con lai (ghi trung thuc)
+- Khong co system image/AVD API 34 tren may: chi co Android 15 (API 35) -> khong the test B3 tren API 34; can nhom chot chap nhan dinh chinh API 35 hoac bo sung sau.
+- Chua quay video demo B5 (co the dung anh lam minh chung, nhom chot neu can video).
+- Production Render bi 429/Cloudflare khi goi read-only tu may nay luc 17:47:24Z; khong test truc tiep production, khong tao du lieu production.

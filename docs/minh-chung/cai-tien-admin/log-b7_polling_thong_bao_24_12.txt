@@ -1,0 +1,51 @@
+# Log B7 - Polling thong bao foreground + danh sach/doc tat ca sau rebase
+
+Thoi diem bat dau (local): 2026-12-24 00:53:48 | UTC: 2026-12-23T17:53:48Z
+Nguoi thuc hien: Tran Phuoc Vinh (B - 231A290104)
+Thiet bi: emulator AVD Pixel_6 - Android 15 (API 35), 1080x2400 @420 dpi - KHONG phai dien thoai that
+APK: com.nhom555.rentaladmin versionName=1.1.0 versionCode=2
+Backend: local PGlite (backend main e0183c1, schema.sql + seed.sql), app tro http://10.0.2.2:3000/ - KHONG phai Render production
+Activity foreground: topResumedActivity=ActivityRecord{... com.nhom555.rentaladmin/.ui.main.MainActivity t145}
+
+## 1. Chen thong bao test khi app dang mo foreground
+So thong bao chua doc cua user 1 truoc khi chen: 0
+Bat dau chen thong bao test luc (local): 2026-12-24 00:53:48.906 | UTC: 2026-12-23T17:53:48.909Z
+Ket qua chen DB (id=5): {"id":5,"nguoi_nhan_id":1,"loai":"SU_CO","tieu_de":"B7 polling sau rebase 24/12","da_doc":false,"tao_luc":"2026-12-23 17:53:48"}
+Backend log:
+  2026-12-23T17:53:48.915Z [req] POST /__test/sql -> 200 (1ms)
+  2026-12-23T17:53:56.191Z [req] GET /thong-bao/khong-doc -> 200 (3ms)
+  2026-12-23T17:54:12.106Z [req] GET /thong-bao/khong-doc -> 200 (2ms)
+
+## 2. Ket qua polling
+Phat hien notification 'B7 polling sau rebase 24/12' trong `adb shell dumpsys notification --noredact` sau: 8.1 giay
+(Chu ky polling 15 giay nen thong bao duoc nhan o lan poll ke tiep; <= 20 giay: True)
+Anh: rel_36_tong_quan_truoc_polling_sau_rebase.png, rel_37_shade_thong_bao_polling_sau_rebase.png, rel_38_tong_quan_badge_sau_polling_sau_rebase.png
+Badge tren toolbar hien thi so 1 (txt_badge_thong_bao=1).
+
+## 3. Mo danh sach Thong bao (sau khi dong shade)
+Backend log:
+  2026-12-23T17:56:16.081Z [req] GET /thong-bao?limit=100 -> 200 (4ms)
+  2026-12-23T17:56:16.085Z [req] GET /thong-bao/khong-doc -> 200 (7ms)
+UI man Thong bao:
+  Tieu de: Thông báo
+  Tom tat: 1 thông báo chưa đọc
+  Nut: ĐỌC TẤT CẢ
+  Item: loai="Sự cố" | thoi_gian="00:53 24/12/2026" | tieu_de="B7 polling sau rebase 24/12" | noi_dung="Thong bao chen khi app dang mo foreground, kiem tra polling." | trang_thai="Chưa đọc · bấm để xem"
+Anh: rel_39_danh_sach_thong_bao_sau_rebase.png
+
+## 4. Bam "DOC TAT CA"
+Backend log:
+  2026-12-23T17:56:28.200Z [req] PATCH /thong-bao/doc-tat-ca -> 200 (2ms)
+UI sau khi bam:
+  Tom tat: Tất cả thông báo đã đọc
+  Item: trang_thai="Đã đọc"
+DB sau khi bam:
+  {"id":5,"nguoi_nhan_id":1,"tieu_de":"B7 polling sau rebase 24/12","da_doc":true,"doc_luc":"2026-12-23 17:56:28"}
+Anh: rel_40_sau_doc_tat_ca_sau_rebase.png
+
+## 5. Quay lai Tong quan
+Nut chuong khong con badge (khong con node txt_badge_thong_bao).
+DB: SELECT count(*) FROM thong_bao WHERE nguoi_nhan_id=1 AND da_doc=false -> 0
+Anh: rel_41_tong_quan_badge_0_sau_doc_tat_ca.png
+
+Ket thuc (local): 2026-12-24 00:56:35

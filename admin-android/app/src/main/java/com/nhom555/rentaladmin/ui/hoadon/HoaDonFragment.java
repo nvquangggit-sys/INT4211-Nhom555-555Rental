@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -231,10 +232,12 @@ public class HoaDonFragment extends Fragment {
         Spinner spKhuDialog = v.findViewById(R.id.sp_khu);
         TextInputLayout oThang = v.findViewById(R.id.o_thang);
         EditText edThangDialog = v.findViewById(R.id.ed_thang);
+        TextView txtLoi = v.findViewById(R.id.txt_loi);
 
-        String[] ten = new String[dsKhu.size()];
-        for (int i = 0; i < dsKhu.size(); i++) {
-            ten[i] = dsKhu.get(i).ten;
+        final List<KhuTro> dsKhuDialog = new ArrayList<>(dsKhu);
+        String[] ten = new String[dsKhuDialog.size()];
+        for (int i = 0; i < dsKhuDialog.size(); i++) {
+            ten[i] = dsKhuDialog.get(i).ten;
         }
         spKhuDialog.setAdapter(mau(ten));
         edThangDialog.setText(edThang.getText() == null ? DinhDang.thangNay() : edThang.getText().toString());
@@ -247,13 +250,21 @@ public class HoaDonFragment extends Fragment {
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(x -> {
+                    oThang.setError(null);
+                    txtLoi.setVisibility(View.GONE);
                     String thang = edThangDialog.getText() == null
                             ? "" : edThangDialog.getText().toString().trim();
                     if (!thang.matches("\\d{4}-(0[1-9]|1[0-2])")) {
                         oThang.setError("Tháng phải có dạng YYYY-MM");
                         return;
                     }
-                    KhuTro khu = dsKhu.get(spKhuDialog.getSelectedItemPosition());
+                    int vtKhu = spKhuDialog.getSelectedItemPosition();
+                    if (vtKhu < 0 || vtKhu >= dsKhuDialog.size()) {
+                        txtLoi.setText("Vui lòng chọn khu trọ.");
+                        txtLoi.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    KhuTro khu = dsKhuDialog.get(vtKhu);
                     dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);
                     ApiClient.get(requireContext()).phatHanhHoaDon(thang, khu.id)
                             .enqueue(new ApiCallback<KetQuaPhatHanh>(this) {
@@ -266,13 +277,42 @@ public class HoaDonFragment extends Fragment {
 
                                 @Override
                                 public void khiLoi(String thongDiep, int maHttp) {
+                                    khiLoi(thongDiep, maHttp, null);
+                                }
+
+                                @Override
+                                public void khiLoi(String thongDiep, int maHttp, String truong) {
                                     dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
                                             .setEnabled(true);
-                                    oThang.setError(thongDiep);
+                                    if (!ganLoiPhatHanh(truong, thongDiep, oThang)) {
+                                        txtLoi.setText(thongDiep);
+                                        txtLoi.setVisibility(View.VISIBLE);
+                                    }
+                                }
+
+                                @Override
+                                public void khiMatKetNoi(String thongDiep) {
+                                    dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                                            .setEnabled(true);
+                                    txtLoi.setText(thongDiep);
+                                    txtLoi.setVisibility(View.VISIBLE);
                                 }
                             });
                 }));
         dialog.show();
+    }
+
+    /** Chỉ gắn lỗi vào ô tháng khi backend báo lỗi tham số tháng; còn lại hiện ở txtLoi. */
+    private static boolean ganLoiPhatHanh(String truong, String thongDiep, TextInputLayout oThang) {
+        String t = truong == null ? "" : truong.trim().toLowerCase(java.util.Locale.ROOT)
+                .replace("_", "").replace("-", "").replace(" ", "");
+        String msg = thongDiep == null ? "" : thongDiep.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("thang") || msg.startsWith("thiếu hoặc sai tham số thang")
+                || msg.startsWith("tháng")) {
+            oThang.setError(thongDiep);
+            return true;
+        }
+        return false;
     }
 
     private void hienKetQuaPhatHanh(KetQuaPhatHanh kq) {

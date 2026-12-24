@@ -54,6 +54,21 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/txt_khu_vuc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_badge"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:text="Khu vực: Quận 7"
+            android:textColor="@color/brand_700"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/txt_tien_ich"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

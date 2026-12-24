@@ -1,0 +1,96 @@
+# Log rà soát lần cuối + build lại release v1.1.0 + smoke + kiểm tra lại sau sửa (23/12/2026)
+
+Ngày: 23/12/2026 (giờ máy tính/emulator, +07).
+Người thực hiện: Trần Phước Vinh (B – 231A290104).
+Thiết bị: emulator AVD Pixel_6 – Android 15 (API 35) (`ro.build.version.release=15`, `ro.build.version.sdk=35`,
+`ro.product.model=sdk_gphone64_x86_64`, 1080×2400 @420 dpi) – **không phải điện thoại thật**.
+Backend: backend local PGlite chạy RAM (`pglite-backend.js` ngoài repo, schema + seed từ `backend/schema.sql` + `backend/seed.sql`),
+app trỏ `http://10.0.2.2:3000/` – **không phải Render production**; dữ liệu test mất khi tiến trình node dừng.
+Lưu ý: các ảnh `rel_01`–`rel_06`, `rel_08`–`rel_17` được chụp trên bản release build 22/12/2026; các ảnh `rel_18`–`rel_25`
+và log này thuộc lần build lại + rà soát ngày 23/12/2026.
+
+## 1. Build lại debug + release v1.1.0 (23/12/2026 00:44)
+
+- Lệnh: `.\gradlew.bat assembleDebug assembleRelease --console=plain` (JAVA_HOME = JBR của Android Studio), kết quả `BUILD SUCCESSFUL`.
+- APK release: `admin-android/releases/555Rental-Admin-v1.1.0.apk`
+  - Kích thước: 6.122.450 bytes
+  - SHA-256: `8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E`
+  - `aapt2 dump badging`: package `com.nhom555.rentaladmin`, versionCode=2, versionName=1.1.0, minSdk=24, targetSdk=37
+  - `apksigner verify --verbose --print-certs`: Verifies; APK Signature Scheme v2 = true; 1 signer
+    `CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN`;
+    SHA-256 chứng thư `50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c` (giống bản 22/12 và v1.0.0);
+    SHA-1 `8d3414fa443e711a0a176a12269f8a8b9f5fa431`; MD5 `b51d7405818f066beed8d1ed033fa71f`.
+- Kiểm tra tĩnh sau sửa: 0 `R.id` thiếu, 0 XML lỗi; không thêm log debug/TODO mới.
+
+## 2. Cài APK release build 23/12 lên emulator
+
+- Gỡ bản debug (`adb uninstall com.nhom555.rentaladmin`), cài `releases/555Rental-Admin-v1.1.0.apk` (`adb install`).
+- `dumpsys package com.nhom555.rentaladmin`:
+  - versionCode=2 minSdk=24 targetSdk=37; versionName=1.1.0
+  - lastUpdateTime=2026-12-23 00:58:49; firstInstallTime=2026-12-23 00:58:49
+  - signatures=PackageSignatures{a16d930 version:2, signatures:[5fb0c465], past signatures:[]}
+- Sau khi cài: đổi API về `http://10.0.2.2:3000/`, đăng nhập `chutro@555rental.vn` / `123456`, cấp quyền thông báo.
+- Smoke các màn trên bản release (không trắng màn hình, không văng; `adb logcat -d -b crash` không có FATAL EXCEPTION của app):
+
+| Màn / thao tác | Kết quả quan sát | Ảnh |
+|---|---|---|
+| Màn đăng nhập | Hiện đủ form, API `http://10.0.2.2:3000/` | `rel_18_dang_nhap_release_23_12.png` |
+| Tổng quan `chutro` | 60 phòng / 45 đã thuê / 9 trống / 6 đang sửa; 3 sự cố mới / 4 đang xử lý | `rel_19_tong_quan_release_23_12.png` |
+| Khu trọ | Danh sách 3 khu trọ seed (Bình Thạnh, Thủ Đức, Gò Vấp) | `rel_20_khu_tro_release_23_12.png` |
+| Phòng – tìm `101` + Enter | Lọc đúng Phòng 101 (Khu trọ 555 Bình Thạnh) và Phòng 101 (Khu trọ 555 Thủ Đức) | `rel_21_phong_loc_101_release_23_12.png` |
+| Ảnh phòng 101 | `1/8 ảnh`, nút `THÊM ẢNH (7)`, ghi chú backend chưa trả danh sách ảnh đầy đủ | `rel_22_anh_phong_101_release_23_12.png` |
+| Hợp đồng | Danh sách hợp đồng seed, Phòng 115 “Hiệu lực” | `rel_23_hop_dong_release_23_12.png` |
+| Lưu trú | Danh sách seed (Phạm Lan, Lê Minh chờ duyệt; Trần Bình chờ duyệt) | `rel_24_luu_tru_release_23_12.png` |
+| Thông báo | “Tất cả thông báo đã đọc” / “Chưa có thông báo nào.” (dữ liệu fresh seed, chưa phát sinh thông báo) | `rel_25_thong_bao_release_23_12.png` |
+
+## 3. Kiểm tra lại sau khi sửa sạn code (trên bản debug build 23/12/2026)
+
+### 3.1. B3 – Khu trọ, lỗi backend 400 theo trường
+- Mở Khu trọ → `+` Thêm khu trọ; nhập tên 101 ký tự `A`, địa chỉ `123 Duong Test`, phường/xã `Phuong Test`, khu vực `Quan Test`;
+  các ô biểu giá để mặc định; bấm LƯU.
+- Backend trả `400` “Tên khu trọ tối đa 100 ký tự”.
+- UI: **chỉ ô `ed_ten` (`o_ten`) viền đỏ + dòng lỗi** “Tên khu trọ tối đa 100 ký tự”; các ô còn lại bình thường
+  (ảnh `b3_07_backend_400_ten_qua_dai.png` đã chụp lại, thay bản cũ).
+- Mở dialog Biểu giá của khu Bình Thạnh: chỉ còn 4 ô giá (Điện 3800, Nước 18000, Rác 30000, Xe 100000), không lộ ô tiện ích.
+
+### 3.2. B4/B5 – Nén + tải ảnh sau khi sửa `NenAnh` (đọc kích thước trước khi recycle)
+- Seed phòng 101 Bình Thạnh (id 1) có sẵn ảnh đại diện id 1 (dialog hiện `1/8 ảnh`).
+- Push 2 ảnh vào `/sdcard/Pictures/555Test/` (JPG 136 KB, PNG 323 KB), mở Photo Picker, chọn 2 ảnh, bấm Add.
+- Log trong dialog:
+  - `Bắt đầu xử lý 2 ảnh (còn 7 chỗ trống).`
+  - `Ảnh 1: nén 1067x1600 px, 37 KB (gốc 76 KB), JPEG 82%` → `Ảnh 1: tải lên thành công (id=61, ảnh phụ, tổng 2/8)`
+  - `Ảnh 2: nén 1600x1200 px, 38 KB (gốc 133 KB), JPEG 82%` → `Ảnh 2: tải lên thành công (id=62, ảnh phụ, tổng 3/8)`
+  - `Hoàn tất: 2/2 ảnh tải lên thành công`; hộp thoại “Kết quả tải ảnh: Đã tải lên 2/2 ảnh.”
+- Sau khi đóng hộp thoại kết quả: dialog hiện `3/8 ảnh`, nút `THÊM ẢNH (5)`; DB `anh_phong` có id 61, 62 (`phong_id=1`, `la_dai_dien=false`).
+- Ảnh minh chứng: `b4_14_kiem_tra_lai_tai_2_anh_23_12.png`, `b4_15_kiem_tra_lai_ket_qua_23_12.png`.
+- Ghi chú trung thực: đã chụp thêm ảnh ngay sau khi bấm Add nhưng do backend local tải quá nhanh nên ảnh chụp được đã ở trạng thái hoàn tất;
+  không dùng ảnh đó làm minh chứng “đang tải”. Trạng thái tải lần lượt/tiến độ từng ảnh được chứng minh bằng dòng log trong dialog
+  (ảnh `b4_14`/`b4_15` và các ảnh `b4_05`/`b4_06` đã có).
+
+### 3.3. B7 – Đọc tất cả sau khi sửa đếm chưa đọc theo server
+- Sau B2, đăng nhập `chutro` thấy 1 thông báo chưa đọc (id 2); mở Thông báo bấm `ĐỌC TẤT CẢ`.
+- UI: snackbar “Đã đánh dấu đọc tất cả (1 thông báo)”; tiêu đề “Tất cả thông báo đã đọc”; thẻ chuyển “Đã đọc”
+  (ảnh `b7_11_kiem_tra_lai_doc_tat_ca_23_12.png`).
+- DB: `thong_bao` id 2 → `da_doc=true`, `doc_luc=2026-12-22T17:51:19.522Z` (= 00:51:19 23/12 +07).
+- Quay lại Tổng quan: badge thông báo không còn.
+
+### 3.4. B10 – Đến ngày bàn giao sau khi sửa ưu tiên `so_ngay_toi_mong_ket_thuc`
+- Fixture SQL: `UPDATE hop_dong SET trang_thai='CHO_CHAM_DUT', ngay_mong_ket_thuc=CURRENT_DATE WHERE id=45`
+  (id 45 = Phòng 115, Khu trọ 555 Gò Vấp; `CURRENT_DATE` trên DB local = 22/12/2026 UTC).
+- Mở Hợp đồng, kéo làm mới: thẻ hiện “Mong kết thúc: 22/12/2026 (đã đến ngày bàn giao)”, nút `BÀN GIAO PHÒNG`
+  `enabled=true` (ảnh `b10_13_kiem_tra_lai_den_ngay_23_12.png`).
+- Đổi fixture `ngay_mong_ket_thuc = CURRENT_DATE + 10`: thẻ hiện “Mong kết thúc: 01/01/2027 (còn 10 ngày)”, nút `enabled=false`.
+- Đặt lại `CURRENT_DATE`, bấm `BÀN GIAO PHÒNG` → xác nhận `BÀN GIAO`:
+  - `hop_dong` id 45: `trang_thai='DA_CHAM_DUT'`, `da_ban_giao=true`, `ban_giao_luc='2026-12-22T17:54:45.227Z'`, `ban_giao_boi=1`
+  - `phong` id 55 (Phòng 115): `trang_thai='TRONG'`
+  - `thong_bao` id 3: user 47 (Đỗ Tuấn), `loai='HOP_DONG'`, tiêu đề “Đã bàn giao phòng”,
+    nội dung “Phòng 115 (Khu trọ 555 Gò Vấp) đã được bàn giao. Hợp đồng thuê chính thức chấm dứt.”
+
+### 3.5. Xử lý 401 (ghi nhận trung thực)
+- Đã thử đổi `JWT_SECRET` của backend local để token cũ không còn hợp lệ: polling nền phát hiện 401, xóa token và đưa app về màn đăng nhập.
+- Nhánh 401 riêng trong `AnhPhongDialog` (dừng tải ảnh giữa chừng, gọi `PhienDangNhap.hetHan`) đã bổ sung và biên dịch thành công,
+  nhưng **chưa có minh chứng động cô lập** vì polling nền cũng đăng xuất ngay khi token hết hạn; ghi rõ là giới hạn kiểm thử.
+
+## 4. Ghi chú
+- Sau các thao tác trên, backend local được khởi động lại (dữ liệu fresh seed) và cài lại APK release build 23/12 để chụp `rel_18`–`rel_25`.
+- Không sửa backend, không commit keystore/keystore.properties, không đụng báo cáo A15.

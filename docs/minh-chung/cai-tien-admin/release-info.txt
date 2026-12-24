@@ -1,0 +1,69 @@
+# Thong tin kiem chung APK release 555Rental Admin v1.1.0 (chup 22/12/2026, build lai 23/12/2026 va 24/12/2026)
+
+## Thiet bi/emulator
+adb devices: emulator-5554	device
+ro.product.model=sdk_gphone64_x86_64
+ro.build.version.release=15
+ro.build.version.sdk=35
+ro.product.cpu.abi=x86_64
+wm size: Physical size: 1080x2400
+wm density: Physical density: 420
+
+## File APK trong admin-android/releases/
+555Rental-Admin-v1.0.0.apk | 6068453 bytes | SHA-256 3E679685988D1D464FBE55DFF9777119DABE53A6EED3C6FBED3C827EB1E0E11B
+555Rental-Admin-v1.1.0.apk (ban build 22/12/2026, da duoc thay the) | 6121494 bytes | SHA-256 A33738C4C37BC6FB73CFED441A4AA7D2E87B39F9DCAF9C25DBDA52B1D6F3A465
+555Rental-Admin-v1.1.0.apk (ban build lai 23/12/2026, da duoc thay the) | 6122450 bytes | SHA-256 8A239FAB83E3CA7C37BEA2148770FBA13D1F99E847930E09D83E13FAE9EE198E
+555Rental-Admin-v1.1.0.apk (ban hien tai trong repo, build lai 24/12/2026 sau ra soat/sua san dot 2) | 6125502 bytes | SHA-256 3D18659C7B8B5005B9BB068F915E47BAAE882D5736D2CBB685B32911D05DBD13
+
+## apksigner verify --print-certs 555Rental-Admin-v1.1.0.apk (ban 24/12/2026; cac ban truoc cung chung thu nay)
+Signer #1 certificate DN: CN=Nhom 555, OU=INT4211, O=VHU, L=TP.HCM, C=VN
+Signer #1 certificate SHA-256 digest: 50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c
+Signer #1 certificate SHA-1 digest: 8d3414fa443e711a0a176a12269f8a8b9f5fa431
+Signer #1 certificate MD5 digest: b51d7405818f066beed8d1ed033fa71f
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Number of signers: 1
+
+## apksigner verify --print-certs 555Rental-Admin-v1.0.0.apk (doi chieu cung khoa)
+Signer #1 certificate SHA-256 digest: 50a8f12dd72f1d3f111bb4749f78ad89109f8b3bfed1e3fb8a257068c4a98f3c
+
+## aapt2 dump badging 555Rental-Admin-v1.1.0.apk (ban 24/12/2026)
+package: name='com.nhom555.rentaladmin' versionCode='2' versionName='1.1.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'24'
+targetSdkVersion:'37'
+
+## dumpsys package com.nhom555.rentaladmin tren emulator sau khi cai release ban 22/12/2026
+versionCode=2 minSdk=24 targetSdk=37
+versionName=1.1.0
+lastUpdateTime=2026-12-22 22:46:56
+signatures=PackageSignatures{54cb3f9 version:2, signatures:[5fb0c465], past signatures:[]}
+
+## dumpsys package com.nhom555.rentaladmin tren emulator sau khi go debug + cai release ban 23/12/2026
+versionCode=2 minSdk=24 targetSdk=37
+versionName=1.1.0
+lastUpdateTime=2026-12-23 00:58:49
+firstInstallTime=2026-12-23 00:58:49
+signatures=PackageSignatures{a16d930 version:2, signatures:[5fb0c465], past signatures:[]}
+
+## dumpsys package com.nhom555.rentaladmin tren emulator sau khi cai de release ban 24/12/2026 (adb install -r)
+versionCode=2 minSdk=24 targetSdk=37
+versionName=1.1.0
+lastUpdateTime=2026-12-24 02:38:18
+
+## Ghi chu lich su build
+- Ban 22/12/2026: build lan dau v1.1.0 (6.121.494 bytes, SHA-256 A33738C4...A465); anh rel_01-rel_06, rel_08-rel_17
+  chup tren ban nay.
+- Ban 23/12/2026: build lai sau khi sua san code (6.122.450 bytes, SHA-256 8A239FAB...198E; da thay file
+  555Rental-Admin-v1.1.0.apk trong releases/); giu nguyen versionCode=2, versionName=1.1.0 va chung thu ky;
+  anh rel_18-rel_25 chup tren ban nay.
+- Ban 24/12/2026: build lai lan 3 sau ra soat/sua san dot 2 (15 file code/layout trong admin-android/app/src/main:
+  AnhPhongDialog, PhongFragment, HopDongFragment, KhuTroFragment, HoaDonFragment, LichXemFragment, LuuTruFragment,
+  AnhPhongCache + 7 layout dialog_*), cung versionCode=2, versionName=1.1.0, cung chung thu ky; BUILD SUCCESSFUL.
+  File hien tai 555Rental-Admin-v1.1.0.apk: 6.125.502 bytes, SHA-256 3D18659C...DBD13, mtime 2026-12-24 02:38:19
+  (cai lai luc 02:38:19, lastUpdateTime=2026-12-24 02:38:18). Anh rs24_* (20 anh) va 2 log moi chup tren ban nay.
+  Lich su build trong dot 24/12 (cung keystore Admin):
+    - Ban trung gian 1 (sau cac sua ban dau): 6.125.110 bytes, SHA-256 0A1955F1... (khong dung lam minh chung)
+    - Ban trung gian 2 (them TextView txt_loi inline trong 4 dialog): 6.125.482 bytes,
+      SHA-256 3DA0C9621CD47EA61A8A83ACDAB28E4DABAFA96FB9254877693DB1DCEF545906 (khong dung lam minh chung)
+    - Ban cuoi (them AnhPhongDialog.dong() + PhongFragment.onDestroyView()): 6.125.502 bytes, SHA-256 3D18659C...DBD13
