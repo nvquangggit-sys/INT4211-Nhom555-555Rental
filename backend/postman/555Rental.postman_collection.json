@@ -338,6 +338,20 @@
           }
         },
         {
+          "name": "Upload ảnh dùng chung (chọn tệp JPG/PNG/WEBP/GIF)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));", "const j = pm.response.json();", "if (j.url) pm.collectionVariables.set('anhUploadUrl', j.url);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "description": "Upload 1 ảnh dùng chung (tối đa 5 MB; JPEG/PNG/WEBP/GIF), field `anh`. Trả 201 `{url, nguon}`; 400 khi thiếu tệp / sai định dạng.",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenNguoiThue}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "anh", "type": "file", "src": "" }] },
+            "url": { "raw": "{{baseUrl}}/upload/anh", "host": ["{{baseUrl}}"], "path": ["upload", "anh"] }
+          }
+        },
+        {
           "name": "Nhắc hạn",
           "request": {
             "method": "GET",
